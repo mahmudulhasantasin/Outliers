@@ -8,11 +8,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { SAMPLE_CONTRACTS, SampleContract } from "@/data/sampleContracts";
 import { CONTRACT_AUDITS, ContractAudit } from "@/data/contractAudits";
 import MarkdownViewer from "@/components/markdown/MarkdownViewer";
-import {
-  generateContractAuditMarkdown,
-  generateRealContractAuditMarkdown,
-} from "@/lib/markdownContractGenerator";
-import { runDispatchAlgorithm, INITIAL_DEMO_LAWYERS, DispatchDecision } from "@/lib/dispatcher";
+import ReportDocument from "@/components/contractmind/report/ReportDocument";
+import { generateContractAuditMarkdown } from "@/lib/markdownContractGenerator";
 import { maskPii } from "@/lib/piiMasker";
 import {
   uploadContract,
@@ -20,49 +17,14 @@ import {
   getContractDetail,
   downloadRedlineDocx,
   ContractAuditResult,
+  ContractClause,
 } from "@/lib/apiServices";
 import { useAuth } from "@/context/AuthContext";
 import { useNotification } from "@/context/NotificationContext";
 import {
   Upload, ArrowLeft, Bot, Printer, CheckCircle2, Shield,
-  Download, ArrowRight, ShieldCheck, AlertTriangle, Briefcase, Scale, FileText, Clock, Sparkles,
+  ArrowRight, ShieldCheck, AlertTriangle, Briefcase, Scale, FileText, Clock,
 } from "lucide-react";
-
-/**
- * অডিট মার্কডাউনের হেডার কাউন্ট এবং কমপ্লায়েন্স মেট্রিক্সের ভুল স্ট্যাটাস ফিক্স করার স্যানিটাইজার
- */
-function sanitizeAuditMarkdown(md: string): string {
-  if (!md) return md;
-
-  const highRiskMatches = md.match(/\|\s*(?:High\s*Risk|উচ্চ\s*ঝুঁকি|Critical)\s*\|/gi);
-  const detectedCount = highRiskMatches ? highRiskMatches.length : 3;
-
-  const lines = md.split("\n");
-  const updatedLines = lines.map((line) => {
-    let modifiedLine = line;
-
-    if (modifiedLine.includes("|") && /\|\s*0\s*(?:Clauses|টি ধারা|ধারা)\s*\|/i.test(modifiedLine)) {
-      modifiedLine = modifiedLine.replace(
-        /\|\s*0\s*(?:Clauses|টি ধারা|ধারা)\s*\|/i,
-        `| ${detectedCount} Clauses |`
-      );
-    }
-
-    if (
-      modifiedLine.includes("|") &&
-      /(?:High\s*Risk|উচ্চ\s*ঝুঁকি|Critical)/i.test(modifiedLine)
-    ) {
-      modifiedLine = modifiedLine.replace(
-        /\|\s*(?:COMPLIANT|সম্মত)\s*\|/gi,
-        "| **NON-COMPLIANT (VOID)** |"
-      );
-    }
-
-    return modifiedLine;
-  });
-
-  return updatedLines.join("\n");
-}
 
 export default function ContractMindPage() {
   const router = useRouter();
@@ -77,8 +39,7 @@ export default function ContractMindPage() {
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [isDownloadingRedline, setIsDownloadingRedline] = useState<boolean>(false);
   const [isDispatching, setIsDispatching] = useState<boolean>(false);
-  const [dispatchedDecision, setDispatchedDecision] = useState<DispatchDecision | null>(null);
-  const [lawyerSealApplied, setLawyerSealApplied] = useState<boolean>(false);
+  const [dispatchedLawyerName, setDispatchedLawyerName] = useState<string | null>(null);
 
   const [apiContractId, setApiContractId] = useState<string | null>(null);
   const [apiAuditResult, setApiAuditResult] = useState<ContractAuditResult | null>(null);
@@ -106,62 +67,6 @@ export default function ContractMindPage() {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
     return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-  };
-
-  const getAuditStage = (sec: number, isBnLang: boolean, perspective: string) => {
-    const persLabel =
-      perspective === "VENDOR"
-        ? isBnLang ? "ভেন্ডর পার্সপেক্টিভ" : "Vendor Perspective"
-        : perspective === "NEUTRAL"
-        ? isBnLang ? "নিরপেক্ষ পার্সপেক্টিভ" : "Neutral Perspective"
-        : isBnLang ? "ক্লায়েন্ট পার্সপেক্টিভ" : "Client Perspective";
-
-    if (sec < 4) {
-      return {
-        step: 1,
-        title: isBnLang ? "ডকুমেন্ট পার্সিং ও ওসিআর এক্সট্রাকশন" : "Document Parsing & Structural OCR",
-        desc: isBnLang
-          ? "চুক্তিপত্রের পাতার টেক্সট ও ক্লজসমূহ নিরাপদ স্যান্ডবক্সে এক্সট্রাক্ট করা হচ্ছে..."
-          : "Extracting contract text & clause architecture in secure sandbox...",
-        pct: Math.min(22, 10 + sec * 3.5),
-      };
-    } else if (sec < 9) {
-      return {
-        step: 2,
-        title: isBnLang ? "ক্লজ বিভাজন ও সেগমেন্টেশন" : "Clause Segmentation & Classification",
-        desc: isBnLang
-          ? "প্রতিটি ধারা ও উপধারা সংবিধিবদ্ধ চুক্তি কাঠামোর অধীনে বিন্যস্ত হচ্ছে..."
-          : "Classifying distinct clauses into standard statutory contractual domains...",
-        pct: Math.min(48, 25 + (sec - 4) * 4.6),
-      };
-    } else if (sec < 16) {
-      return {
-        step: 3,
-        title: isBnLang ? "বাংলাদেশ আইনের সাথে স্ট্যাটিউটরি ক্রস-চেক" : "Cross-Checking Bangladesh Statutes",
-        desc: isBnLang
-          ? "The Contract Act 1872, শ্রম আইন ও সাইবার নিরাপত্তা আইনের ৩,৫২৫টি ধারার সাথে মিলকরণ..."
-          : "Benchmarking terms against 3,525 verified acts via bdlaws statutory index...",
-        pct: Math.min(74, 50 + (sec - 9) * 3.4),
-      };
-    } else if (sec < 25) {
-      return {
-        step: 4,
-        title: isBnLang ? "রিস্ক স্কোরিং ও প্রিডেটরি ক্লজ অ্যানালাইসিস" : "Risk Scoring & Predatory Clause Audit",
-        desc: isBnLang
-          ? `${persLabel} থেকে দায়বদ্ধতার সীমা, একতরফা জরিমানা ও ভয়েড শর্তের মূল্যায়ন...`
-          : `Evaluating liability caps, penalty terms, and void covenants from ${persLabel}...`,
-        pct: Math.min(90, 75 + (sec - 16) * 1.7),
-      };
-    } else {
-      return {
-        step: 5,
-        title: isBnLang ? "রেডলাইন ড্রাফট ও অডিট মেমোরান্ডাম চূড়ান্তকরণ" : "Synthesizing Redlines & Audit Memo",
-        desc: isBnLang
-          ? "আইনগত সুরক্ষিত রেডলাইন বিকল্প ড্রাফট ও চূড়ান্ত অডিট মেমোরান্ডাম তৈরি হচ্ছে..."
-          : "Compiling compliant redline alternatives & finalizing executive memorandum...",
-        pct: Math.min(97, 90 + (sec - 25) * 0.4),
-      };
-    }
   };
 
   const userRole = String(user?.role || "").toUpperCase();
@@ -234,8 +139,7 @@ export default function ContractMindPage() {
 
   const processFile = async (file: File) => {
     if (!file) return;
-    setDispatchedDecision(null);
-    setLawyerSealApplied(false);
+    setDispatchedLawyerName(null);
     setUploadError(null);
 
     const isSupported = /\.(pdf|docx|doc|png|jpe?g|txt)$/i.test(file.name);
@@ -267,20 +171,19 @@ export default function ContractMindPage() {
         }
       }
 
-      const result = await uploadContract(fileToUpload, undefined, auditedFor);
+      const result = await uploadContract(
+        fileToUpload,
+        undefined,
+        auditedFor,
+        true,
+        language as "en" | "bn"
+      );
       if (clientPiiCount > 0 && (!result.pii_redactions_count || result.pii_redactions_count === 0)) {
         result.pii_redactions_count = clientPiiCount;
       }
       setApiContractId(String(result.contract_id));
       setApiAuditResult(result);
-      
-      try {
-        if (typeof window !== "undefined") {
-          localStorage.setItem(`contract_audit_${result.contract_id}`, JSON.stringify(result));
-          if (result.memo_id) localStorage.setItem(`contract_audit_${result.memo_id}`, JSON.stringify(result));
-        }
-      } catch {}
-      
+
       if (refreshUser) refreshUser().catch(() => {});
       setIsAnalyzing(false);
       setIsLoaded(true);
@@ -310,74 +213,51 @@ export default function ContractMindPage() {
   };
 
   const handleSendToAdvocate = async () => {
-    setIsDispatching(true);
-    
-    if (apiContractId) {
-      try {
-        const verifRes = await requestLawyerVerification(apiContractId);
-        if (verifRes?.credits_deducted && updateUser && user?.creditBalance != null) {
-          updateUser({ creditBalance: Math.max(0, user.creditBalance - verifRes.credits_deducted) });
-        } else if (refreshUser) {
-          refreshUser().catch(() => {});
-        }
-        if (verifRes?.assigned_lawyer_name) {
-          toast.success(
-            isBn
-              ? `আইনজীবী যাচাইকরণ অনুরোধ পাঠানো হয়েছে! আইনজীবী: ${verifRes.assigned_lawyer_name}`
-              : `Verification requested! Dispatched to ${verifRes.assigned_lawyer_name}.`
-          );
-        }
-      } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to request lawyer verification";
-        toast.error(errorMessage || (isBn ? "আইনজীবী ভেরিফিকেশন রিকোয়েস্ট ব্যর্থ হয়েছে।" : "Failed to request lawyer verification"));
-        setIsDispatching(false);
-        return;
-      }
+    if (!apiContractId) {
+      toast.error(
+        isBn
+          ? "আইনজীবী যাচাইকরণের জন্য অনুগ্রহ করে একটি প্রকৃত চুক্তিপত্র আপলোড করুন।"
+          : "Please upload a contract document before requesting advocate verification."
+      );
+      return;
     }
 
-    setTimeout(() => {
-      const domainMap: Record<string, string> = {
-        "employment-agreement": "LABOUR_EMPLOYMENT",
-        "vendor-sla": "IP_ICT",
-        "commercial-lease": "REAL_ESTATE_PROPERTY",
-      };
-      const domain = domainMap[selectedContractId] || "CORPORATE_COMMERCIAL";
+    setIsDispatching(true);
+    try {
+      const verifRes = await requestLawyerVerification(apiContractId);
+      if (verifRes?.credits_deducted && updateUser && user?.creditBalance != null) {
+        updateUser({ creditBalance: Math.max(0, user.creditBalance - verifRes.credits_deducted) });
+      } else if (refreshUser) {
+        refreshUser().catch(() => {});
+      }
 
-      const decision = runDispatchAlgorithm(
-        {
-          id: currentContract.id,
-          userId: "u1",
-          title: currentContract.titleEn,
-          domain: domain,
-          statuteReference: currentContract.categoryEn,
-          riskCount: currentAudit.stats.highRiskCount,
-          priority: currentAudit.stats.highRiskCount > 2 ? "HIGH" : "NORMAL",
-        },
-        INITIAL_DEMO_LAWYERS
+      const assigned = verifRes?.assigned_lawyer_name || null;
+      setDispatchedLawyerName(assigned || (isBn ? "নিবন্ধিত আইনজীবী (কিউতে)" : "Enrolled Advocate (Queued)"));
+      setApiAuditResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              hitl_status: "QUEUED_FOR_LAWYER",
+              lawyer_name: assigned || prev.lawyer_name,
+            }
+          : prev
       );
 
-      setDispatchedDecision(decision);
+      toast.success(
+        assigned
+          ? isBn
+            ? `আইনজীবী যাচাইকরণ অনুরোধ পাঠানো হয়েছে! আইনজীবী: ${assigned}`
+            : `Verification requested! Dispatched to ${assigned}.`
+          : isBn
+          ? "আইনজীবী যাচাইকরণের অনুরোধ সফলভাবে পাঠানো হয়েছে।"
+          : "Advocate verification requested successfully."
+      );
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to request lawyer verification";
+      toast.error(errorMessage || (isBn ? "আইনজীবী ভেরিফিকেশন রিকোয়েস্ট ব্যর্থ হয়েছে।" : "Failed to request lawyer verification"));
+    } finally {
       setIsDispatching(false);
-
-      if (typeof window !== "undefined") {
-        const existing = JSON.parse(localStorage.getItem("dispatched_pending_contracts") || "[]");
-        const newEntry = {
-          id: `cnt-${Date.now().toString().slice(-4)}`,
-          clientName: user?.name ? `${user.name} (Client)` : "Client",
-          clientPhone: user?.mobile || "+880 1700-000000",
-          titleEn: currentContract.titleEn,
-          titleBn: currentContract.titleBn,
-          submittedAtEn: "Just now",
-          submittedAtBn: "মাত্র এখন",
-          statuteEn: currentContract.categoryEn,
-          statuteBn: currentContract.categoryBn,
-          riskCount: currentAudit.stats.highRiskCount,
-          priority: currentAudit.stats.highRiskCount > 2 ? "high" : "normal",
-          contractId: currentContract.id,
-        };
-        localStorage.setItem("dispatched_pending_contracts", JSON.stringify([newEntry, ...existing]));
-      }
-    }, 600);
+    }
   };
 
   const handleDownloadReport = () => window.print();
@@ -407,57 +287,36 @@ export default function ContractMindPage() {
     }
   };
 
-  const handleOpenInCopilot = () => {
-    const auditObj = apiAuditResult as unknown as Record<string, unknown> | null;
-    const currentAuditObj = currentAudit as unknown as Record<string, unknown>;
-
-    const hasHighRisk = currentAudit.stats.highRiskCount > 0;
-    const computedScore = hasHighRisk ? 90 : 40;
-    const fallbackGradeEn = hasHighRisk ? "High Risk" : "Moderate Risk";
-    const fallbackGradeBn = hasHighRisk ? "উচ্চ ঝুঁকি" : "মধ্যম ঝুঁকি";
-
+  const handleOpenInCopilot = (focusedFinding?: ContractClause) => {
+    const auditObj = apiAuditResult;
     const contextPayload = {
       contractId: apiContractId || currentContract.id,
-      titleEn: (auditObj?.contract_title as string) || (auditObj?.title as string) || currentContract.titleEn,
-      titleBn: (auditObj?.contract_title as string) || (auditObj?.title as string) || currentContract.titleBn,
-      clauseFocus: null,
+      titleEn: auditObj?.title || auditObj?.file_name || currentContract.titleEn,
+      titleBn: auditObj?.title || auditObj?.file_name || currentContract.titleBn,
+      clauseFocus: focusedFinding
+        ? {
+            clauseNumber: focusedFinding.clause_number,
+            clauseTitle: focusedFinding.clause_title || focusedFinding.title,
+            issue: focusedFinding.issue_headline || focusedFinding.legal_explanation,
+            originalText: focusedFinding.original_text,
+            statuteReference: focusedFinding.statute_reference,
+          }
+        : null,
       shouldStartNewSession: true,
-      riskScore: (auditObj?.overall_risk_score as number) ?? (auditObj?.risk_score as number) ?? computedScore,
-      riskGradeEn: (auditObj?.risk_grade as string) || (auditObj?.overall_risk as string) || fallbackGradeEn,
-      riskGradeBn: (auditObj?.risk_grade as string) || (auditObj?.overall_risk as string) || fallbackGradeBn,
-      summaryEn: (auditObj?.executive_summary as string) || (currentAuditObj?.executiveSummaryEn as string) || "",
-      summaryBn: (auditObj?.executive_summary as string) || (currentAuditObj?.executiveSummaryBn as string) || "",
+      riskScore: auditObj?.risk_score ?? (currentAudit.stats.highRiskCount > 0 ? 75 : 35),
+      riskGradeEn: auditObj?.risk_grade || auditObj?.overall_risk || "MODERATE",
+      riskGradeBn: auditObj?.risk_grade || auditObj?.overall_risk || "মাঝারি ঝুঁকি",
+      summaryEn: auditObj?.executive_summary || auditObj?.summary || currentAudit.summaryEn || "",
+      summaryBn: auditObj?.executive_summary || auditObj?.summary || currentAudit.summaryBn || "",
     };
 
     sessionStorage.setItem("active_audit_contract", JSON.stringify(contextPayload));
     router.push("/copilot");
   };
 
-  const rawAuditContent = apiAuditResult
-    ? generateRealContractAuditMarkdown(
-        apiAuditResult,
-        language as "en" | "bn",
-        dispatchedDecision ? {
-          advocateName: dispatchedDecision.lawyer.name,
-          barCouncilNo: dispatchedDecision.lawyer.barCouncilNo,
-          verifiedAt: "18 Oct 2026, 4:52 PM",
-          sealApplied: lawyerSealApplied,
-          advocateNotes: lawyerSealApplied ? "Reviewed and cross-examined against relevant Bangladesh Statutes. Redlines confirmed lawful." : undefined,
-        } : undefined
-      )
-    : generateContractAuditMarkdown(
-        currentContract.id,
-        language as "en" | "bn",
-        dispatchedDecision ? {
-          advocateName: dispatchedDecision.lawyer.name,
-          barCouncilNo: dispatchedDecision.lawyer.barCouncilNo,
-          verifiedAt: "18 Oct 2026, 4:52 PM",
-          sealApplied: lawyerSealApplied,
-          advocateNotes: lawyerSealApplied ? "Reviewed and cross-examined against relevant Bangladesh Statutes. Redlines confirmed lawful." : undefined,
-        } : undefined
-      );
-
-  const markdownAuditContent = sanitizeAuditMarkdown(rawAuditContent);
+  const sampleFallbackMarkdown = !apiAuditResult
+    ? generateContractAuditMarkdown(currentContract.id, language as "en" | "bn")
+    : "";
 
   if (isPendingEnterpriseAdmin || isPendingLawyer || isPendingMember) {
     return (
@@ -558,17 +417,17 @@ export default function ContractMindPage() {
               </div>
             </div>
 
-            {/* Sovereign Client PII Shield Status Indicator */}
+            {/* Client PII Shield Status Indicator */}
             <div className="w-full max-w-xl flex items-center justify-between px-1 mb-3 text-[11px] text-(--text-muted)">
               <div className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>
                   {isBn
-                    ? "সার্বভৌম PII শিল্ড সক্রিয় (NID, ফোন, ইমেইল ও নাম স্বয়ংক্রিয়ভাবে সুরক্ষিত)"
-                    : "Sovereign PII Shield Active (NID, phone, email & party names auto-scrubbed)"}
+                    ? "PII সুরক্ষা সক্রিয় (NID, ফোন ও ইমেইল বিশ্লেষণের আগে মাস্ক করা হয়)"
+                    : "PII Redaction Active (NID, phone & email masked prior to analysis)"}
                 </span>
               </div>
-              <span className="font-mono text-[10px] opacity-70">CLIENT & INGESTION PROTECTED</span>
+              <span className="font-mono text-[10px] opacity-70">PRIVACY SHIELD</span>
             </div>
 
             <div
@@ -584,117 +443,59 @@ export default function ContractMindPage() {
               )}
 
               {isAnalyzing ? (
-                (() => {
-                  const currentStage = getAuditStage(elapsedSeconds, isBn, auditedFor);
-                  const stageLabels = isBn
-                    ? ["ওসিআর ও পার্সিং", "ক্লজ বিভাজন", "আইন যাচাই", "রিস্ক অডিট", "রেডলাইন ড্রাফট"]
-                    : ["OCR & Parse", "Segment", "Statutes", "Risk Audit", "Redlines"];
-
-                  return (
-                    <div className="w-full max-w-lg mx-auto py-2 flex flex-col items-center text-center animate-in fade-in duration-300">
-                      {/* Institutional Monochrome Live Indicator */}
-                      <div className="mb-4 flex items-center justify-center">
-                        <Image
-                          src="/contractmind.png"
-                          alt="ContractMind"
-                          width={48}
-                          height={48}
-                          className="w-12 h-12 object-contain dark:invert transition-transform animate-pulse"
-                        />
-                      </div>
-
-                      {/* Monospace Stopwatch Timer Pill */}
-                      <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-neutral-900/5 dark:bg-white/10 border border-neutral-900/10 dark:border-white/15 text-xs font-mono text-neutral-900 dark:text-neutral-100 mb-3 shadow-2xs">
-                        <Clock className="w-3.5 h-3.5 opacity-70 animate-pulse" />
-                        <span className="font-bold tracking-wider">{formatElapsed(elapsedSeconds)}</span>
-                        <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-sans border-l border-neutral-300 dark:border-neutral-700 pl-2">
-                          {isBn ? "আনুমানিক সময়: ~২০-২৫ সেকেন্ড" : "Estimated: ~20-25s"}
-                        </span>
-                      </div>
-
-                      {/* File Name & Perspective Chips (Monochrome / Muted) */}
-                      <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
-                        {uploadFileName && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono text-neutral-700 dark:text-neutral-300 bg-neutral-900/5 dark:bg-white/5 border border-neutral-900/10 dark:border-white/10 max-w-[240px] truncate">
-                            <FileText className="w-3 h-3 opacity-60 shrink-0" />
-                            <span className="truncate">{uploadFileName}</span>
-                          </span>
-                        )}
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-neutral-900 dark:text-neutral-100 bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15">
-                          <ShieldCheck className="w-3 h-3 opacity-70 shrink-0" />
-                          <span>
-                            {auditedFor === "VENDOR"
-                              ? isBn ? "ভেন্ডর পার্সপেক্টিভ" : "Vendor Perspective"
-                              : auditedFor === "NEUTRAL"
-                              ? isBn ? "নিরপেক্ষ পার্সপেক্টিভ" : "Neutral Perspective"
-                              : isBn ? "ক্লায়েন্ট পার্সপেক্টিভ" : "Client Perspective"}
-                          </span>
-                        </span>
-                      </div>
-
-                      {/* Stage Phase Eyebrow */}
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-1">
-                        {isBn ? `পর্যায় ০${currentStage.step} / ০৫` : `PHASE 0${currentStage.step} OF 05`}
-                      </div>
-
-                      {/* Current Stage Title (High-End Typography) */}
-                      <h4 className="text-base sm:text-lg font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight mb-1.5">
-                        {currentStage.title}
-                      </h4>
-
-                      {/* Dynamic Updating Description */}
-                      <p className="text-xs text-neutral-600 dark:text-neutral-400 max-w-md mx-auto leading-relaxed mb-5 min-h-[34px] flex items-center justify-center font-normal">
-                        {currentStage.desc}
-                      </p>
-
-                      {/* Precision Hairline Progress Bar (Solid Monochrome) */}
-                      <div className="w-full max-w-sm h-1.5 bg-neutral-200 dark:bg-neutral-800 rounded-full overflow-hidden mb-5">
-                        <div
-                          className="h-full bg-black dark:bg-white rounded-full transition-all duration-700 ease-out"
-                          style={{ width: `${currentStage.pct}%` }}
-                        />
-                      </div>
-
-                      {/* Linear Minimal Pipeline Step Track */}
-                      <div className="grid grid-cols-5 gap-1.5 w-full max-w-sm mb-4">
-                        {stageLabels.map((lbl, idx) => {
-                          const stepNum = idx + 1;
-                          const isDone = currentStage.step > stepNum;
-                          const isCurrent = currentStage.step === stepNum;
-                          return (
-                            <div key={idx} className="flex flex-col items-center gap-1">
-                              <div
-                                className={`w-full h-1 rounded-full transition-colors duration-300 ${
-                                  isDone
-                                    ? "bg-black dark:bg-white"
-                                    : isCurrent
-                                    ? "bg-black/80 dark:bg-white/80 animate-pulse"
-                                    : "bg-neutral-300 dark:bg-neutral-700"
-                                }`}
-                              />
-                              <span
-                                className={`text-[9px] font-mono uppercase tracking-wider truncate max-w-full hidden sm:inline ${
-                                  isDone
-                                    ? "text-neutral-900 dark:text-neutral-100 font-semibold"
-                                    : isCurrent
-                                    ? "text-black dark:text-white font-bold"
-                                    : "text-neutral-400 dark:text-neutral-500"
-                                }`}
-                              >
-                                {lbl}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Legal Veracity Tag */}
-                      <div className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono tracking-wider pt-2 border-t border-neutral-200 dark:border-neutral-800 w-full max-w-xs">
-                        {isBn ? "বাংলাদেশ আইন গেজেট (bdlaws) দ্বারা যাচাইকৃত" : "BENCHMARKED AGAINST BDLAWS STATUTORY CODEX"}
-                      </div>
+                <div className="w-full max-w-md mx-auto py-4 flex flex-col items-center text-center animate-in fade-in duration-300">
+                  <div className="mb-4 relative flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-2xl border border-(--text-primary)/15 bg-(--bg-card) flex items-center justify-center shadow-2xs">
+                      <Image
+                        src="/contractmind.png"
+                        alt="ContractMind"
+                        width={36}
+                        height={36}
+                        className="w-9 h-9 object-contain dark:invert animate-pulse"
+                      />
                     </div>
-                  );
-                })()
+                  </div>
+
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-neutral-900/5 dark:bg-white/10 border border-neutral-900/10 dark:border-white/15 text-xs font-mono text-neutral-900 dark:text-neutral-100 mb-3">
+                    <Clock className="w-3.5 h-3.5 opacity-70" />
+                    <span className="font-bold tracking-wider">{formatElapsed(elapsedSeconds)}</span>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
+                    {uploadFileName && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono text-neutral-700 dark:text-neutral-300 bg-neutral-900/5 dark:bg-white/5 border border-neutral-900/10 dark:border-white/10 max-w-[240px] truncate">
+                        <FileText className="w-3 h-3 opacity-60 shrink-0" />
+                        <span className="truncate">{uploadFileName}</span>
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-neutral-900 dark:text-neutral-100 bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15">
+                      <ShieldCheck className="w-3 h-3 opacity-70 shrink-0" />
+                      <span>
+                        {auditedFor === "VENDOR"
+                          ? isBn ? "ভেন্ডর পার্সপেক্টিভ" : "Vendor Perspective"
+                          : auditedFor === "NEUTRAL"
+                          ? isBn ? "নিরপেক্ষ পার্সপেক্টিভ" : "Neutral Perspective"
+                          : isBn ? "ক্লায়েন্ট পার্সপেক্টিভ" : "Client Perspective"}
+                      </span>
+                    </span>
+                  </div>
+
+                  <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight mb-1.5">
+                    {isBn
+                      ? "চুক্তিপত্রটি বাংলাদেশ আইনের আলোকে পর্যালোচনা করা হচ্ছে..."
+                      : "Reviewing contract clauses against Bangladesh statutes..."}
+                  </h4>
+                  <p className="text-xs text-neutral-600 dark:text-neutral-400 max-w-sm mx-auto leading-relaxed mb-5">
+                    {isBn
+                      ? "ক্লজ বিভাজন, সংবিধিবদ্ধ ধারা যাচাই ও প্রমাণভিত্তিক রেডলাইন প্রস্তুত হচ্ছে।"
+                      : "Extracting clauses, checking cross-clause conflicts, and verifying statutory citations."}
+                  </p>
+
+                  {/* Honest Indeterminate Progress Indicator */}
+                  <div className="w-48 h-1 bg-neutral-200 dark:bg-neutral-800 rounded-full overflow-hidden mb-3">
+                    <div className="h-full w-1/2 bg-black dark:bg-white rounded-full animate-pulse mx-auto" />
+                  </div>
+                </div>
               ) : (
                 <>
                   <p className="text-base font-semibold mb-1 text-(--text-primary)">
@@ -711,18 +512,7 @@ export default function ContractMindPage() {
             </div>
           </div>
         ) : (
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 print:pt-0 print:px-0 print:max-w-none print:bg-white print-clean-paper">
-            <div className="hidden print:block pb-6 mb-8 border-b-2 border-neutral-900">
-              <div className="flex justify-between items-baseline mb-2 text-xs font-mono uppercase tracking-widest text-neutral-800">
-                <span className="font-bold">CONFIDENTIAL ATTORNEY-CLIENT AUDIT MEMORANDUM</span>
-                <span>BANGLADESH LAW STATUTORY JURISDICTION</span>
-              </div>
-              <div className="flex justify-between text-[11px] text-neutral-500 font-sans">
-                <span>Audited via ContractMind · Automated Statutory Risk Engine</span>
-                <span>Statutes verified against Laws of Bangladesh (bdlaws.minlaw.gov.bd)</span>
-              </div>
-            </div>
-
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 print:pt-0 print:px-0 print:max-w-none print:bg-white print-clean-paper">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 print:hidden">
               <div className="flex items-center gap-3 flex-wrap">
                 <button
@@ -730,7 +520,7 @@ export default function ContractMindPage() {
                     setIsLoaded(false);
                     setApiAuditResult(null);
                     setApiContractId(null);
-                    setDispatchedDecision(null);
+                    setDispatchedLawyerName(null);
                     router.push("/contractmind");
                   }}
                   className="text-xs font-medium flex items-center gap-1.5 transition-colors opacity-60 hover:opacity-100 cursor-pointer text-(--text-primary)"
@@ -771,32 +561,36 @@ export default function ContractMindPage() {
               </div>
             </div>
 
-            <div className="space-y-6">
-              <MarkdownViewer content={markdownAuditContent} />
-            </div>
+            {apiAuditResult ? (
+              <ReportDocument
+                result={apiAuditResult}
+                isBn={isBn}
+                onDiscussInCopilot={(finding) => handleOpenInCopilot(finding)}
+              />
+            ) : (
+              <div className="space-y-6">
+                <MarkdownViewer content={sampleFallbackMarkdown} />
+              </div>
+            )}
 
             <div className="mt-6 sm:mt-8 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-(--text-primary)/10 bg-(--bg-card) shadow-sm print:hidden">
-              {!dispatchedDecision ? (
+              {!dispatchedLawyerName && (!apiAuditResult?.hitl_status || apiAuditResult.hitl_status === "NOT_REQUESTED") ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <Shield className="w-4 h-4 text-amber-500" />
                       <h3 className="text-sm sm:text-base font-serif font-bold text-(--text-primary)">
-                        {language === "bn" ? "সংবিধিবদ্ধ আইনি যাচাইকরণ ও সিলমোহর" : "Statutory Verification & Advocate Seal"}
+                        {language === "bn" ? "আইনজীবী যাচাইকরণ ও অনুমোদন" : "Advocate Verification & Sign-Off"}
                       </h3>
                     </div>
                     <p className="text-xs text-(--text-muted) max-w-xl leading-relaxed">
                       {language === "bn"
-                        ? "রিপোর্টটি ডাউনলোড করুন অথবা বাংলাদেশ সুপ্রিম কোর্টের আইনজীবীর কাছে পাঠিয়ে আইনগত মতামত ও অফিসিয়াল সিলমোহর গ্রহণ করুন।"
-                        : "Download your contract audit report or dispatch it to an advocate for statutory review and Bar Council seal."}
+                        ? "বাংলাদেশের নিবন্ধিত আইনজীবীর মাধ্যমে এই অডিট ও সংশোধিত ধারাগুলো যাচাই করান।"
+                        : "Dispatch this agreement and audit findings to an enrolled Bangladesh advocate for formal review."}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap w-full sm:w-auto">
-                    <button onClick={handleDownloadReport} className="px-3.5 py-2.5 rounded-xl border border-(--text-primary)/15 text-xs font-semibold text-(--text-primary) hover:bg-(--text-primary)/5 flex items-center gap-2 transition-colors cursor-pointer">
-                      <Download className="w-4 h-4 text-(--text-muted)" />
-                      <span>{language === "bn" ? "রিপোর্ট (PDF)" : "Report (PDF)"}</span>
-                    </button>
                     <button onClick={handleDownloadRedlineDocx} disabled={isDownloadingRedline} className="px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-500/20 flex items-center gap-2 transition-colors cursor-pointer shadow-sm disabled:opacity-50">
                       {isDownloadingRedline ? (
                         <div className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
@@ -822,52 +616,35 @@ export default function ContractMindPage() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                    <div className="flex items-start gap-3.5">
-                      <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                        <CheckCircle2 className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">
-                            {language === "bn" ? "চুক্তিপত্রটি সফলভাবে আইনজীবীর কাছে পাঠানো হয়েছে" : "Contract Dispatched to Advocate"}
-                          </h3>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">
-                            Assigned: {dispatchedDecision.lawyer.id}
-                          </span>
-                        </div>
-                        <p className="text-xs text-(--text-primary) mt-1 font-semibold">
-                          {dispatchedDecision.lawyer.name} ({dispatchedDecision.lawyer.barCouncilNo})
-                        </p>
-                        <p className="text-xs text-(--text-muted) mt-0.5">
-                          {language === "bn" ? "আইনজীবী তার ওয়ার্কস্পেস থেকে চুক্তিটি পর্যালোচনা করে সংবিধিবদ্ধ সিলমোহর প্রদান করবেন।" : "The advocate has received your contract in their pending queue for verification."}
-                        </p>
-                      </div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckCircle2 className="w-6 h-6" />
                     </div>
-
-                    <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-                      <button onClick={handleDownloadReport} className="px-3.5 py-2 rounded-xl border border-(--text-primary)/15 text-xs font-semibold text-(--text-primary) hover:bg-(--text-primary)/5 flex items-center gap-1.5 transition-colors cursor-pointer">
-                        <Download className="w-3.5 h-3.5 text-(--text-muted)" />
-                        <span>{language === "bn" ? "ডাউনলোড" : "Download"}</span>
-                      </button>
-                      <button onClick={() => router.push("/lawyer/pending")} className="px-4 py-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-500/20 flex items-center gap-1.5 transition-colors cursor-pointer">
-                        <span>{language === "bn" ? "আইনজীবী কিউতে দেখুন →" : "View in Lawyer Queue →"}</span>
-                      </button>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">
+                        {language === "bn" ? "চুক্তিপত্রটি আইনজীবী যাচাইকরণের জন্য পাঠানো হয়েছে" : "Verification Request Submitted"}
+                      </h3>
+                      {(dispatchedLawyerName || apiAuditResult?.lawyer_name) && (
+                        <p className="text-xs text-(--text-primary) mt-1 font-semibold">
+                          {dispatchedLawyerName || apiAuditResult?.lawyer_name}
+                        </p>
+                      )}
+                      <p className="text-xs text-(--text-muted) mt-0.5">
+                        {language === "bn"
+                          ? "আইনজীবীর পর্যালোচনার অগ্রগতি আর্কাইভ পেজে দেখতে পারবেন।"
+                          : "Track live advocate review progress from your Contract Archive."}
+                      </p>
                     </div>
                   </div>
+                  <button
+                    onClick={() => router.push("/archive")}
+                    className="px-4 py-2 rounded-xl border border-(--text-primary)/15 text-xs font-semibold text-(--text-primary) hover:bg-(--text-primary)/5 cursor-pointer shrink-0"
+                  >
+                    {language === "bn" ? "আর্কাইভে দেখুন →" : "View in Archive →"}
+                  </button>
                 </div>
               )}
-            </div>
-
-            <div className="hidden print:block pt-3 mt-4 border-t border-neutral-300 text-xs text-neutral-500 space-y-1 font-sans break-inside-avoid print-avoid-break">
-              <div className="flex justify-between items-baseline text-[11px] font-medium text-neutral-700">
-                <span>ContractMind · Autonomous Statutory Contract Auditor</span>
-                <span>Verified against bdlaws (Government of Bangladesh)</span>
-              </div>
-              <p className="text-[10px] text-neutral-400 leading-normal">
-                Notice: This legal audit report is computer-generated based on statutory rules under the codified laws of Bangladesh (including The Contract Act 1872, Transfer of Property Act 1882, Specific Relief Act 1877, Registration Act 1908, and relevant legislation). For formal legal representation or litigation proceedings, consultation with a Supreme Court Advocate is recommended.
-              </p>
             </div>
           </div>
         )}

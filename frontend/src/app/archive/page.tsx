@@ -7,7 +7,7 @@ import AppShell from "@/components/layout/AppShell";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { useNotification } from "@/context/NotificationContext";
-import { getContractHistory, deleteContract, HITL_STATUS_CONFIG, requestLawyerVerification, downloadRedlineDocx } from "@/lib/apiServices";
+import { getContractHistory, getContractDetail, deleteContract, HITL_STATUS_CONFIG, requestLawyerVerification, downloadRedlineDocx, ContractAuditResult } from "@/lib/apiServices";
 import {
   FolderClock,
   Search,
@@ -22,8 +22,7 @@ import {
   ChevronDown,
   ChevronUp
 } from "lucide-react";
-import MarkdownViewer from "@/components/markdown/MarkdownViewer";
-import { generateContractAuditMarkdown } from "@/lib/markdownContractGenerator";
+import ReportDocument from "@/components/contractmind/report/ReportDocument";
 
 interface ArchivedRecord {
   id: string;
@@ -91,6 +90,8 @@ export default function ArchivePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRisk, setSelectedRisk] = useState<string>("ALL");
   const [previewRecord, setPreviewRecord] = useState<ArchivedRecord | null>(null);
+  const [previewDetail, setPreviewDetail] = useState<ContractAuditResult | null>(null);
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [printRecord, setPrintRecord] = useState<ArchivedRecord | null>(null);
   const [isLoadingApi, setIsLoadingApi] = useState(false);
   
@@ -210,14 +211,14 @@ export default function ArchivePage() {
       categoryBn: status === "COMPLETED" ? "যাচাইকৃত" : status === "NOT_REQUESTED" ? "শুধু এআই" : "প্রক্রিয়াধীন",
       hitlStatus: status,
       isLawyerVerified: isVerified,
-      advocateName: item.lawyer_name || cachedAudit?.advocate_name || cachedAudit?.advocateName || (isVerified ? "Adv. Tanvir Ahmed (Supreme Court)" : undefined),
-      barCouncilNo: item.bar_council_no || cachedAudit?.bar_council_no || cachedAudit?.barCouncilNo || (isVerified ? "SC-DH-48912/2016" : undefined),
-      sealReference: item.seal_reference || cachedAudit?.seal_reference || (isVerified ? `BD-SEAL-${cid}` : undefined),
-      advocateNotes: item.lawyer_notes || cachedAudit?.advocate_notes || cachedAudit?.notes || (isVerified ? "সংবিধিবদ্ধ অডিট ও সুপ্রিম কোর্ট আইনজীবী সিলমোহর সম্পন্ন।" : undefined),
-      firstPartyEn: cachedAudit?.first_party || item.first_party || "User / Organization",
-      firstPartyBn: cachedAudit?.first_party_bn || item.first_party_bn || "ব্যবহারকারী / প্রতিষ্ঠান",
-      secondPartyEn: cachedAudit?.second_party || item.second_party || (isVerified ? "Verified Advocate" : "ContractMind AI"),
-      secondPartyBn: cachedAudit?.second_party_bn || item.second_party_bn || (isVerified ? "নিবন্ধিত আইনজীবী" : "কন্ট্রাক্টমাইন্ড এআই"),
+      advocateName: item.lawyer_name || undefined,
+      barCouncilNo: item.bar_council_no || undefined,
+      sealReference: item.seal_reference || (isVerified ? `SEAL-${cid}` : undefined),
+      advocateNotes: item.lawyer_notes || undefined,
+      firstPartyEn: item.party_a || "First Party",
+      firstPartyBn: item.party_a || "প্রথম পক্ষ",
+      secondPartyEn: item.party_b || "Second Party",
+      secondPartyBn: item.party_b || "দ্বিতীয় পক্ষ",
       auditDateEn: formattedDateEn,
       auditDateBn: formattedDateBn,
       riskScore: score,
@@ -279,7 +280,30 @@ export default function ArchivePage() {
     };
   }, []);
 
-  const handlePrintMemo = (record: ArchivedRecord) => {
+  const openAuditPreview = async (record: ArchivedRecord) => {
+    setPreviewRecord(record);
+    setPreviewDetail(null);
+    setIsLoadingDetail(true);
+    try {
+      const detail = await getContractDetail(record.contractId);
+      setPreviewDetail(detail);
+    } catch {
+      toast.error(language === "bn" ? "অডিট বিস্তারিত লোড করা যায়নি।" : "Could not load full audit details.");
+    } finally {
+      setIsLoadingDetail(false);
+    }
+  };
+
+  const handlePrintMemo = async (record: ArchivedRecord) => {
+    if (!previewDetail || String(previewDetail.contract_id) !== String(record.contractId)) {
+      try {
+        const detail = await getContractDetail(record.contractId);
+        setPreviewDetail(detail);
+      } catch {
+        toast.error(language === "bn" ? "প্রিন্টের জন্য অডিট ডেটা লোড করা যায়নি।" : "Could not load audit report for printing.");
+        return;
+      }
+    }
     setPrintRecord(record);
   };
 
@@ -506,29 +530,8 @@ export default function ArchivePage() {
     <AppShell>
       {/* 1. DEDICATED PRINT / PDF EXPORT CONTAINER */}
       <div className="legal-print-only w-full bg-white text-black p-8 print-clean-paper">
-        {printTargetRecord ? (
-          <div className="space-y-6">
-            <div className="pb-4 border-b-2 border-neutral-900 flex justify-between items-baseline text-xs font-mono uppercase tracking-widest text-neutral-800">
-              <span className="font-bold">LEGAL CONTRACT AUDIT MEMORANDUM</span>
-              <span>BANGLADESH JURISDICTION</span>
-            </div>
-            <MarkdownViewer
-              content={generateContractAuditMarkdown(
-                printTargetRecord.contractId,
-                language as "en" | "bn",
-                printTargetRecord.isLawyerVerified
-                  ? {
-                      advocateName: printTargetRecord.advocateName || "Adv. Tanvir Ahmed, Supreme Court of Bangladesh",
-                      barCouncilNo: printTargetRecord.barCouncilNo || "SC-DH-48912/2016",
-                      verifiedAt: printTargetRecord.auditDateEn,
-                      sealApplied: true,
-                      advocateNotes: printTargetRecord.advocateNotes || "Verified compliant with codified statutes of Bangladesh.",
-                    }
-                  : undefined,
-                printTargetRecord
-              )}
-            />
-          </div>
+        {printTargetRecord && previewDetail ? (
+          <ReportDocument result={previewDetail} isBn={language === "bn"} />
         ) : (
           <div className="space-y-6">
             <div className="pb-4 border-b-2 border-neutral-900 flex justify-between items-baseline text-xs font-mono uppercase tracking-widest text-neutral-800">
@@ -832,7 +835,7 @@ export default function ArchivePage() {
                     </button>
 
                     <button
-                      onClick={() => setPreviewRecord(record)}
+                      onClick={() => openAuditPreview(record)}
                       className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90"
                       title={language === "bn" ? "সম্পূর্ণ অডিট রিপোর্ট দেখুন" : "View Full Audit Report"}
                     >
@@ -840,22 +843,20 @@ export default function ArchivePage() {
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
 
-                    {record.isLawyerVerified && (
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadRedlineDocx(record.contractId)}
-                        disabled={isDownloadingRedline === record.contractId}
-                        className="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 disabled:opacity-50"
-                        title={language === "bn" ? "আইনজীবী সম্পাদিত রেডলাইন (.DOCX) ডাউনলোড করুন" : "Download Lawyer Redline (.DOCX)"}
-                      >
-                        {isDownloadingRedline === record.contractId ? (
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <FileText className="w-3.5 h-3.5" />
-                        )}
-                        <span>{language === "bn" ? "রেডলাইন DOCX" : "Redline DOCX"}</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadRedlineDocx(record.contractId)}
+                      disabled={isDownloadingRedline === record.contractId}
+                      className="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 disabled:opacity-50"
+                      title={language === "bn" ? "রেডলাইন (.DOCX) ডাউনলোড করুন" : "Download Redline (.DOCX)"}
+                    >
+                      {isDownloadingRedline === record.contractId ? (
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <FileText className="w-3.5 h-3.5" />
+                      )}
+                      <span>{language === "bn" ? "রেডলাইন DOCX" : "Redline DOCX"}</span>
+                    </button>
 
                     <div className="flex items-center gap-1 sm:gap-1.5">
                       <button
@@ -968,22 +969,22 @@ export default function ArchivePage() {
               </div>
             </div>
             <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 w-full">
-              <MarkdownViewer
-                content={generateContractAuditMarkdown(
-                  previewRecord.contractId,
-                  language as "en" | "bn",
-                  previewRecord.isLawyerVerified
-                    ? {
-                        advocateName: previewRecord.advocateName || "Adv. Tanvir Ahmed, Supreme Court of Bangladesh",
-                        barCouncilNo: previewRecord.barCouncilNo || "SC-DH-48912/2016",
-                        verifiedAt: previewRecord.auditDateEn,
-                        sealApplied: true,
-                        advocateNotes: previewRecord.advocateNotes || "Verified compliant with codified statutes of Bangladesh.",
-                      }
-                    : undefined,
-                  previewRecord
-                )}
-              />
+              {isLoadingDetail ? (
+                <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs text-(--text-muted)">
+                  <RefreshCw className="w-5 h-5 animate-spin" />
+                  <span>{language === "bn" ? "পূর্ণাঙ্গ অডিট রিপোর্ট লোড হচ্ছে..." : "Loading full audit report..."}</span>
+                </div>
+              ) : previewDetail ? (
+                <ReportDocument
+                  result={previewDetail}
+                  isBn={language === "bn"}
+                  onDiscussInCopilot={() => handleOpenInCopilot(previewRecord)}
+                />
+              ) : (
+                <div className="py-16 text-center text-xs text-(--text-muted)">
+                  {language === "bn" ? "রিপোর্টটি পাওয়া যায়নি।" : "Could not load full audit report."}
+                </div>
+              )}
             </div>
           </div>
         </div>

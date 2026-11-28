@@ -24,13 +24,120 @@ const tiroBangla = Tiro_Bangla({
 });
 
 export const metadata: Metadata = {
-  title: "Advotech Copilot | Sovereign Contract Intelligence for Bangladesh Law",
-  description: "Enterprise-grade contract intelligence, statutory clause verification, and hallucination-free legal advisory mapped to Bangladesh statutes.",
-  icons: {
-    icon: "/logo.svg",
-    shortcut: "/logo.svg",
-    apple: "/logo.svg",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://advotech-copilot.vercel.app"),
+  title: {
+    default: "Advotech Copilot | Contract Audit & Legal Intelligence for Bangladesh Law",
+    template: "%s | Advotech Copilot",
   },
+  description:
+    "Bangladesh legal research copilot, evidence-first contract risk audit platform, and verified advocate review marketplace.",
+  applicationName: "Advotech Copilot",
+  keywords: [
+    "Advotech Copilot",
+    "JusticeSphere AI",
+    "ContractMind",
+    "Bangladesh Legal AI",
+    "AI Lawyer Bangladesh",
+    "Legal AI Bangladesh",
+    "Contract Audit Bangladesh",
+    "Bangladesh Labour Act 2006",
+    "The Contract Act 1872",
+    "Supreme Court Advocate Bangladesh",
+    "Legal Research Copilot BD",
+    "AI Contract Review",
+    "Autonomous Legal Auditor",
+    "Bangladeshi Law Chatbot",
+    "Legal Tech Bangladesh",
+  ],
+  authors: [{ name: "Outliers Team", url: "https://advotech-copilot.vercel.app" }],
+  creator: "Team Outliers",
+  publisher: "Advotech Copilot",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "Advotech Copilot | Contract Audit & Legal Intelligence for Bangladesh Law",
+    description:
+      "Evidence-first contract risk review, statutory citation grounding, and advocate verification mapped to Bangladesh statutes.",
+    url: "https://advotech-copilot.vercel.app",
+    siteName: "Advotech Copilot",
+    images: [
+      {
+        url: "/Firefly.png",
+        width: 1200,
+        height: 630,
+        alt: "Advotech Copilot - Bangladesh Legal Intelligence",
+      },
+    ],
+    locale: "bn_BD",
+    alternateLocale: ["en_US"],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Advotech Copilot | Contract Audit & Legal Intelligence for Bangladesh Law",
+    description:
+      "Evidence-first contract risk auditing, statutory verification, and advocate review for Bangladesh Law.",
+    images: ["/Firefly.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://advotech-copilot.vercel.app/#organization",
+      name: "Advotech Copilot",
+      alternateName: ["JusticeSphere AI", "ContractMind", "Outliers"],
+      url: "https://advotech-copilot.vercel.app",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://advotech-copilot.vercel.app/logo.svg",
+      },
+      sameAs: ["https://github.com/mahmudulhasantasin/Outliers"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://advotech-copilot.vercel.app/#website",
+      url: "https://advotech-copilot.vercel.app",
+      name: "Advotech Copilot",
+      publisher: {
+        "@id": "https://advotech-copilot.vercel.app/#organization",
+      },
+      inLanguage: ["bn", "en"],
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://advotech-copilot.vercel.app/#software",
+      name: "Advotech Copilot",
+      operatingSystem: "All",
+      applicationCategory: "BusinessApplication, LegalService",
+      description:
+        "Bangladesh legal research copilot, evidence-first contract auditor, and verified advocate review marketplace.",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "BDT",
+      },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -46,6 +153,10 @@ export default function RootLayout({
         <link
           href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&display=swap"
           rel="stylesheet"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body

@@ -33,7 +33,6 @@ import {
   EyeOff,
   X,
   Globe2,
-  Star,
   Quote,
   User,
   Building2,
@@ -731,12 +730,21 @@ export default function LandingAndAuthPage() {
 
   const testimonials = [
     {
-      name: isBn ? "ব্যারিস্টার তারিকুল ইসলাম" : "Barrister Tariqul Islam",
-      role: isBn ? "সিনিয়র পার্টনার, ইসলাম অ্যান্ড অ্যাসোসিয়েটস" : "Senior Partner, Islam & Associates",
-      avatar: "/avatar_1.jpg",
+      name: isBn ? "এহসানুল জুবায়ের" : "Ehsanul Jubayer",
+      role: isBn ? "ডিপার্টমেন্ট অব সিভিল, আইইউবিএটি" : "Department of Civil, IUBAT",
+      avatar: "/avatar_3.jpg",
       quote: isBn
-        ? '“আগে ৫০ পাতার বাণিজ্যিক চুক্তি রিভিউ করতে ঘণ্টার পর ঘণ্টা সময় লাগত। Advotech Copilot এর মাধ্যমে চুক্তির অসামঞ্জস্যপূর্ণ ধারা এবং দ্য কন্ট্রাক্ট অ্যাক্ট ১৮৭২ এর রেফারেন্স চোখের পলকে শনাক্ত করা সম্ভব হচ্ছে।”'
-        : '“Advotech Copilot transformed our contract audit workflow. Spotting void non-compete clauses under Section 27 and labor non-compliance takes seconds instead of hours.”',
+        ? '“এই প্ল্যাটফর্মটি অত্যন্ত সহজ ও সাবলীল ভাষায় আইনি তথ্য উপস্থাপন করে, যা কোনো বিভ্রান্তি ছাড়াই মানুষকে তাদের অধিকার ও দায়িত্বগুলো সঠিকভাবে বুঝতে সাহায্য করে। এটি সত্যিই অত্যন্ত সুচিন্তিত, ভারসাম্যপূর্ণ এবং অনুসরণ করা সহজ।”'
+        : '“This resource explains legal information in a clear, approachable style, which helps people understand their rights and responsibilities without confusion. It feels thoughtful, balanced, and easy to follow.”',
+      rating: 5,
+    },
+    {
+      name: isBn ? "হুসাম উদ্দিন" : "Husam Uddin",
+      role: isBn ? "ডিপার্টমেন্ট অব সিএসই, ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি" : "Department of CSE, Daffodil International University",
+      avatar: "/husam_uddin.jpg",
+      quote: isBn
+        ? '“কন্ট্রাক্টমাইন্ড দ্রুত ঝুঁকি শনাক্ত করে এবং গুরুত্বপূর্ণ ধারাগুলো ব্যাখ্যা করে চুক্তি পর্যালোচনাকে সহজ করে তোলে। এর আইনজীবী যাচাইকরণ ফিচারটি আরও নির্ভুলতা, নির্ভরযোগ্যতা এবং আত্মবিশ্বাস নিশ্চিত করে।”'
+        : '“ContractMind simplifies contract review by quickly identifying risks and explaining key clauses. Its lawyer verification feature ensures greater accuracy, reliability, and confidence.”',
       rating: 5,
     },
     {
@@ -746,15 +754,6 @@ export default function LandingAndAuthPage() {
       quote: isBn
         ? '“জিরো হ্যালুসিনেশন ফিচারটি সত্যিই অসাধারণ। সাধারণ কোনো এআই নয়—সরাসরি bdlaws এর ধারা ও সুপ্রিম কোর্টের নজির সংযুক্ত থাকায় আত্মবিশ্বাসের সাথে ড্রাফট প্রস্তুত করা যায়।”'
         : '“Zero hallucination is real here. Having every risk tied directly to verifiable Bangladesh statutory provisions gives us complete advisory confidence.”',
-      rating: 5,
-    },
-    {
-      name: isBn ? "মাহমুদুল হাসান" : "Mahmudul Hasan",
-      role: isBn ? "ব্যবস্থাপনা পরিচালক, ঢাকা টেক ভেনচার্স" : "Managing Director, Dhaka Tech Ventures",
-      avatar: "/avatar_3.jpg",
-      quote: isBn
-        ? '“এসএমই এবং স্টার্টআপ হিসেবে বড় ল ফার্ম নিয়োগের আগে প্রাথমিক চুক্তি অডিট ও ক্লায়েন্ট-সাইড প্রাইভেসি নিশ্চিত করায় এটি আমাদের জন্য অপরিহার্য এক সঙ্গী।”'
-        : '“As an SME founder, the client-side PII masking and instant contract risk scoring saved us from several unfavorable indemnity traps.”',
       rating: 5,
     },
   ];
@@ -1252,7 +1251,7 @@ export default function LandingAndAuthPage() {
                         </li>
                         <li className="flex items-center gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          <span>{isBn ? "সার্বভৌম ডেটা প্রাইভেসি ও এনক্রিপশন" : "Sovereign client-side PII encryption"}</span>
+                          <span>{isBn ? "ক্লায়েন্ট-সাইড PII সুরক্ষা ও এনক্রিপশন" : "Client-side PII masking & encryption"}</span>
                         </li>
                       </ul>
                     </div>
@@ -1420,9 +1419,6 @@ export default function LandingAndAuthPage() {
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
                           </div>
                           <div className="text-xs text-neutral-400 mt-0.5">{testimonials[activeTestimonial].role}</div>
-                        </div>
-                        <div className="flex items-center gap-1 text-amber-400">
-                          {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-current" />)}
                         </div>
                       </div>
                     </div>
@@ -1806,7 +1802,7 @@ export default function LandingAndAuthPage() {
             {/* Footer Bottom Bar (Border removed & text centered) */}
             <div className="mt-12 pt-6 pb-8 flex items-center justify-center text-xs text-[var(--text-muted)] text-center">
               <div>
-                © 2026, All Rights Reserved Advotech Copilot & ContractMind
+                © 2026, All Rights Reserved Team Outliers
               </div>
             </div>
           </div>
@@ -1870,7 +1866,7 @@ export default function LandingAndAuthPage() {
               {/* Subtitle, Heading, Description & Feature Cards: Hidden on mobile, shown on desktop (md:) */}
               <div className="hidden md:block relative z-10 pt-8 md:pt-0">
                 <span className="text-xs font-semibold uppercase tracking-wider block mb-2 text-[var(--text-muted)]">
-                  {isBn ? "আইনি নিশ্চয়তা ও প্রফেশনাল বুদ্ধিমত্তা" : "Sovereign Contract Intelligence"}
+                  {isBn ? "আইনি নিশ্চয়তা ও প্রফেশনাল বুদ্ধিমত্তা" : "Bangladesh Contract Intelligence"}
                 </span>
                 <h2 className="text-xl sm:text-2xl font-serif font-normal leading-[1.25] tracking-tight mb-2 text-[var(--text-primary)]">
                   {isBn ? "চুক্তির প্রতিটি ধারা বিশ্লেষণ করুন শতভাগ নিশ্চয়তায়" : "Analyze every clause with zero statutory hallucination."}
