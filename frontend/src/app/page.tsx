@@ -730,12 +730,12 @@ export default function LandingAndAuthPage() {
 
   const testimonials = [
     {
-      name: isBn ? "এহসানুল জুবায়ের" : "Ehsanul Jubayer",
-      role: isBn ? "ডিপার্টমেন্ট অব সিভিল, আইইউবিএটি" : "Department of Civil, IUBAT",
-      avatar: "/avatar_3.jpg",
+      name: isBn ? "মোছা. জান্নাতুল ফেরদৌস কলি" : "Mst. Jannatul Ferdous Koly",
+      role: isBn ? "ডিপার্টমেন্ট অব ল, ইন্ডিপেন্ডেন্ট ইউনিভার্সিটি, বাংলাদেশ" : "Department of Law, Independent University, Bangladesh",
+      avatar: "/jannatul_ferdous_koly.jpg",
       quote: isBn
-        ? '“এই প্ল্যাটফর্মটি অত্যন্ত সহজ ও সাবলীল ভাষায় আইনি তথ্য উপস্থাপন করে, যা কোনো বিভ্রান্তি ছাড়াই মানুষকে তাদের অধিকার ও দায়িত্বগুলো সঠিকভাবে বুঝতে সাহায্য করে। এটি সত্যিই অত্যন্ত সুচিন্তিত, ভারসাম্যপূর্ণ এবং অনুসরণ করা সহজ।”'
-        : '“This resource explains legal information in a clear, approachable style, which helps people understand their rights and responsibilities without confusion. It feels thoughtful, balanced, and easy to follow.”',
+        ? '“অত্যন্ত চমৎকার ও সুচিন্তিত একটি প্ল্যাটফর্ম। আইনি সেবার সাথে এআই প্রযুক্তির সমন্বয় সত্যিই দারুণ একটি উদ্যোগ।”'
+        : '“Such a sleek and well-thought-out platform. Blending legal services with AI tech is a great initiative.”',
       rating: 5,
     },
     {
@@ -748,12 +748,12 @@ export default function LandingAndAuthPage() {
       rating: 5,
     },
     {
-      name: isBn ? "অ্যাডভোকেট শিরীন আক্তার" : "Advocate Shireen Akhter",
-      role: isBn ? "সুপ্রিম কোর্ট অব বাংলাদেশ" : "Supreme Court of Bangladesh",
-      avatar: "/avatar_2.jpg",
+      name: isBn ? "এহসানুল জুবায়ের" : "Ehsanul Jubayer",
+      role: isBn ? "ডিপার্টমেন্ট অব সিভিল, আইইউবিএটি" : "Department of Civil, IUBAT",
+      avatar: "/avatar_3.jpg",
       quote: isBn
-        ? '“জিরো হ্যালুসিনেশন ফিচারটি সত্যিই অসাধারণ। সাধারণ কোনো এআই নয়—সরাসরি bdlaws এর ধারা ও সুপ্রিম কোর্টের নজির সংযুক্ত থাকায় আত্মবিশ্বাসের সাথে ড্রাফট প্রস্তুত করা যায়।”'
-        : '“Zero hallucination is real here. Having every risk tied directly to verifiable Bangladesh statutory provisions gives us complete advisory confidence.”',
+        ? '“এই প্ল্যাটফর্মটি অত্যন্ত সহজ ও সাবলীল ভাষায় আইনি তথ্য উপস্থাপন করে, যা কোনো বিভ্রান্তি ছাড়াই মানুষকে তাদের অধিকার ও দায়িত্বগুলো সঠিকভাবে বুঝতে সাহায্য করে। এটি সত্যিই অত্যন্ত সুচিন্তিত, ভারসাম্যপূর্ণ এবং অনুসরণ করা সহজ।”'
+        : '“This resource explains legal information in a clear, approachable style, which helps people understand their rights and responsibilities without confusion. It feels thoughtful, balanced, and easy to follow.”',
       rating: 5,
     },
   ];
