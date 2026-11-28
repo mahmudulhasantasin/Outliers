@@ -425,7 +425,7 @@ export default function LawyerArchivePage() {
       </div>
 
       {/* 2. INTERACTIVE SCREEN UI */}
-      <div className="legal-screen-only max-w-5xl mx-auto px-4 py-8 md:py-12">
+      <div className="legal-screen-only max-w-5xl mx-auto px-4 py-8 md:py-12 font-sans">
         {/* Header */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 font-sans">
           <div>
@@ -889,7 +889,7 @@ export default function LawyerArchivePage() {
       </div>
 
       {selectedPreview && (
-        <div className="legal-screen-only fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="legal-screen-only fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200 font-sans">
           <div className={`w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl sm:rounded-3xl border ${borderClass} bg-[var(--bg-card)] shadow-2xl overflow-hidden`}>
             <div className="p-3.5 sm:p-5 border-b border-[var(--text-primary)]/10 flex items-center justify-between gap-3 bg-[var(--bg-surface)]">
               <div className="min-w-0 flex-1 pr-2">
