@@ -162,7 +162,7 @@ export default function RootLayout({
       <body
         suppressHydrationWarning
         className={`${inter.variable} ${tiroBangla.variable} font-sans h-full min-h-screen antialiased`}
-        style={{ fontFamily: "var(--font-bangla), var(--font-inter), 'Tiro Bangla', serif, sans-serif" }}
+        style={{ fontFamily: "var(--font-inter), var(--font-bangla), 'Tiro Bangla', ui-sans-serif, system-ui, sans-serif" }}
       >
         <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
         <ThemeProvider>
