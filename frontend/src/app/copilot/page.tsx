@@ -732,6 +732,18 @@ export default function CopilotPage() {
             setActiveMode("USER_CONTRACT");
             setActiveSessionId(null);
             setMessages([]);
+
+            if (parsed.clauseFocus && typeof parsed.clauseFocus === "object") {
+              const cf = parsed.clauseFocus;
+              const cNum = cf.clauseNumber || "";
+              const cTitle = cf.clauseTitle || "";
+              const cIssue = cf.issue || "";
+              const cStatute = cf.statuteReference ? ` (${cf.statuteReference})` : "";
+              const prefill = isBn
+                ? `${cNum} (${cTitle}) সম্পর্কে বিস্তারিত আইনি পরামর্শ দিন। চিহ্নিত ঝুঁকি: ${cIssue}${cStatute}। বাংলাদেশের প্রযোজ্য আইন অনুযায়ী আমরা কী সংশোধন দাবি করব?`
+                : `Analyze ${cNum} (${cTitle}) in detail. Flagged issue: ${cIssue}${cStatute}. What specific legal grounds and counter-redline should we assert under Bangladesh law?`;
+              setVoiceInsert({ seq: Date.now(), text: prefill });
+            }
           }
         } catch {
           // Ignore malformed handoff payload

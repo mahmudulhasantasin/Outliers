@@ -108,13 +108,18 @@ html, body {
     size: A4 portrait;
   }
 
-  /* Force all background theme variables to pure white for PDF export */
-  :root {
+  /* Force all background theme variables to pure white for PDF export (including dark mode) */
+  :root,
+  html.dark,
+  .dark {
     --bg-primary: #FFFFFF !important;
     --bg-secondary: #FFFFFF !important;
-    --bg-surface: #FFFFFF !important;
+    --bg-surface: #F8FAFC !important;
     --bg-card: #FFFFFF !important;
-    --text-primary: #111111 !important;
+    --text-primary: #111827 !important;
+    --text-muted: #4B5563 !important;
+    --accent-solid: #111827 !important;
+    --accent-contrast: #FFFFFF !important;
   }
 
   html, 
@@ -129,9 +134,16 @@ html, body {
   [style*="var(--bg-secondary)"] {
     background: #FFFFFF !important;
     background-color: #FFFFFF !important;
-    color: #111111 !important;
-    font-size: 10.5pt !important;
+    color: #111827 !important;
+    font-size: 10pt !important;
     line-height: 1.45 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  /* Repeat table headers across print page breaks */
+  thead {
+    display: table-header-group;
   }
 
   /* Force crisp colors in PDF generation */

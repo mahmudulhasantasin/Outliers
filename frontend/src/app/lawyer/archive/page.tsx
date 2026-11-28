@@ -7,6 +7,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { useNotification } from "@/context/NotificationContext";
 import MarkdownViewer from "@/components/markdown/MarkdownViewer";
+import ReportDocument from "@/components/contractmind/report/ReportDocument";
 import { generateContractAuditMarkdown } from "@/lib/markdownContractGenerator";
 import {
   getLawyerEarnings,
@@ -17,7 +18,9 @@ import {
   EarningsDashboard,
   WithdrawalRequest,
   getCompletedTasks,
+  getContractDetail,
   downloadRedlineDocx,
+  ContractAuditResult,
 } from "@/lib/apiServices";
 import {
   Search,
@@ -87,6 +90,20 @@ export default function LawyerArchivePage() {
   const [isLoadingArchive, setIsLoadingArchive] = useState(false);
   const [isDownloadingRedline, setIsDownloadingRedline] = useState<string | null>(null);
   const [selectedPreview, setSelectedPreview] = useState<ArchivedVerification | null>(null);
+  const [previewDetail, setPreviewDetail] = useState<ContractAuditResult | null>(null);
+  const [isLoadingPreviewDetail, setIsLoadingPreviewDetail] = useState(false);
+
+  const openSealedPreview = (item: ArchivedVerification) => {
+    setSelectedPreview(item);
+    setPreviewDetail(null);
+    if (item.contractId && !isNaN(Number(item.contractId))) {
+      setIsLoadingPreviewDetail(true);
+      getContractDetail(item.contractId)
+        .then((d) => setPreviewDetail(d))
+        .catch(() => {})
+        .finally(() => setIsLoadingPreviewDetail(false));
+    }
+  };
 
   // Earnings & Withdrawal state
   const [earnings, setEarnings] = useState<EarningsDashboard | null>(null);
@@ -385,20 +402,24 @@ export default function LawyerArchivePage() {
               </div>
             </div>
 
-            <MarkdownViewer
-              content={generateContractAuditMarkdown(
-                selectedPreview.contractId || "employment-agreement",
-                isBn ? "bn" : "en",
-                {
-                  advocateName: selectedPreview.advocateName || "Adv. Tanvir Ahmed, Supreme Court of Bangladesh",
-                  barCouncilNo: selectedPreview.barCouncilNo || "SC-DH-48912/2016",
-                  verifiedAt: isBn ? selectedPreview.verifiedDateBn : selectedPreview.verifiedDateEn,
-                  sealApplied: true,
-                  advocateNotes: selectedPreview.notes,
-                },
-                selectedPreview
-              )}
-            />
+            {previewDetail ? (
+              <ReportDocument result={previewDetail} isBn={isBn} />
+            ) : (
+              <MarkdownViewer
+                content={generateContractAuditMarkdown(
+                  selectedPreview.contractId || "employment-agreement",
+                  isBn ? "bn" : "en",
+                  {
+                    advocateName: selectedPreview.advocateName || "Advocate",
+                    barCouncilNo: selectedPreview.barCouncilNo || "",
+                    verifiedAt: isBn ? selectedPreview.verifiedDateBn : selectedPreview.verifiedDateEn,
+                    sealApplied: true,
+                    advocateNotes: selectedPreview.notes,
+                  },
+                  selectedPreview
+                )}
+              />
+            )}
           </div>
         ) : null}
       </div>
@@ -556,7 +577,7 @@ export default function LawyerArchivePage() {
               <div className="shrink-0 flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
-                  onClick={() => setSelectedPreview(item)}
+                  onClick={() => openSealedPreview(item)}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-90 transition-opacity cursor-pointer shadow-sm"
                 >
                   <FileCode2 className="w-3.5 h-3.5" />
@@ -920,20 +941,29 @@ export default function LawyerArchivePage() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-              <MarkdownViewer
-                content={generateContractAuditMarkdown(
-                  selectedPreview.contractId || "employment-agreement",
-                  isBn ? "bn" : "en",
-                  {
-                    advocateName: selectedPreview.advocateName || "Adv. Tanvir Ahmed, Supreme Court of Bangladesh",
-                    barCouncilNo: selectedPreview.barCouncilNo || "SC-DH-48912/2016",
-                    verifiedAt: isBn ? selectedPreview.verifiedDateBn : selectedPreview.verifiedDateEn,
-                    sealApplied: true,
-                    advocateNotes: selectedPreview.notes,
-                  },
-                  selectedPreview
-                )}
-              />
+              {isLoadingPreviewDetail ? (
+                <div className="py-16 flex flex-col items-center justify-center gap-3 text-xs text-[var(--text-muted)]">
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span>{isBn ? "পূর্ণাঙ্গ অডিট রিপোর্ট লোড হচ্ছে..." : "Loading sealed audit report..."}</span>
+                </div>
+              ) : previewDetail ? (
+                <ReportDocument result={previewDetail} isBn={isBn} />
+              ) : (
+                <MarkdownViewer
+                  content={generateContractAuditMarkdown(
+                    selectedPreview.contractId || "employment-agreement",
+                    isBn ? "bn" : "en",
+                    {
+                      advocateName: selectedPreview.advocateName || "Advocate",
+                      barCouncilNo: selectedPreview.barCouncilNo || "",
+                      verifiedAt: isBn ? selectedPreview.verifiedDateBn : selectedPreview.verifiedDateEn,
+                      sealApplied: true,
+                      advocateNotes: selectedPreview.notes,
+                    },
+                    selectedPreview
+                  )}
+                />
+              )}
             </div>
           </div>
         </div>

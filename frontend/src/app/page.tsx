@@ -1251,7 +1251,7 @@ export default function LandingAndAuthPage() {
                         </li>
                         <li className="flex items-center gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          <span>{isBn ? "সার্বভৌম ডেটা প্রাইভেসি ও এনক্রিপশন" : "Sovereign client-side PII encryption"}</span>
+                          <span>{isBn ? "ক্লায়েন্ট-সাইড PII সুরক্ষা ও এনক্রিপশন" : "Client-side PII masking & encryption"}</span>
                         </li>
                       </ul>
                     </div>
@@ -1866,7 +1866,7 @@ export default function LandingAndAuthPage() {
               {/* Subtitle, Heading, Description & Feature Cards: Hidden on mobile, shown on desktop (md:) */}
               <div className="hidden md:block relative z-10 pt-8 md:pt-0">
                 <span className="text-xs font-semibold uppercase tracking-wider block mb-2 text-[var(--text-muted)]">
-                  {isBn ? "আইনি নিশ্চয়তা ও প্রফেশনাল বুদ্ধিমত্তা" : "Sovereign Contract Intelligence"}
+                  {isBn ? "আইনি নিশ্চয়তা ও প্রফেশনাল বুদ্ধিমত্তা" : "Bangladesh Contract Intelligence"}
                 </span>
                 <h2 className="text-xl sm:text-2xl font-serif font-normal leading-[1.25] tracking-tight mb-2 text-[var(--text-primary)]">
                   {isBn ? "চুক্তির প্রতিটি ধারা বিশ্লেষণ করুন শতভাগ নিশ্চয়তায়" : "Analyze every clause with zero statutory hallucination."}

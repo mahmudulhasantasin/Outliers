@@ -7,6 +7,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { useNotification } from "@/context/NotificationContext";
 import MarkdownViewer from "@/components/markdown/MarkdownViewer";
+import ReportDocument from "@/components/contractmind/report/ReportDocument";
 import { generateContractAuditMarkdown } from "@/lib/markdownContractGenerator";
 import { CONTRACT_AUDITS } from "@/data/contractAudits";
 import {
@@ -18,7 +19,9 @@ import {
   startContractReviewChat,
   uploadLawyerProof, // [UPDATED] NEW
   getContractDownloadUrl,
+  getContractDetail,
   downloadRedlineDocx,
+  ContractAuditResult,
 } from "@/lib/apiServices";
 import {
   Inbox,
@@ -58,6 +61,7 @@ interface EditableClause {
   legal_explanation?: string;
   proposed_safe_redline?: string;
   is_compliant?: boolean;
+  [key: string]: unknown;
 }
 
 function normalizeRiskLevel(raw?: string): string {
@@ -153,7 +157,9 @@ export default function LawyerPendingPage() {
   const [activeSubTab, setActiveSubTab] = useState<"queue" | "active">("queue");
   const [search, setSearch] = useState("");
   const [selectedContract, setSelectedContract] = useState<PendingContract | null>(null);
-  
+  const [reviewDetail, setReviewDetail] = useState<ContractAuditResult | null>(null);
+  const [isLoadingReviewDetail, setIsLoadingReviewDetail] = useState(false);
+
   const [modalTab, setModalTab] = useState<"markdown" | "edit_clauses" | "signoff">("markdown");
 
   const [advocateNotes, setAdvocateNotes] = useState("");
@@ -325,6 +331,30 @@ export default function LawyerPendingPage() {
 
   const handleOpenReview = (contract: PendingContract) => {
     setSelectedContract(contract);
+    setReviewDetail(null);
+
+    if (contract.contractId && !isNaN(Number(contract.contractId))) {
+      setIsLoadingReviewDetail(true);
+      getContractDetail(contract.contractId)
+        .then((detail) => {
+          setReviewDetail(detail);
+          if ((!contract.clauses || contract.clauses.length === 0) && Array.isArray(detail.clauses) && detail.clauses.length > 0) {
+            setEditableClauses(
+              detail.clauses.map((c) => ({
+                ...c,
+                clause_number: String(c.clause_number || ""),
+                clause_title: String(c.clause_title || c.title || "Clause"),
+                risk_level: normalizeRiskLevel(c.risk_level),
+                statute_reference: c.statute_reference ?? undefined,
+                legal_explanation: c.legal_explanation ?? undefined,
+                proposed_safe_redline: c.proposed_safe_redline ?? undefined,
+              }))
+            );
+          }
+        })
+        .catch(() => {})
+        .finally(() => setIsLoadingReviewDetail(false));
+    }
     
     // Resolve clauses: 1) directly from contract, 2) from localStorage audit, 3) from template
     let resolvedClauses: EditableClause[] = [];
@@ -796,24 +826,28 @@ export default function LawyerPendingPage() {
               </div>
             </div>
 
-            {/* Full Markdown Audit Content */}
-            <MarkdownViewer
-              content={generateContractAuditMarkdown(
-                contractIdForMarkdown,
-                isBn ? "bn" : "en",
-                {
-                  advocateName: user?.name || "Adv. Tanvir Ahmed, Supreme Court of Bangladesh",
-                  barCouncilNo: user?.lawyerProfile?.barCouncilNo || "SC-DH-48912/2016",
-                  verifiedAt: sealedCertInfo ? new Date(sealedCertInfo.timestamp).toLocaleString() : new Date().toLocaleString(),
-                  sealApplied: true,
-                  advocateNotes: advocateNotes || "Statutory audit verified and approved under Laws of Bangladesh.",
-                },
-                {
-                  ...selectedContract,
-                  clauses_analysis: editableClauses,
-                }
-              )}
-            />
+            {/* Full Audit Report Content */}
+            {reviewDetail ? (
+              <ReportDocument result={reviewDetail} isBn={isBn} />
+            ) : (
+              <MarkdownViewer
+                content={generateContractAuditMarkdown(
+                  contractIdForMarkdown,
+                  isBn ? "bn" : "en",
+                  {
+                    advocateName: user?.name || "Advocate",
+                    barCouncilNo: user?.lawyerProfile?.barCouncilNo || "",
+                    verifiedAt: sealedCertInfo ? new Date(sealedCertInfo.timestamp).toLocaleString() : new Date().toLocaleString(),
+                    sealApplied: true,
+                    advocateNotes: advocateNotes || "Statutory audit verified and approved under Laws of Bangladesh.",
+                  },
+                  {
+                    ...selectedContract,
+                    clauses_analysis: editableClauses,
+                  }
+                )}
+              />
+            )}
           </div>
         ) : null}
       </div>
@@ -1219,7 +1253,16 @@ export default function LawyerPendingPage() {
 
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
                 {modalTab === "markdown" && (
-                  <MarkdownViewer content={markdownAuditContent} />
+                  isLoadingReviewDetail ? (
+                    <div className="py-16 flex flex-col items-center justify-center gap-3 text-xs text-(--text-muted)">
+                      <RefreshCw className="w-5 h-5 animate-spin" />
+                      <span>{isBn ? "পূর্ণাঙ্গ অডিট মেমো লোড হচ্ছে..." : "Loading structured audit memo..."}</span>
+                    </div>
+                  ) : reviewDetail ? (
+                    <ReportDocument result={reviewDetail} isBn={isBn} />
+                  ) : (
+                    <MarkdownViewer content={markdownAuditContent} />
+                  )
                 )}
 
                 {modalTab === "edit_clauses" && (

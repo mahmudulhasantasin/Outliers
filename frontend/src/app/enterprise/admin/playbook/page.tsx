@@ -93,7 +93,7 @@ export default function EnterprisePlaybookPage() {
       md += `- **Strictness:** **${r.strictness.toUpperCase()}**\n`;
       if (r.statutoryReference) md += `- **Legal Ground / Statute:** ${r.statutoryReference}\n`;
       if (r.standardClauseTemplate) {
-        md += `\n**Mandatory Sovereign Redline Clause:**\n`;
+        md += `\n**Mandatory Standard Redline Clause:**\n`;
         md += `> "${r.standardClauseTemplate}"\n\n`;
       }
       md += `\n`;

@@ -139,6 +139,45 @@ export interface ContractHistoryItem {
   is_lawyer_verified?: boolean;
 }
 
+export interface DealMetadata {
+  domain?: string;
+  domain_name?: string;
+  party_a?: string;
+  party_b?: string;
+  agreement_reference?: string | null;
+  execution_date?: string | null;
+  contract_value?: string | null;
+  tenure_or_timeline?: string | null;
+  governing_law?: string | null;
+  has_tax_tds_clause?: boolean;
+  worker_classification?: string | null;
+}
+
+export interface ExecutiveDecision {
+  decision?: "DO_NOT_SIGN" | "SIGN_WITH_AMENDMENTS" | "READY_TO_SIGN" | string;
+  bottom_line?: string;
+  top_issues?: string[];
+  exposure_summary?: string;
+  next_steps?: string[];
+}
+
+export interface RiskFactor {
+  key: string;
+  label: string;
+  count: number;
+  weight: number;
+  contribution: number;
+}
+
+export interface AuditMetadata {
+  engine_version?: string;
+  generated_at?: string;
+  total_parsed_clauses?: number;
+  verified_citations_count?: number;
+  llm_degraded?: boolean;
+  language?: string;
+}
+
 export interface ContractAuditResult {
   contract_id: string | number;
   memo_id?: string | number;
@@ -150,13 +189,19 @@ export interface ContractAuditResult {
   risk_grade?: string;
   summary?: string;
   executive_summary?: string;
+  executive_decision?: ExecutiveDecision;
+  risk_factors?: RiskFactor[];
   high_risk_count?: number;
   medium_risk_count?: number;
   compliant_count?: number;
   counts?: {
+    critical?: number;
     high_risk?: number;
     review_needed?: number;
+    low_risk?: number;
     compliant?: number;
+    not_analyzed?: number;
+    missing_count?: number;
     CRITICAL?: number;
     HIGH?: number;
     MODERATE?: number;
@@ -169,7 +214,14 @@ export interface ContractAuditResult {
     statutory_reference: string;
     risk_explanation: string;
     severity: string;
+    suggested_clause_draft?: string;
   }>;
+  domain?: string | null;
+  domain_name?: string | null;
+  party_a?: string | null;
+  party_b?: string | null;
+  deal_metadata?: DealMetadata;
+  audit_metadata?: AuditMetadata;
   audited_for?: string;
   stamp_duty_advisory?: string;
   hitl_status?: HITLStatus | string;
@@ -177,24 +229,41 @@ export interface ContractAuditResult {
   lawyer_name?: string | null;
   lawyer_notes?: string | null;
   lawyer_signature?: string | null;
+  lawyer_verified_at?: string | null;
   completed_at?: string | null;
   created_at?: string;
+  language?: string;
 }
 
 export interface ContractClause {
   id?: string;
+  finding_id?: string | null;
   clause_number: string | number;
   title?: string;
   clause_title?: string;
-  risk_level: "CRITICAL" | "HIGH" | "MEDIUM" | "MODERATE" | "LOW" | "COMPLIANT" | "High Risk" | "Review Needed" | "Compliant";
+  page_number?: number | null;
+  clause_type?: string;
+  finding_category?: string;
+  risk_level: "CRITICAL" | "HIGH" | "MEDIUM" | "MODERATE" | "LOW" | "COMPLIANT" | "NOT_ANALYZED" | "High Risk" | "Review Needed" | "Compliant";
+  priority?: "MUST_FIX" | "SHOULD_FIX" | "CONSIDER" | "NONE" | string;
+  confidence?: "HIGH" | "MEDIUM" | "LOW" | string;
   original_text: string;
+  is_quote_grounded?: boolean;
+  issue_headline?: string;
   issue_summary?: string;
   detailed_analysis?: string;
   legal_explanation?: string;
+  commercial_impact?: string;
+  missing_information?: string;
   redline_suggestion?: string;
   proposed_safe_redline?: string | null;
+  fallback_position?: string | null;
+  redline_mode?: string;
   statute_reference?: string;
   statute_citation?: string;
+  statute_text?: string;
+  statute_url?: string | null;
+  verification_status?: "VERIFIED" | "UNVERIFIED" | "COMMERCIAL_STANDARD" | "PLAYBOOK_RULE" | string;
   statutory_status?: string;
   is_statute_verified?: boolean;
   statute_verified_label?: string;
@@ -228,7 +297,8 @@ export async function uploadContract(
   file: File,
   title?: string,
   auditedFor: string = "CLIENT",
-  piiMaskEnabled: boolean = true
+  piiMaskEnabled: boolean = true,
+  language: "en" | "bn" = "en"
 ): Promise<ContractAuditResult> {
   let fileToUpload = file;
   let clientRedactions = 0;
@@ -251,6 +321,7 @@ export async function uploadContract(
   formData.append("title", fileTitle);
   formData.append("file", fileToUpload);
   formData.append("audited_for", auditedFor);
+  formData.append("language", language);
   const result = await api.upload<ContractAuditResult>("/api/contracts/upload", formData, undefined, 180000);
   if (clientRedactions > 0 && (!result.pii_redactions_count || result.pii_redactions_count === 0)) {
     result.pii_redactions_count = clientRedactions;

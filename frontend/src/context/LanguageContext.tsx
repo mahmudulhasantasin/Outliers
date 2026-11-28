@@ -19,7 +19,7 @@ const translations: Record<Language, Record<string, string>> = {
     contractmind: "ContractMind",
     archive: "Archive",
     architecture: "Architecture",
-    security: "Security & Sovereignty",
+    security: "Security & Data Privacy",
     audit: "Audit & Golden Set",
     demoMode: "Demo Mode",
     login: "Sign In",
@@ -33,8 +33,8 @@ const translations: Record<Language, Record<string, string>> = {
     statAccuracy: "99.4% Verified Citations",
     statAccuracySub: "Cross-referenced against bdlaws official statutes",
     statSpeed: "5x Faster Review",
-    statSpeedSub: "Autonomous clause extraction & obligation mapping",
-    statJurisdiction: "Sovereign AI Ready",
+    statSpeedSub: "Clause extraction & obligation mapping",
+    statJurisdiction: "Privacy-First AI",
     statJurisdictionSub: "Client-side PII masking & transparent data flow",
     
     // Personas

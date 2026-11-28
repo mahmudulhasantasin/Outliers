@@ -26,11 +26,11 @@ const tiroBangla = Tiro_Bangla({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://advotech-copilot.vercel.app"),
   title: {
-    default: "Advotech Copilot | Sovereign Contract Intelligence & Legal AI for Bangladesh",
+    default: "Advotech Copilot | Contract Audit & Legal Intelligence for Bangladesh Law",
     template: "%s | Advotech Copilot",
   },
   description:
-    "AI-native legal intelligence platform, autonomous contract auditor, and verified Human-in-the-Loop advocate marketplace designed specifically for Bangladesh Law.",
+    "Bangladesh legal research copilot, evidence-first contract risk audit platform, and verified advocate review marketplace.",
   applicationName: "Advotech Copilot",
   keywords: [
     "Advotech Copilot",
@@ -61,9 +61,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Advotech Copilot | Sovereign Contract Intelligence for Bangladesh Law",
+    title: "Advotech Copilot | Contract Audit & Legal Intelligence for Bangladesh Law",
     description:
-      "Enterprise-grade contract intelligence, statutory clause verification, and hallucination-free legal advisory mapped to Bangladesh statutes.",
+      "Evidence-first contract risk review, statutory citation grounding, and advocate verification mapped to Bangladesh statutes.",
     url: "https://advotech-copilot.vercel.app",
     siteName: "Advotech Copilot",
     images: [
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
         url: "/Firefly.png",
         width: 1200,
         height: 630,
-        alt: "Advotech Copilot - Sovereign Legal AI Platform",
+        alt: "Advotech Copilot - Bangladesh Legal Intelligence",
       },
     ],
     locale: "bn_BD",
@@ -80,9 +80,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Advotech Copilot | Sovereign Contract Intelligence for Bangladesh Law",
+    title: "Advotech Copilot | Contract Audit & Legal Intelligence for Bangladesh Law",
     description:
-      "AI-native contract defense, statutory auditing, and verified advocate marketplace for Bangladesh.",
+      "Evidence-first contract risk auditing, statutory verification, and advocate review for Bangladesh Law.",
     images: ["/Firefly.png"],
   },
   robots: {
@@ -130,7 +130,7 @@ const jsonLd = {
       operatingSystem: "All",
       applicationCategory: "BusinessApplication, LegalService",
       description:
-        "Sovereign AI legal intelligence, autonomous contract auditor, and verified advocate marketplace for Bangladesh Law.",
+        "Bangladesh legal research copilot, evidence-first contract auditor, and verified advocate review marketplace.",
       offers: {
         "@type": "Offer",
         price: "0",
