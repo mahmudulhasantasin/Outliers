@@ -189,29 +189,21 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
       {/* Modern Confirmation Dialog */}
       {confirmState && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150 font-sans">
           <div className="relative w-full max-w-sm rounded-2xl sm:rounded-3xl border border-(--text-primary)/10 bg-(--bg-card) p-6 shadow-2xl space-y-4">
-            <div
-              className={`w-12 h-12 rounded-full border flex items-center justify-center mx-auto ${
-                confirmState.options.variant === "danger"
-                  ? "bg-rose-500/10 border-rose-500/20 text-rose-500"
-                  : confirmState.options.variant === "warning"
-                  ? "bg-amber-500/10 border-amber-500/20 text-amber-500"
-                  : "bg-indigo-500/10 border-indigo-500/20 text-indigo-500"
-              }`}
-            >
+            <div className="flex items-center justify-center text-(--text-primary)">
               {confirmState.options.variant === "danger" ? (
-                <AlertTriangle className="w-6 h-6" />
+                <AlertTriangle className="w-7 h-7 text-(--text-primary)/85" strokeWidth={1.75} />
               ) : (
-                <HelpCircle className="w-6 h-6" />
+                <Info className="w-7 h-7 text-(--text-primary)/85" strokeWidth={1.75} />
               )}
             </div>
 
             <div className="text-center space-y-1.5">
-              <h4 className="text-base font-serif font-bold text-(--text-primary)">
+              <h4 className="text-base font-sans font-semibold tracking-tight text-(--text-primary)">
                 {confirmState.options.title || "Confirmation Required"}
               </h4>
-              <p className="text-xs text-(--text-muted) leading-relaxed">
+              <p className="text-xs font-sans text-(--text-muted) leading-relaxed">
                 {confirmState.options.message}
               </p>
             </div>
@@ -227,12 +219,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
               <button
                 type="button"
                 onClick={() => handleConfirmClose(true)}
-                className={`py-2.5 px-3 rounded-xl text-xs font-bold text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-sm ${
+                className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-opacity cursor-pointer flex items-center justify-center gap-1.5 shadow-sm hover:opacity-90 ${
                   confirmState.options.variant === "danger"
-                    ? "bg-rose-600 hover:bg-rose-700"
-                    : confirmState.options.variant === "warning"
-                    ? "bg-amber-600 hover:bg-amber-700"
-                    : "bg-[#E2136E] hover:opacity-90"
+                    ? "bg-red-700/90 hover:bg-red-700 text-white"
+                    : "bg-(--accent-solid) text-(--accent-contrast)"
                 }`}
               >
                 {confirmState.options.confirmText || "Confirm"}
@@ -244,16 +234,16 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
       {/* Modern Prompt Input Dialog */}
       {promptState && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150 font-sans">
           <form
             onSubmit={handlePromptSubmit}
             className="relative w-full max-w-sm rounded-2xl sm:rounded-3xl border border-(--text-primary)/10 bg-(--bg-card) p-6 shadow-2xl space-y-4"
           >
             <div className="text-center space-y-1.5">
-              <h4 className="text-base font-serif font-bold text-(--text-primary)">
+              <h4 className="text-base font-sans font-semibold tracking-tight text-(--text-primary)">
                 {promptState.options.title || "Input Required"}
               </h4>
-              <p className="text-xs text-(--text-muted) leading-relaxed">
+              <p className="text-xs font-sans text-(--text-muted) leading-relaxed">
                 {promptState.options.message}
               </p>
             </div>
@@ -269,10 +259,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                     prev ? { ...prev, value: e.target.value, error: undefined } : null
                   )
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl text-xs border border-(--text-primary)/15 bg-(--bg-surface) text-(--text-primary) outline-none focus:border-[#E2136E]"
+                className="w-full px-3.5 py-2.5 rounded-xl text-xs border border-(--text-primary)/15 bg-(--bg-surface) text-(--text-primary) outline-none focus:border-(--text-primary)/40"
               />
               {promptState.error && (
-                <p className="text-[11px] text-rose-500 font-medium">{promptState.error}</p>
+                <p className="text-[11px] text-red-500/90 font-medium">{promptState.error}</p>
               )}
             </div>
 
@@ -286,7 +276,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
               </button>
               <button
                 type="submit"
-                className="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#E2136E] hover:opacity-90 text-white transition-opacity cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
+                className="py-2.5 px-3 rounded-xl text-xs font-semibold bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
               >
                 {promptState.options.confirmText || "Submit"}
               </button>

@@ -513,7 +513,7 @@ export default function ArchivePage() {
   if (String(user?.role).toUpperCase() === "LAWYER") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-(--bg-primary)">
-        <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-(--text-primary) border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -521,7 +521,7 @@ export default function ArchivePage() {
   if (isPendingEnterpriseAdmin || isPendingLawyer || isPendingMember || userRole === "LAWYER") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-(--bg-primary)">
-        <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-(--text-primary) border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -585,7 +585,7 @@ export default function ArchivePage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-(--text-primary)/15 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors disabled:opacity-50 cursor-pointer text-(--text-primary)"
               title={language === "bn" ? "চুক্তির তালিকা রিফ্রেশ করুন" : "Refresh Contract History"}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingApi ? "animate-spin text-blue-500" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingApi ? "animate-spin" : ""}`} />
               <span>{language === "bn" ? "রিফ্রেশ" : "Refresh"}</span>
             </button>
           </div>
@@ -665,9 +665,9 @@ export default function ArchivePage() {
 
         {/* Active Search Results Indicator */}
         {searchQuery.trim().length > 0 && (
-          <div className="my-3.5 sm:my-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs w-full">
-            <div className="flex items-center gap-2 text-neutral-800 dark:text-neutral-200">
-              <Search className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+          <div className="my-3.5 sm:my-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 text-xs w-full">
+            <div className="flex items-center gap-2 text-(--text-primary)">
+              <Search className="w-3.5 h-3.5 text-(--text-muted) shrink-0" />
               <span className="wrap-break-word">
                 {language === "bn"
                   ? `"${searchQuery.trim()}" অনুসন্ধান ফলাফল: ${filteredRecords.length}টি চুক্তি পাওয়া গেছে`
@@ -677,7 +677,7 @@ export default function ArchivePage() {
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer shrink-0"
+              className="text-xs font-semibold text-(--text-primary) hover:underline cursor-pointer shrink-0"
             >
               {language === "bn" ? "সার্চ মুছুন (Clear)" : "Clear search"}
             </button>
@@ -700,10 +700,7 @@ export default function ArchivePage() {
                     </span>
                     <span className="text-xs text-neutral-400 font-sans">·</span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                        HITL_STATUS_CONFIG[record.hitlStatus]?.color ||
-                        "bg-neutral-100 text-neutral-700 border-neutral-300 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700"
-                      }`}
+                      className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-(--text-primary)/6 text-(--text-muted)"
                       title={
                         language === "bn"
                           ? HITL_STATUS_CONFIG[record.hitlStatus]?.descriptionBn
@@ -715,18 +712,21 @@ export default function ArchivePage() {
                         : HITL_STATUS_CONFIG[record.hitlStatus]?.labelEn || record.categoryEn}
                     </span>
                     {record.isLawyerVerified && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-(--text-primary)/6 text-(--text-primary)">
+                        <ShieldCheck className="w-3.5 h-3.5 text-(--text-primary)" />
                         <span>{language === "bn" ? "আইনজীবী দ্বারা যাচাইকৃত" : "Verified by Lawyer"}</span>
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md" style={{
-                      backgroundColor: record.riskScore >= 70 ? "rgba(239, 68, 68, 0.15)" : record.riskScore >= 40 ? "rgba(245, 158, 11, 0.15)" : "rgba(34, 197, 94, 0.15)",
-                      color: record.riskScore >= 70 ? "#ef4444" : record.riskScore >= 40 ? "#f59e0b" : "#22c55e"
-                    }}>
+                    <span
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
+                        record.riskScore >= 70
+                          ? "bg-red-500/10 text-red-700/80 dark:text-red-300/80"
+                          : "bg-(--text-primary)/8 text-(--text-primary)"
+                      }`}
+                    >
                       {language === "bn" ? record.riskGradeBn : record.riskGradeEn}
                     </span>
                     <span className="text-xs text-neutral-400">
@@ -813,7 +813,7 @@ export default function ArchivePage() {
                       <button
                         onClick={() => handleRequestLawyer(record)}
                         disabled={isRequestingVerification === record.id}
-                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50"
+                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8 disabled:opacity-50"
                         title={language === "bn" ? "লইয়ার দ্বারা ভেরিফাই করুন" : "Verify by Lawyer"}
                       >
                         {isRequestingVerification === record.id ? (
@@ -827,7 +827,7 @@ export default function ArchivePage() {
 
                     <button
                       onClick={() => handleOpenInCopilot(record)}
-                      className="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer border border-(--text-primary)/10 bg-(--bg-surface) text-(--text-primary)"
+                      className="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8"
                       title={language === "bn" ? "কোপাইলটের সাথে আলোচনা করুন" : "Discuss in Advotech Copilot"}
                     >
                       <Bot className="w-3.5 h-3.5" />
@@ -847,7 +847,7 @@ export default function ArchivePage() {
                       type="button"
                       onClick={() => handleDownloadRedlineDocx(record.contractId)}
                       disabled={isDownloadingRedline === record.contractId}
-                      className="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8 disabled:opacity-50"
                       title={language === "bn" ? "রেডলাইন (.DOCX) ডাউনলোড করুন" : "Download Redline (.DOCX)"}
                     >
                       {isDownloadingRedline === record.contractId ? (
@@ -871,7 +871,7 @@ export default function ArchivePage() {
                       <button
                         onClick={() => handleDelete(record.id)}
                         disabled={deletingId === record.id}
-                        className="p-1.5 sm:p-2 rounded-full text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer disabled:opacity-50"
+                        className="p-1.5 sm:p-2 rounded-full text-neutral-400 hover:text-(--text-primary) transition-colors cursor-pointer disabled:opacity-50"
                         title="Remove from archive"
                       >
                         {deletingId === record.id ? (
@@ -955,7 +955,7 @@ export default function ArchivePage() {
                   className="p-1.5 sm:p-2 rounded-xl text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
                   title={language === "bn" ? "অডিট মেমো প্রিন্ট / পিডিএফ ডাউনলোড করুন" : "Print / Export Audit Memo as PDF"}
                 >
-                  <Printer className="w-4 h-4 text-sky-500" />
+                  <Printer className="w-4 h-4" />
                   <span className="hidden sm:inline">{language === "bn" ? "প্রিন্ট / PDF" : "Print / PDF"}</span>
                 </button>
                 <button
