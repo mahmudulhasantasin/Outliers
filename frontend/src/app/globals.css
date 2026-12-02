@@ -35,6 +35,29 @@
   --status-risk-low: #34D399;
 }
 
+/* Brighter, airier light-mode surface palette scoped to AdminShell */
+.admin-shell-theme {
+  --bg-primary: #F7F7F4;
+  --bg-secondary: #F0F0EB;
+  --bg-surface: #FAF9F6;
+  --bg-card: #FFFFFF;
+  --text-primary: #1E2421;
+  --text-muted: #646965;
+  --accent-solid: #1E293B;
+  --accent-contrast: #FFFFFF;
+}
+
+.dark .admin-shell-theme {
+  --bg-primary: #1D1D1B;
+  --bg-secondary: #252523;
+  --bg-surface: #181816;
+  --bg-card: #252523;
+  --text-primary: #FFFFFF;
+  --text-muted: #A3A39E;
+  --accent-solid: #FFFFFF;
+  --accent-contrast: #1D1D1B;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;

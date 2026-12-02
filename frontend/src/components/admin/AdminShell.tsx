@@ -138,17 +138,17 @@ export default function AdminShell({
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-(--text-primary) ${
                   active
-                    ? "bg-(--accent-solid) text-(--accent-contrast) shadow-sm"
-                    : "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5"
+                    ? "bg-emerald-500/12 text-emerald-900 dark:text-emerald-300 border border-emerald-500/25 shadow-2xs"
+                    : "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 border border-transparent"
                 }`}
               >
-                <item.icon className="w-3.5 h-3.5 shrink-0" />
+                <item.icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-emerald-700 dark:text-emerald-400" : ""}`} />
                 <span className="flex-1 truncate">{item.labelEn}</span>
                 {item.count !== undefined && item.count > 0 && (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[9px] leading-none tabular-nums ${
                       active
-                        ? "bg-(--accent-contrast)/20 text-(--accent-contrast)"
+                        ? "bg-emerald-600/15 text-emerald-800 dark:text-emerald-200"
                         : "bg-(--status-risk-med)/18 text-(--text-primary)"
                     }`}
                   >
@@ -186,7 +186,7 @@ export default function AdminShell({
 
   return (
     <div
-      className="relative flex min-h-screen w-full"
+      className="admin-shell-theme relative flex min-h-screen w-full"
       style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)" }}
     >
       {/* Desktop sidebar */}

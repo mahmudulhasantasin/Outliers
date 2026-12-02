@@ -144,6 +144,7 @@ export default function AdminOverviewPage() {
           sub={isBn ? `গত ${financialDays} দিনে ৳${winRevBdt.toLocaleString()}` : `৳${winRevBdt.toLocaleString()} in last ${financialDays}d`}
           prefix="৳"
           icon={Banknote}
+          iconTone="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
         />
         <StatTile
           label={isBn ? "নেট পজিশন" : "Net Position"}
@@ -151,6 +152,7 @@ export default function AdminOverviewPage() {
           sub={isBn ? `৳${paidPayouts.toLocaleString()} পরিশোধের পর` : `After ৳${paidPayouts.toLocaleString()} paid payouts`}
           prefix="৳"
           icon={TrendingUp}
+          iconTone="bg-sky-500/10 text-sky-600 dark:text-sky-400"
         />
         <StatTile
           label={isBn ? "অপেক্ষমান পে-আউট" : "Pending Payouts"}
@@ -158,12 +160,14 @@ export default function AdminOverviewPage() {
           sub={isBn ? "আইনজীবীদের প্রাপ্য" : "Owed to advocates"}
           prefix="৳"
           icon={TrendingDown}
+          iconTone="bg-amber-500/10 text-amber-600 dark:text-amber-400"
         />
         <StatTile
           label={isBn ? "অব্যবহৃত ক্রেডিট দায়" : "Credit Liability"}
           value={outstandingCredits}
           sub={isBn ? `${totalUsers} ইউজার ও পুল মিলিয়ে (cr)` : `Unspent credits across ${totalUsers} accounts`}
           icon={Coins}
+          iconTone="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
         />
       </div>
 
