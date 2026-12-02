@@ -113,7 +113,7 @@ export function MonoChip({ children, className = "" }: { children: React.ReactNo
 // ─── Buttons ─────────────────────────────────────────────────────────────────
 type ButtonVariant = "solid" | "outline" | "ghost" | "danger";
 const buttonVariants: Record<ButtonVariant, string> = {
-  solid:   "bg-(--text-primary) text-(--bg-primary) hover:opacity-90 shadow-sm",
+  solid:   "bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90 shadow-sm",
   outline: "border border-(--text-primary)/15 bg-(--bg-card) text-(--text-primary) hover:bg-(--bg-surface)",
   ghost:   "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5",
   danger:  "border border-(--status-risk-high)/30 text-(--status-risk-high) hover:bg-(--status-risk-high)/10",
@@ -294,15 +294,26 @@ export function DetailGrid({ children, cols = 2 }: { children: React.ReactNode; 
   );
 }
 
-// ─── Role badge — monochrome ─────────────────────────────────────────────────
+// ─── Role badge — tonal hierarchy within monochrome legal system ─────────────
 export function RoleBadge({ role }: { role: string }) {
   const r = (role || "").toUpperCase();
   const label =
     r === "ENTERPRISE_ADMIN" ? "ENT. ADMIN" :
     r === "ENTERPRISE_MEMBER" ? "ENT. MEMBER" :
     r || "—";
+
+  const toneClass =
+    r === "ADMIN"
+      ? "bg-(--accent-solid) text-(--accent-contrast) border-transparent"
+      : r === "LAWYER"
+      ? "bg-(--bg-surface) border-(--text-primary)/28 text-(--text-primary)"
+      : r === "ENTERPRISE_ADMIN" || r === "ENTERPRISE_MEMBER"
+      ? "bg-(--bg-surface)/70 border-(--text-primary)/20 text-(--text-primary)"
+      : "border-(--text-primary)/15 text-(--text-muted)";
+
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider border border-(--text-primary)/15 text-(--text-muted) uppercase">
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider border uppercase ${toneClass}`}>
+      {r === "LAWYER" && <span className="w-1.5 h-1.5 rounded-full bg-(--status-risk-low)" />}
       {label}
     </span>
   );

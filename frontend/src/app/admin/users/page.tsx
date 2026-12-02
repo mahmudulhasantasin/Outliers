@@ -10,11 +10,11 @@ import {
   AdminCard, SectionHeading, RoleBadge, StatusPill, AdminButton, SearchInput, SelectInput,
   EmptyState, SkeletonTable, statusTone,
 } from "@/components/admin/ui";
-import { Eye, Coins, ChevronLeft, ChevronRight } from "lucide-react";
+import { Eye, Coins, ChevronLeft, ChevronRight, CheckCircle2, X } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// /admin/users — full platform directory: server search, role/status filters,
-// and real server-side pagination.
+// /admin/users — full platform directory: server search, quick role chips,
+// status filters, joined dates, and real server-side pagination.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PAGE_SIZE = 15;
@@ -62,15 +62,50 @@ export default function AdminUsersPage() {
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
+  const hasFilters = Boolean(search.trim() || roleFilter !== "ALL" || statusFilter !== "ALL");
+
+  const quickChips = [
+    { label: isBn ? "সব" : "All", role: "ALL", status: "ALL" },
+    { label: isBn ? "সাধারণ" : "General", role: "GENERAL", status: "ALL" },
+    { label: isBn ? "আইনজীবী" : "Lawyers", role: "LAWYER", status: "ALL" },
+    { label: isBn ? "এন্টারপ্রাইজ" : "Ent. Admin", role: "ENTERPRISE_ADMIN", status: "ALL" },
+    { label: isBn ? "সাসপেন্ডেড" : "Suspended", role: "ALL", status: "SUSPENDED" },
+  ];
 
   return (
     <div className="space-y-4">
+      <SectionHeading
+        title={isBn ? "সব প্ল্যাটফর্ম ইউজার" : "All Platform Users"}
+        sub={isBn ? "সার্ভার-সাইড সার্চ, ফিল্টার ও পেজিনেশন" : "Server-side search, filtering & pagination"}
+        count={total}
+      />
+
+      {/* Filter Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <SectionHeading
-          title={isBn ? "সব প্ল্যাটফর্ম ইউজার" : "All Platform Users"}
-          sub={isBn ? "সার্ভার-সাইড সার্চ, ফিল্টার ও পেজিনেশন" : "Server-side search, filtering & pagination"}
-          count={total}
-        />
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-(--text-primary)/12 bg-(--bg-surface) p-1">
+          {quickChips.map((chip) => {
+            const active = roleFilter === chip.role && statusFilter === chip.status;
+            return (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => {
+                  setRoleFilter(chip.role);
+                  setStatusFilter(chip.status);
+                  setPage(1);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+                  active
+                    ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
+                    : "text-(--text-muted) hover:text-(--text-primary)"
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-wrap items-center gap-2">
           <SearchInput
             value={search}
@@ -98,62 +133,89 @@ export default function AdminUsersPage() {
               { value: "SUSPENDED", label: "Suspended" },
             ]}
           />
+          {hasFilters && (
+            <AdminButton
+              variant="ghost"
+              onClick={() => { setSearch(""); setRoleFilter("ALL"); setStatusFilter("ALL"); setPage(1); }}
+              title="Reset filters"
+            >
+              <X className="w-3.5 h-3.5" /> {isBn ? "রিসেট" : "Clear"}
+            </AdminButton>
+          )}
         </div>
       </div>
 
       {loading ? (
-        <SkeletonTable rows={8} cols={5} />
+        <SkeletonTable rows={8} cols={6} />
       ) : (
         <AdminCard className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-(--bg-surface) border-b border-(--text-primary)/10">
-                  {["User", "Contact", "Role", "Credits", "Status", ""].map((h, i) => (
-                    <th key={i} className={`px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest ${i === 5 ? "text-right" : ""}`}>
-                      {h}
-                    </th>
-                  ))}
+                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">User</th>
+                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">Contact</th>
+                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">Role</th>
+                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest text-right">Credits</th>
+                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">Joined</th>
+                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">Status</th>
+                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-(--text-primary)/5">
                 {rows.map((u) => (
-                  <tr key={u.id} className="hover:bg-(--bg-surface)/60 transition-colors">
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
+                  <tr
+                    key={u.id}
+                    onClick={() => setViewingId(u.id)}
+                    className="hover:bg-(--bg-surface)/60 transition-colors cursor-pointer"
+                  >
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3 min-w-0">
                         {u.profile_photo_url ? (
-                          <Image src={u.profile_photo_url} alt={u.full_name || "User"} width={36} height={36} className="w-9 h-9 rounded-xl object-cover border border-(--text-primary)/10" unoptimized />
+                          <Image src={u.profile_photo_url} alt={u.full_name || "User"} width={36} height={36} className="w-9 h-9 rounded-xl object-cover ring-1 ring-(--text-primary)/12 shrink-0" unoptimized />
                         ) : (
                           <span className="w-9 h-9 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 flex items-center justify-center text-sm font-serif font-bold text-(--text-primary) shrink-0">
-                            {u.full_name?.charAt(0) || "—"}
+                            {u.full_name?.charAt(0)?.toUpperCase() || "—"}
                           </span>
                         )}
-                        <div>
-                          <p className="font-bold text-(--text-primary)">{u.full_name}</p>
+                        <div className="min-w-0">
+                          <p className="font-bold text-(--text-primary) truncate max-w-[210px]">{u.full_name || "—"}</p>
                           <p className="text-[10px] text-(--text-muted) font-mono">#{u.id}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-4">
-                      <p className="text-(--text-primary) font-medium truncate max-w-[180px]">{u.email}</p>
-                      <p className="text-[10px] text-(--text-muted)">{u.phone || "—"}</p>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-(--text-primary) font-medium truncate max-w-[240px]">{u.email}</span>
+                        {u.is_verified && (
+                          <CheckCircle2 className="w-3 h-3 text-(--status-risk-low) shrink-0" aria-label="Verified" />
+                        )}
+                      </div>
+                      <p className="text-[10px] font-mono text-(--text-muted) mt-0.5">{u.phone || "—"}</p>
                     </td>
-                    <td className="px-5 py-4"><RoleBadge role={u.role} /></td>
-                    <td className="px-5 py-4">
-                      <span className="font-mono font-bold text-(--text-primary) tabular-nums">{u.credit_balance.toLocaleString()}</span>
+                    <td className="px-5 py-3.5"><RoleBadge role={u.role} /></td>
+                    <td className="px-5 py-3.5 text-right">
+                      <span className={`font-mono font-bold tabular-nums ${u.credit_balance === 0 ? "text-(--text-muted)" : "text-(--text-primary)"}`}>
+                        {u.credit_balance.toLocaleString()}
+                      </span>
                       <span className="text-[10px] text-(--text-muted)"> cr</span>
                       {u.enterprise_id && (
                         <p className="text-[9px] text-(--text-muted) italic">{isBn ? "ব্যক্তিগত ওয়ালেট" : "Personal wallet"}</p>
                       )}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-3.5 text-[11px] font-mono text-(--text-muted) whitespace-nowrap">
+                      {u.created_at
+                        ? new Date(u.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" })
+                        : "—"}
+                    </td>
+                    <td className="px-5 py-3.5">
                       <StatusPill
                         label={u.is_active ? "Active" : "Suspended"}
                         tone={statusTone(u.is_active ? "ACTIVE" : "SUSPENDED")}
                         pulse={u.is_active}
                       />
                     </td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="px-5 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <AdminButton
                           variant="ghost"
@@ -178,9 +240,9 @@ export default function AdminUsersPage() {
                 ))}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-4">
+                    <td colSpan={7} className="py-4">
                       <EmptyState
-                        message={search ? (isBn ? "এই সার্চে কোনো ইউজার মেলেনি।" : "No users match your filter.") : (isBn ? "কোনো ইউজার নেই।" : "No users found.")}
+                        message={hasFilters ? (isBn ? "এই ফিল্টারে কোনো ইউজার মেলেনি।" : "No users match your filter.") : (isBn ? "কোনো ইউজার নেই।" : "No users found.")}
                       />
                     </td>
                   </tr>
@@ -189,7 +251,7 @@ export default function AdminUsersPage() {
               {total > 0 && (
                 <tfoot>
                   <tr className="border-t border-(--text-primary)/10 bg-(--bg-surface)/50">
-                    <td colSpan={6} className="px-5 py-3">
+                    <td colSpan={7} className="px-5 py-3">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-mono text-(--text-muted) tabular-nums">
                           {((safePage - 1) * PAGE_SIZE) + 1}–{Math.min(safePage * PAGE_SIZE, total)} / {total}

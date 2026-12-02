@@ -110,6 +110,10 @@ export function TrendBarChart({
 
   return (
     <div className="space-y-3">
+      <div className="flex items-center justify-between text-[10px] font-mono text-(--text-muted)">
+        <span>Peak: ৳{maxVal.toLocaleString()}</span>
+        <span>Last {visible.length} days</span>
+      </div>
       <div className="h-36 flex items-end gap-1 pt-2 border-b border-(--text-primary)/10">
         {visible.map((point) => {
           const revH = Math.max(point.revenue_bdt > 0 ? 4 : 1, Math.round((point.revenue_bdt / maxVal) * 100));
@@ -121,12 +125,12 @@ export function TrendBarChart({
               className="flex-1 h-full flex items-end justify-center gap-0.5 group cursor-default"
             >
               <div
-                className="w-full max-w-[10px] rounded-t-sm bg-(--text-primary) opacity-85 group-hover:opacity-100 transition-all"
+                className="w-full max-w-[10px] rounded-t-sm bg-(--accent-solid) opacity-85 group-hover:opacity-100 transition-all"
                 style={{ height: `${revH}%` }}
               />
               {payH > 0 && (
                 <div
-                  className="w-full max-w-[6px] rounded-t-sm bg-(--status-risk-med) opacity-75 group-hover:opacity-100 transition-all"
+                  className="w-full max-w-[6px] rounded-t-sm bg-(--text-muted) opacity-55 group-hover:opacity-85 transition-all"
                   style={{ height: `${payH}%` }}
                 />
               )}
@@ -138,10 +142,10 @@ export function TrendBarChart({
         <span>{visible[0]?.date}</span>
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-xs bg-(--text-primary)" /> {revenueLabel}
+            <span className="w-2 h-2 rounded-xs bg-(--accent-solid)" /> {revenueLabel}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-xs bg-(--status-risk-med)" /> {payoutLabel}
+            <span className="w-2 h-2 rounded-xs bg-(--text-muted) opacity-60" /> {payoutLabel}
           </span>
         </div>
         <span>{visible[visible.length - 1]?.date}</span>

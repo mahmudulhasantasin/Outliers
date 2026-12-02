@@ -190,7 +190,7 @@ export default function AdminOperationsPage() {
               onClick={() => setTab(t)}
               className={`px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer ${
                 tab === t
-                  ? "bg-(--text-primary) text-(--bg-primary)"
+                  ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
                   : "text-(--text-muted) hover:text-(--text-primary)"
               }`}
             >

@@ -17,6 +17,7 @@ export interface AdminNavItem {
   labelEn: string;
   labelBn: string;
   count?: number;
+  section?: string;
 }
 
 interface AdminShellProps {
@@ -86,7 +87,7 @@ export default function AdminShell({
       title="Quick jump (Ctrl+K)"
     >
       <Search className="w-3.5 h-3.5" />
-      <span className="hidden lg:inline">Jump…</span>
+      <span className="hidden lg:inline">Quick Jump</span>
       <kbd className="px-1.5 py-0.5 rounded bg-(--bg-surface) border border-(--text-primary)/10 text-[9px]">⌘K</kbd>
     </button>
   );
@@ -109,67 +110,75 @@ export default function AdminShell({
   const sidebar = (
     <div className="flex flex-col h-full w-60 bg-(--bg-card) print:hidden">
       {/* Identity block */}
-      <div className="px-5 pt-6 pb-5 border-b border-(--text-primary)/10">
+      <div className="px-5 pt-5 pb-4 border-b border-(--text-primary)/10">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="text-base font-serif font-bold text-(--text-primary) tracking-tight mt-1 truncate">
+        <h2 className="text-base font-serif font-bold text-(--text-primary) tracking-tight mt-0.5 truncate">
           {title}
         </h2>
         {subtitle && <div className="text-[10px] text-(--text-muted) mt-1">{subtitle}</div>}
       </div>
 
       {/* Section nav */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Admin sections">
-        {nav.map((item) => {
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5" aria-label="Admin sections">
+        {nav.map((item, idx) => {
           const active =
             item.href === pathname ||
             (item.href !== "/admin" && item.href !== "/enterprise/admin" && pathname.startsWith(item.href));
+          const prevSection = idx > 0 ? nav[idx - 1]?.section : undefined;
+          const showSectionHeader = item.section && item.section !== prevSection;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-(--text-primary) ${
-                active
-                  ? "bg-(--text-primary) text-(--bg-primary) shadow-sm"
-                  : "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5"
-              }`}
-            >
-              <item.icon className="w-3.5 h-3.5 shrink-0" />
-              <span className="flex-1 truncate">{item.labelEn}</span>
-              {item.count !== undefined && item.count > 0 && (
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[9px] leading-none tabular-nums ${
-                    active
-                      ? "bg-(--bg-primary)/20 text-(--bg-primary)"
-                      : "bg-(--status-risk-med)/15 text-(--text-muted)"
-                  }`}
-                >
-                  {item.count}
-                </span>
+            <React.Fragment key={item.href}>
+              {showSectionHeader && (
+                <p className={`px-3 text-[9px] font-mono uppercase tracking-widest text-(--text-muted) opacity-65 ${idx > 0 ? "pt-3 pb-1" : "pb-1"}`}>
+                  {item.section}
+                </p>
               )}
-            </Link>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-(--text-primary) ${
+                  active
+                    ? "bg-(--accent-solid) text-(--accent-contrast) shadow-sm"
+                    : "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5"
+                }`}
+              >
+                <item.icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="flex-1 truncate">{item.labelEn}</span>
+                {item.count !== undefined && item.count > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[9px] leading-none tabular-nums ${
+                      active
+                        ? "bg-(--accent-contrast)/20 text-(--accent-contrast)"
+                        : "bg-(--status-risk-med)/18 text-(--text-primary)"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                )}
+              </Link>
+            </React.Fragment>
           );
         })}
       </nav>
 
       {/* Footer links */}
-      <div className="px-3 pb-3 pt-3 border-t border-(--text-primary)/10 space-y-1">
+      <div className="px-3 pb-3 pt-2.5 border-t border-(--text-primary)/10 space-y-0.5">
         <Link
           href="/settings"
-          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[11px] font-bold text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer"
+          className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer"
         >
           <Settings className="w-3.5 h-3.5 shrink-0" />
           <span className="flex-1">Settings</span>
         </Link>
         <Link
           href="/profile"
-          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[11px] font-bold text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer"
+          className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer"
         >
           <User className="w-3.5 h-3.5 shrink-0" />
           <span className="flex-1 truncate">Profile</span>
         </Link>
         {footerEmail && (
-          <p className="px-3 pt-2 text-[9px] font-mono text-(--text-muted) truncate opacity-70">{footerEmail}</p>
+          <p className="px-3 pt-1.5 text-[9px] font-mono text-(--text-muted) truncate opacity-75">{footerEmail}</p>
         )}
       </div>
     </div>

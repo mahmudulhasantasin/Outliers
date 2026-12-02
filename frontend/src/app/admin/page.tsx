@@ -8,7 +8,7 @@ import { StatTile, AdminCard, Eyebrow, Skeleton, SkeletonRows, ErrorBanner, Stat
 import { DonutChart, HairlineMeter, TrendBarChart } from "@/components/admin/charts";
 import {
   Banknote, TrendingDown, TrendingUp, Coins, Activity, DollarSign,
-  ShieldAlert, Cpu, CheckCircle2, AlertTriangle, Scale, SlidersHorizontal,
+  ShieldAlert, Cpu, AlertTriangle, Scale, SlidersHorizontal,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -57,6 +57,7 @@ export default function AdminOverviewPage() {
   const citationPct = Math.round((metrics?.ai_quality.citation_verify_rate || 0) * 100);
   const dbOk = systemHealth?.dependencies.database.ok ?? true;
   const qdrantOk = systemHealth?.dependencies.qdrant.ok ?? true;
+  const sandboxOn = systemHealth?.upload_security.sandbox_parser_enabled ?? true;
   const secWatch = systemHealth?.security_watchlist;
   const disputedOrUrgentHitl = hitlQueue.filter(
     (h) => h.hitl_status === "DISPUTED" || (h.days_until_deadline !== null && h.days_until_deadline !== undefined && h.days_until_deadline < 1)
@@ -76,18 +77,24 @@ export default function AdminOverviewPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {loadError && <ErrorBanner message={isBn ? "প্ল্যাটফর্ম ডাটা লোড ব্যর্থ।" : "Platform data failed to load."} onRetry={() => load(true)} isRetrying={false} />}
 
-      {/* ── LIVE OPS & SECURITY STRIP ── */}
-      <AdminCard className="p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <StatusPill label={dbOk ? `DB ${systemHealth?.dependencies.database.latency_ms ?? ""}ms` : "DB DOWN"} tone={dbOk ? "good" : "bad"} pulse={!dbOk} />
-          <StatusPill label={qdrantOk ? "Qdrant OK" : "Qdrant Error"} tone={qdrantOk ? "good" : "bad"} />
-          <StatusPill
-            label={`LLM Fallback ${fallbackPct}%`}
-            tone={fallbackPct > 25 ? "warn" : "good"}
-          />
+      {/* ── LIVE OPS & WINDOW BAR ── */}
+      <AdminCard className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/health">
+            <StatusPill label={dbOk ? `DB ${systemHealth?.dependencies.database.latency_ms ?? ""}ms` : "DB DOWN"} tone={dbOk ? "good" : "bad"} pulse={!dbOk} />
+          </Link>
+          <Link href="/admin/health">
+            <StatusPill label={qdrantOk ? "Qdrant OK" : "Qdrant Error"} tone={qdrantOk ? "good" : "bad"} />
+          </Link>
+          <Link href="/admin/health">
+            <StatusPill label={`LLM Fallback ${fallbackPct}%`} tone={fallbackPct > 25 ? "warn" : "good"} />
+          </Link>
+          <Link href="/admin/health">
+            <StatusPill label={sandboxOn ? "Upload Sandbox ON" : "Sandbox OFF"} tone={sandboxOn ? "good" : "warn"} />
+          </Link>
           {disputedOrUrgentHitl > 0 && (
             <Link href="/admin/hitl">
               <StatusPill label={`${disputedOrUrgentHitl} Urgent HITL`} tone="bad" pulse />
@@ -111,7 +118,7 @@ export default function AdminOverviewPage() {
                 onClick={() => setFinancialDays(d)}
                 className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors cursor-pointer ${
                   financialDays === d
-                    ? "bg-(--text-primary) text-(--bg-primary)"
+                    ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
                     : "text-(--text-muted) hover:text-(--text-primary)"
                 }`}
               >
@@ -124,7 +131,7 @@ export default function AdminOverviewPage() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold border border-(--text-primary)/15 bg-(--bg-surface) hover:bg-(--bg-card) text-(--text-primary) transition-colors"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            {isBn ? "সেটিংস ও প্যাকেজ" : "Ops & Judge Mode"}
+            {isBn ? "প্যাকেজ ও ফ্ল্যাগ" : "Packages & Flags"}
           </Link>
         </div>
       </AdminCard>
@@ -141,7 +148,7 @@ export default function AdminOverviewPage() {
         <StatTile
           label={isBn ? "নেট পজিশন" : "Net Position"}
           value={netPosition}
-          sub={isBn ? "রেভিনিউ − পরিশোধিত পে-আউট" : "Revenue minus paid payouts"}
+          sub={isBn ? `৳${paidPayouts.toLocaleString()} পরিশোধের পর` : `After ৳${paidPayouts.toLocaleString()} paid payouts`}
           prefix="৳"
           icon={TrendingUp}
         />
@@ -155,7 +162,7 @@ export default function AdminOverviewPage() {
         <StatTile
           label={isBn ? "অব্যবহৃত ক্রেডিট দায়" : "Credit Liability"}
           value={outstandingCredits}
-          sub={isBn ? `মোট ইউজার: ${totalUsers}` : `Across ${totalUsers} users & pools`}
+          sub={isBn ? `${totalUsers} ইউজার ও পুল মিলিয়ে (cr)` : `Unspent credits across ${totalUsers} accounts`}
           icon={Coins}
         />
       </div>
@@ -190,20 +197,23 @@ export default function AdminOverviewPage() {
               </h3>
             </div>
             <Link href="/admin/health" className="text-[10px] font-mono underline text-(--text-muted) hover:text-(--text-primary)">
-              Details →
+              Full Health →
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             {[
-              { k: "Citation Verified", v: `${citationPct}%` },
-              { k: "LLM Fallback", v: `${fallbackPct}%` },
+              { k: "Citation Verified", v: `${citationPct}%`, dot: citationPct >= 80 ? "bg-(--status-risk-low)" : "bg-(--status-risk-med)" },
+              { k: "LLM Fallback", v: `${fallbackPct}%`, dot: fallbackPct <= 15 ? "bg-(--status-risk-low)" : "bg-(--status-risk-med)" },
               { k: "Chat P95", v: metrics?.performance.chat_p95_ms ? `${(metrics.performance.chat_p95_ms / 1000).toFixed(1)}s` : "—" },
               { k: "Audit P95", v: metrics?.performance.audit_p95_ms ? `${(metrics.performance.audit_p95_ms / 1000).toFixed(1)}s` : "—" },
               { k: "Chat Queries", v: String(metrics?.business.chat_queries ?? 0) },
               { k: "Contract Audits", v: String(metrics?.business.audits ?? 0) },
             ].map((item) => (
               <div key={item.k} className="p-2.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8">
-                <p className="text-[9px] font-mono uppercase tracking-wider text-(--text-muted)">{item.k}</p>
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-[9px] font-mono uppercase tracking-wider text-(--text-muted)">{item.k}</p>
+                  {item.dot && <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />}
+                </div>
                 <p className="text-sm font-mono font-bold text-(--text-primary) mt-0.5 tabular-nums">{item.v}</p>
               </div>
             ))}
