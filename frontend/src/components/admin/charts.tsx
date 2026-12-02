@@ -83,3 +83,69 @@ export function HairlineMeter({ label, value, max, amount }: { label: string; va
     </div>
   );
 }
+
+// Monochrome dual-series daily bar chart for revenue vs payouts.
+export function TrendBarChart({
+  series,
+  revenueLabel = "Revenue",
+  payoutLabel = "Payouts",
+}: {
+  series: { date: string; revenue_bdt: number; payouts_bdt: number }[];
+  revenueLabel?: string;
+  payoutLabel?: string;
+}) {
+  if (!series || series.length === 0) {
+    return (
+      <div className="h-36 flex items-center justify-center text-xs text-(--text-muted)">
+        No time-series data yet
+      </div>
+    );
+  }
+  const maxVal = Math.max(
+    1,
+    ...series.map((d) => Math.max(d.revenue_bdt || 0, d.payouts_bdt || 0))
+  );
+  // Display up to 30 bars cleanly
+  const visible = series.slice(-30);
+
+  return (
+    <div className="space-y-3">
+      <div className="h-36 flex items-end gap-1 pt-2 border-b border-(--text-primary)/10">
+        {visible.map((point) => {
+          const revH = Math.max(point.revenue_bdt > 0 ? 4 : 1, Math.round((point.revenue_bdt / maxVal) * 100));
+          const payH = Math.max(point.payouts_bdt > 0 ? 4 : 0, Math.round((point.payouts_bdt / maxVal) * 100));
+          return (
+            <div
+              key={point.date}
+              title={`${point.date}\n${revenueLabel}: ৳${point.revenue_bdt.toLocaleString()}\n${payoutLabel}: ৳${point.payouts_bdt.toLocaleString()}`}
+              className="flex-1 h-full flex items-end justify-center gap-0.5 group cursor-default"
+            >
+              <div
+                className="w-full max-w-[10px] rounded-t-sm bg-(--text-primary) opacity-85 group-hover:opacity-100 transition-all"
+                style={{ height: `${revH}%` }}
+              />
+              {payH > 0 && (
+                <div
+                  className="w-full max-w-[6px] rounded-t-sm bg-(--status-risk-med) opacity-75 group-hover:opacity-100 transition-all"
+                  style={{ height: `${payH}%` }}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex items-center justify-between text-[10px] font-mono text-(--text-muted)">
+        <span>{visible[0]?.date}</span>
+        <div className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-xs bg-(--text-primary)" /> {revenueLabel}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-xs bg-(--status-risk-med)" /> {payoutLabel}
+          </span>
+        </div>
+        <span>{visible[visible.length - 1]?.date}</span>
+      </div>
+    </div>
+  );
+}

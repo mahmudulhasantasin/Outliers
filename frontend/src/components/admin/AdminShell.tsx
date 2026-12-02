@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, RefreshCw, Settings, User, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, RefreshCw, Search, Settings, User, X } from "lucide-react";
 import { Eyebrow } from "./ui";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -46,10 +46,50 @@ export default function AdminShell({
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => { setDrawerOpen(false); }, [pathname]);
+
+  // Global Ctrl+K / Cmd+K quick navigation palette
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const filteredNav = nav.filter((item) => {
+    const q = cmdQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      item.labelEn.toLowerCase().includes(q) ||
+      item.labelBn.toLowerCase().includes(q) ||
+      item.href.toLowerCase().includes(q)
+    );
+  });
+
+  const commandButton = (
+    <button
+      type="button"
+      onClick={() => { setCmdQuery(""); setCmdOpen(true); }}
+      className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-mono border border-(--text-primary)/15 bg-(--bg-card) hover:bg-(--bg-surface) text-(--text-muted) hover:text-(--text-primary) transition-colors cursor-pointer shadow-xs"
+      title="Quick jump (Ctrl+K)"
+    >
+      <Search className="w-3.5 h-3.5" />
+      <span className="hidden lg:inline">Jump…</span>
+      <kbd className="px-1.5 py-0.5 rounded bg-(--bg-surface) border border-(--text-primary)/10 text-[9px]">⌘K</kbd>
+    </button>
+  );
 
   const refreshButton = onRefresh ? (
     <button
@@ -182,6 +222,7 @@ export default function AdminShell({
             {subtitle && <div className="text-[11px] text-(--text-muted) mt-1">{subtitle}</div>}
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            {commandButton}
             {headerActions}
             {refreshButton}
           </div>
@@ -192,6 +233,60 @@ export default function AdminShell({
           {children}
         </main>
       </div>
+
+      {cmdOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-black/60 backdrop-blur-sm"
+          onClick={(e) => { if (e.target === e.currentTarget) setCmdOpen(false); }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick navigation"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-(--text-primary)/15 bg-(--bg-card) shadow-2xl overflow-hidden">
+            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-(--text-primary)/10">
+              <Search className="w-4 h-4 text-(--text-muted)" />
+              <input
+                autoFocus
+                type="text"
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && filteredNav[0]) {
+                    router.push(filteredNav[0].href);
+                    setCmdOpen(false);
+                  }
+                }}
+                placeholder="Jump to admin section…"
+                className="flex-1 bg-transparent text-xs text-(--text-primary) placeholder:text-(--text-muted) outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setCmdOpen(false)}
+                className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--bg-surface) text-(--text-muted) cursor-pointer"
+              >
+                ESC
+              </button>
+            </div>
+            <div className="max-h-72 overflow-y-auto p-2 space-y-0.5">
+              {filteredNav.map((item) => (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => { router.push(item.href); setCmdOpen(false); }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs hover:bg-(--bg-surface) transition-colors cursor-pointer"
+                >
+                  <item.icon className="w-4 h-4 text-(--text-muted) shrink-0" />
+                  <span className="flex-1 font-semibold text-(--text-primary)">{item.labelEn}</span>
+                  <span className="text-[10px] font-mono text-(--text-muted)">{item.href}</span>
+                </button>
+              ))}
+              {filteredNav.length === 0 && (
+                <p className="py-6 text-center text-xs text-(--text-muted)">No matching section.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -4,12 +4,19 @@ import React, { useState } from "react";
 import { useAdminData } from "../admin-data";
 import { useNotification } from "@/context/NotificationContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { getAdminPayments, reconcileAdminPayment, approveAdminPayment } from "@/lib/apiServices";
+import {
+  getAdminPayments,
+  reconcileAdminPayment,
+  approveAdminPayment,
+  rejectAdminPayment,
+  downloadAdminCsv,
+} from "@/lib/apiServices";
+import { ReasonModal } from "../_components/modals";
 import {
   AdminCard, SectionHeading, StatusPill, MonoChip, AdminButton, SearchInput, SelectInput,
   EmptyState, SkeletonRows, InfoBanner, statusTone,
 } from "@/components/admin/ui";
-import { RefreshCw, CheckCheck, ShieldCheck } from "lucide-react";
+import { RefreshCw, CheckCheck, ShieldCheck, Download, XCircle } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // /admin/payments — SSLCommerz gateway ledger with reconcile + legacy queue.
@@ -27,6 +34,8 @@ export default function AdminPaymentsPage() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const [reconcilingId, setReconcilingId] = useState<string | number | null>(null);
+  const [rejectingPaymentId, setRejectingPaymentId] = useState<string | number | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const applyFilter = async (status: string, query: string) => {
     setGatewayPayments(await getAdminPayments({ status, search: query }));
@@ -63,6 +72,25 @@ export default function AdminPaymentsPage() {
     }
   };
 
+  const handleRejectPayment = async (reason: string) => {
+    if (rejectingPaymentId == null) return;
+    await rejectAdminPayment(rejectingPaymentId, reason);
+    setPaymentsList((prev) => prev.filter((p) => p.payment_id !== rejectingPaymentId));
+    setGatewayPayments(await getAdminPayments({ status: statusFilter, search }));
+    toast.success(isBn ? "পেমেন্ট প্রত্যাখ্যাত হয়েছে।" : "Payment rejected.");
+  };
+
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      await downloadAdminCsv("payments", statusFilter);
+    } catch {
+      toast.error(isBn ? "CSV ডাউনলোড ব্যর্থ।" : "Failed to export CSV.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   if (isLoading) return <SkeletonRows rows={4} />;
 
   return (
@@ -96,6 +124,9 @@ export default function AdminPaymentsPage() {
         <AdminButton variant="outline" onClick={() => applyFilter(statusFilter, search)}>
           <RefreshCw className="w-3.5 h-3.5" /> {isBn ? "ফিল্টার" : "Filter"}
         </AdminButton>
+        <AdminButton variant="outline" onClick={handleExportCsv} disabled={exporting}>
+          <Download className="w-3.5 h-3.5" /> {exporting ? "Exporting…" : "Export CSV"}
+        </AdminButton>
       </div>
 
       {/* Legacy manual verification queue */}
@@ -112,9 +143,14 @@ export default function AdminPaymentsPage() {
                     TrxID: {p.trx_id} · {isBn ? "প্রেরক" : "From"}: {p.sender_number}
                   </p>
                 </div>
-                <AdminButton variant="solid" onClick={() => handleApproveLegacy(p.payment_id)}>
-                  <CheckCheck className="w-3.5 h-3.5" /> {isBn ? "অনুমোদন" : "Approve"}
-                </AdminButton>
+                <div className="flex gap-2 shrink-0 items-start">
+                  <AdminButton variant="solid" onClick={() => handleApproveLegacy(p.payment_id)}>
+                    <CheckCheck className="w-3.5 h-3.5" /> {isBn ? "অনুমোদন" : "Approve"}
+                  </AdminButton>
+                  <AdminButton variant="danger" onClick={() => setRejectingPaymentId(p.payment_id)}>
+                    <XCircle className="w-3.5 h-3.5" /> {isBn ? "বাতিল" : "Reject"}
+                  </AdminButton>
+                </div>
               </div>
             ))}
           </div>
@@ -195,6 +231,16 @@ export default function AdminPaymentsPage() {
           />
         )}
       </div>
+
+      {rejectingPaymentId != null && (
+        <ReasonModal
+          title={isBn ? "পেমেন্ট প্রত্যাখ্যান করুন" : "Reject Payment"}
+          subject={`Payment #${rejectingPaymentId}`}
+          confirmLabel={isBn ? "প্রত্যাখ্যান নিশ্চিত" : "Confirm Reject"}
+          onClose={() => setRejectingPaymentId(null)}
+          onConfirm={handleRejectPayment}
+        />
+      )}
     </div>
   );
 }

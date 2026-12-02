@@ -1924,6 +1924,7 @@ export async function approveAdminEnterprise(id: number): Promise<any> {
 }
 
 export interface AdminFinancials {
+  window_days?: number;
   internal_service_costs_bdt: Record<string, number>;
   lawyer_verification_split_bdt: { lawyer_payout: number; platform_fee: number };
   aggregates: {
@@ -1932,13 +1933,22 @@ export interface AdminFinancials {
     pending_payouts_bdt: number;
     paid_payouts_bdt: number;
     net_platform_position_bdt: number;
+    window_revenue_bdt?: number;
+    window_payouts_bdt?: number;
   };
+  credit_liability?: {
+    user_wallets_credits: number;
+    enterprise_pools_credits: number;
+    total_outstanding_credits: number;
+  };
+  checkout_funnel?: Record<string, number>;
+  daily_series?: { date: string; revenue_bdt: number; payouts_bdt: number }[];
 }
 
 /** Get platform financial overview */
-export async function getAdminFinancials(): Promise<AdminFinancials | null> {
+export async function getAdminFinancials(days: number = 30): Promise<AdminFinancials | null> {
   try {
-    const res = await api.get<AdminFinancials>("/api/admin/financials");
+    const res = await api.get<AdminFinancials>(`/api/admin/financials?days=${days}`);
     return res;
   } catch {
     return null;
@@ -2094,4 +2104,381 @@ export async function updateAdminSystemConfig(
 ): Promise<{ status: string; instant_judge_mode: boolean; fixed_judge_lawyer_id: number | null }> {
   return api.patch("/api/admin/system-config", payload as Record<string, unknown>);
 }
+
+// ──────────────────────────────────────────────────────────
+// SYSTEM ADMIN - PRODUCTION OPS, METRICS, HITL, AUDIT, PACKAGES
+// ──────────────────────────────────────────────────────────
+
+export interface AdminUsersPagedResponse {
+  items: AdminUser[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export async function getAdminUsersPaged(params?: {
+  search?: string;
+  role?: string;
+  is_active?: boolean | null;
+  limit?: number;
+  offset?: number;
+}): Promise<AdminUsersPagedResponse> {
+  const qs = new URLSearchParams();
+  if (params?.search?.trim()) qs.set("search", params.search.trim());
+  if (params?.role && params.role !== "ALL") qs.set("role", params.role);
+  if (params?.is_active !== undefined && params.is_active !== null) {
+    qs.set("is_active", String(params.is_active));
+  }
+  qs.set("limit", String(params?.limit ?? 15));
+  qs.set("offset", String(params?.offset ?? 0));
+  return api.get<AdminUsersPagedResponse>(`/api/admin/users/paged?${qs.toString()}`);
+}
+
+export async function suspendAdminUser(userId: number, reason: string): Promise<{ status: string }> {
+  return api.post(`/api/admin/users/${userId}/suspend`, { reason });
+}
+
+export async function activateAdminUser(userId: number): Promise<{ status: string }> {
+  return api.post(`/api/admin/users/${userId}/activate`);
+}
+
+export async function rejectAdminPayment(paymentId: string | number, reason: string): Promise<{ status: string }> {
+  return api.post(`/api/admin/payments/${paymentId}/reject`, { reason });
+}
+
+export interface AdminLawyerDirectoryItem {
+  lawyer_id: number;
+  user_id: number;
+  full_name: string;
+  email: string;
+  phone?: string | null;
+  bar_council_id: string;
+  experience_years: number;
+  specializations: string[];
+  status: string;
+  availability: string;
+  active_task_count: number;
+  max_concurrent_tasks: number;
+  completed_reviews_count: number;
+  disputed_reviews_count: number;
+  rating_average: number;
+  wallet_balance: number;
+  total_earned: number;
+  created_at: string;
+}
+
+export async function getAdminLawyers(params?: {
+  status?: string;
+  search?: string;
+}): Promise<AdminLawyerDirectoryItem[]> {
+  try {
+    const qs = new URLSearchParams();
+    if (params?.status && params.status !== "ALL") qs.set("status", params.status);
+    if (params?.search?.trim()) qs.set("search", params.search.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const res = await api.get<AdminLawyerDirectoryItem[]>(`/api/admin/lawyers${suffix}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function reactivateAdminLawyer(lawyerId: number): Promise<{ status: string }> {
+  return api.post(`/api/admin/lawyers/${lawyerId}/reactivate`);
+}
+
+export interface AdminEnterpriseItem {
+  enterprise_id: number;
+  name: string;
+  domain?: string | null;
+  referral_code: string;
+  status: string;
+  credit_balance: number;
+  member_count: number;
+  member_limit: number;
+  contract_quota_monthly: number;
+  billing_email?: string | null;
+  created_at: string;
+}
+
+export async function getAdminEnterprises(params?: {
+  status?: string;
+  search?: string;
+}): Promise<AdminEnterpriseItem[]> {
+  try {
+    const qs = new URLSearchParams();
+    if (params?.status && params.status !== "ALL") qs.set("status", params.status);
+    if (params?.search?.trim()) qs.set("search", params.search.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const res = await api.get<AdminEnterpriseItem[]>(`/api/admin/enterprises${suffix}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function rejectAdminEnterprise(enterpriseId: number, reason: string): Promise<{ status: string }> {
+  return api.post(`/api/admin/enterprises/${enterpriseId}/reject`, { reason });
+}
+
+export async function reactivateAdminEnterprise(enterpriseId: number): Promise<{ status: string }> {
+  return api.post(`/api/admin/enterprises/${enterpriseId}/reactivate`);
+}
+
+export interface AdminHitlItem {
+  memo_id: number;
+  contract_id: number;
+  contract_title: string;
+  overall_risk: string;
+  risk_score: number;
+  hitl_status: string;
+  client_name: string;
+  client_email: string;
+  assigned_lawyer_id?: number | null;
+  assigned_lawyer_name?: string | null;
+  current_offer_lawyer_id?: number | null;
+  current_offer_lawyer_name?: string | null;
+  hitl_credits_paid: number;
+  hitl_requested_at?: string | null;
+  hitl_offer_expires_at?: string | null;
+  submit_deadline?: string | null;
+  hitl_global_deadline?: string | null;
+  days_until_deadline?: number | null;
+  hours_until_submit?: number | null;
+  dispute_reason?: string | null;
+}
+
+export async function getAdminHitlQueue(status: string = "ACTIVE"): Promise<AdminHitlItem[]> {
+  try {
+    const res = await api.get<AdminHitlItem[]>(`/api/admin/hitl/queue?status=${encodeURIComponent(status)}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function reassignAdminHitl(
+  memoId: number,
+  lawyerId: number | null,
+  reason: string
+): Promise<{ status: string; hitl_status: string; lawyer_id: number | null }> {
+  return api.post(`/api/admin/hitl/${memoId}/reassign`, { lawyer_id: lawyerId, reason });
+}
+
+export async function refundAdminHitl(
+  memoId: number,
+  reason: string
+): Promise<{ status: string; refunded_credits: number }> {
+  return api.post(`/api/admin/hitl/${memoId}/refund`, { reason });
+}
+
+export interface AdminAuditLogEntry {
+  id: number;
+  actor_email?: string | null;
+  actor_role?: string | null;
+  action: string;
+  severity: string;
+  target_entity?: string | null;
+  target_id?: number | null;
+  description?: string | null;
+  before?: Record<string, unknown> | null;
+  after?: Record<string, unknown> | null;
+  timestamp: string;
+}
+
+export async function getAdminAuditLogs(params?: {
+  severity?: string;
+  action?: string;
+  target_entity?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<AdminAuditLogEntry[]> {
+  try {
+    const qs = new URLSearchParams();
+    if (params?.severity && params.severity !== "ALL") qs.set("severity", params.severity);
+    if (params?.action && params.action !== "ALL") qs.set("action", params.action);
+    if (params?.target_entity && params.target_entity !== "ALL") qs.set("target_entity", params.target_entity);
+    if (params?.search?.trim()) qs.set("search", params.search.trim());
+    if (params?.limit) qs.set("limit", String(params.limit));
+    if (params?.offset) qs.set("offset", String(params.offset));
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const res = await api.get<AdminAuditLogEntry[]>(`/api/admin/audit-logs${suffix}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export interface PlatformMetricsSummary {
+  window_days: number;
+  generated_at: string;
+  ai_quality: {
+    citation_verify_rate: number;
+    citation_total: number;
+    citation_verified: number;
+    llm_fallback_rate: number;
+    llm_total_calls: number;
+    audit_accuracy_benchmark?: Record<string, unknown> | null;
+    rag_hit_rate_benchmark?: Record<string, unknown> | null;
+  };
+  performance: {
+    chat_p50_ms?: number | null;
+    chat_p95_ms?: number | null;
+    audit_p50_ms?: number | null;
+    audit_p95_ms?: number | null;
+  };
+  business: {
+    chat_queries: number;
+    audits: number;
+    hitl_requests: number;
+    hitl_completed: number;
+    hitl_completion_rate: number;
+  };
+}
+
+export async function getPlatformMetrics(days: number = 30): Promise<PlatformMetricsSummary | null> {
+  try {
+    return await api.get<PlatformMetricsSummary>(`/api/platform/metrics?days=${days}`);
+  } catch {
+    return null;
+  }
+}
+
+export interface AdminSystemHealth {
+  checked_at: string;
+  environment: string;
+  dependencies: {
+    database: { ok: boolean; latency_ms?: number | null; error?: string | null };
+    qdrant: { ok: boolean; collection: string; error?: string | null };
+    supabase_storage: { configured: boolean };
+    mcp_server: { url: string };
+    sslcommerz: { configured: boolean; sandbox: boolean };
+    llm_providers: {
+      primary: string;
+      gemini_configured: boolean;
+      zai_configured: boolean;
+      groq_configured: boolean;
+    };
+  };
+  upload_security: {
+    sandbox_parser_enabled: boolean;
+    sandbox_timeout_s: number;
+    clamav_enabled: boolean;
+    clamav_required: boolean;
+  };
+  cron: {
+    running: boolean;
+    jobs: { id: string; name: string; next_run_at?: string | null }[];
+    heartbeats: Record<string, { last_run_at?: string | null; last_status: string; last_error?: string | null; run_count: number }>;
+  };
+  security_watchlist: {
+    otp_locked_users: number;
+    suspended_users: number;
+    critical_audit_events_7d: number;
+    recent_alerts: {
+      id: number;
+      action: string;
+      severity: string;
+      actor_email?: string | null;
+      description?: string | null;
+      timestamp?: string | null;
+    }[];
+  };
+}
+
+export async function getAdminSystemHealth(): Promise<AdminSystemHealth | null> {
+  try {
+    return await api.get<AdminSystemHealth>("/api/admin/system-health");
+  } catch {
+    return null;
+  }
+}
+
+export interface AdminCreditPackage {
+  id: number;
+  name: string;
+  tier: string;
+  description?: string | null;
+  price_bdt: number;
+  base_credits: number;
+  bonus_credits: number;
+  applies_to: string;
+  is_active: boolean;
+  display_order: number;
+  badge_text?: string | null;
+}
+
+export async function getAdminPackages(): Promise<AdminCreditPackage[]> {
+  try {
+    const res = await api.get<AdminCreditPackage[]>("/api/admin/packages");
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function updateAdminPackage(
+  packageId: number,
+  payload: Partial<Pick<AdminCreditPackage, "price_bdt" | "base_credits" | "bonus_credits" | "is_active" | "badge_text" | "description">>
+): Promise<Record<string, unknown>> {
+  return api.patch(`/api/admin/packages/${packageId}`, payload as Record<string, unknown>);
+}
+
+export interface AdminFeedbackItem {
+  id: number;
+  name: string;
+  contact: string;
+  suggestion: string;
+  user_id?: number | null;
+  status: string;
+  created_at?: string | null;
+}
+
+export interface AdminSubscriberItem {
+  id: number;
+  email: string;
+  is_active: boolean;
+  source: string;
+  created_at?: string | null;
+}
+
+export async function getAdminFeedback(limit: number = 100): Promise<AdminFeedbackItem[]> {
+  try {
+    const res = await api.get<AdminFeedbackItem[]>(`/api/inquiries/feedback?limit=${limit}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function updateAdminFeedbackStatus(
+  feedbackId: number,
+  status: "NEW" | "REVIEWED" | "RESOLVED" | "ARCHIVED"
+): Promise<{ status: string; message: string }> {
+  return api.patch(`/api/inquiries/feedback/${feedbackId}/status`, { status });
+}
+
+export async function getAdminSubscribers(limit: number = 100): Promise<AdminSubscriberItem[]> {
+  try {
+    const res = await api.get<AdminSubscriberItem[]>(`/api/inquiries/subscribers?limit=${limit}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function downloadAdminCsv(kind: "payments" | "payouts", status?: string): Promise<void> {
+  const qs = status && status !== "ALL" ? `?status=${encodeURIComponent(status)}` : "";
+  const blob = await api.downloadBlob(`/api/admin/export/${kind}.csv${qs}`);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `contractmind_${kind}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 

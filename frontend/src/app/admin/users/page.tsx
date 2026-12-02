@@ -1,19 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { useAdminData } from "../admin-data";
 import { useLanguage } from "@/context/LanguageContext";
-import { getAdminUsers, AdminUser } from "@/lib/apiServices";
+import { getAdminUsersPaged, AdminUser } from "@/lib/apiServices";
 import { UserDetailModal, AdjustCreditsModal, AdjustTarget } from "../_components/modals";
 import {
-  AdminCard, SectionHeading, RoleBadge, StatusPill, AdminButton, SearchInput,
+  AdminCard, SectionHeading, RoleBadge, StatusPill, AdminButton, SearchInput, SelectInput,
   EmptyState, SkeletonTable, statusTone,
 } from "@/components/admin/ui";
 import { Eye, Coins, ChevronLeft, ChevronRight } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// /admin/users — full platform directory: debounced server search + pagination.
+// /admin/users — full platform directory: server search, role/status filters,
+// and real server-side pagination.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PAGE_SIZE = 15;
@@ -21,45 +22,86 @@ const PAGE_SIZE = 15;
 export default function AdminUsersPage() {
   const { language } = useLanguage();
   const isBn = language === "bn";
-  const { isLoading, usersList, setUsersList, load } = useAdminData();
+  const { load } = useAdminData();
 
+  const [rows, setRows] = useState<AdminUser[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [page, setPage] = useState(1);
   const [viewingId, setViewingId] = useState<number | null>(null);
   const [adjustTarget, setAdjustTarget] = useState<AdjustTarget | null>(null);
 
-  // Debounced server search (endpoint supports ?search=).
-  useEffect(() => {
-    const q = search.trim();
-    const timer = setTimeout(async () => {
-      const results = await getAdminUsers(q || undefined);
-      if (Array.isArray(results)) setUsersList(results);
-      setPage(1);
-    }, 350);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  const fetchPage = useCallback(async (targetPage: number, q: string, role: string, status: string) => {
+    setLoading(true);
+    try {
+      const res = await getAdminUsersPaged({
+        search: q || undefined,
+        role,
+        is_active: status === "ACTIVE" ? true : status === "SUSPENDED" ? false : null,
+        limit: PAGE_SIZE,
+        offset: (targetPage - 1) * PAGE_SIZE,
+      });
+      setRows(res.items || []);
+      setTotal(res.total || 0);
+    } catch {
+      setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const totalPages = Math.max(1, Math.ceil(usersList.length / PAGE_SIZE));
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchPage(page, search, roleFilter, statusFilter);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [page, search, roleFilter, statusFilter, fetchPage]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageRows = usersList.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <SectionHeading
           title={isBn ? "সব প্ল্যাটফর্ম ইউজার" : "All Platform Users"}
-          sub={isBn ? "সম্পূর্ণ ইউজার ডিরেক্টরি — সার্ভার-সাইড সার্চ" : "Complete user directory — server-side search"}
-          count={usersList.length}
+          sub={isBn ? "সার্ভার-সাইড সার্চ, ফিল্টার ও পেজিনেশন" : "Server-side search, filtering & pagination"}
+          count={total}
         />
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder={isBn ? "নাম, ইমেইল বা ID..." : "Search by name, email, ID..."}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <SearchInput
+            value={search}
+            onChange={(v) => { setSearch(v); setPage(1); }}
+            placeholder={isBn ? "নাম বা ইমেইল..." : "Search name or email..."}
+          />
+          <SelectInput
+            value={roleFilter}
+            onChange={(v) => { setRoleFilter(v); setPage(1); }}
+            options={[
+              { value: "ALL", label: isBn ? "সব রোল" : "All Roles" },
+              { value: "GENERAL", label: "General" },
+              { value: "LAWYER", label: "Lawyer" },
+              { value: "ENTERPRISE_ADMIN", label: "Ent. Admin" },
+              { value: "ENTERPRISE_MEMBER", label: "Ent. Member" },
+              { value: "ADMIN", label: "Admin" },
+            ]}
+          />
+          <SelectInput
+            value={statusFilter}
+            onChange={(v) => { setStatusFilter(v); setPage(1); }}
+            options={[
+              { value: "ALL", label: isBn ? "সব স্ট্যাটাস" : "All Status" },
+              { value: "ACTIVE", label: "Active" },
+              { value: "SUSPENDED", label: "Suspended" },
+            ]}
+          />
+        </div>
       </div>
 
-      {isLoading ? (
+      {loading ? (
         <SkeletonTable rows={8} cols={5} />
       ) : (
         <AdminCard className="overflow-hidden">
@@ -75,7 +117,7 @@ export default function AdminUsersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-(--text-primary)/5">
-                {pageRows.map((u) => (
+                {rows.map((u) => (
                   <tr key={u.id} className="hover:bg-(--bg-surface)/60 transition-colors">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
@@ -134,45 +176,47 @@ export default function AdminUsersPage() {
                     </td>
                   </tr>
                 ))}
-                {pageRows.length === 0 && (
+                {rows.length === 0 && (
                   <tr>
                     <td colSpan={6} className="py-4">
                       <EmptyState
-                        message={search ? (isBn ? "এই সার্চে কোনো ইউজার মেলেনি।" : "No users match your search.") : (isBn ? "কোনো ইউজার নেই।" : "No users found.")}
+                        message={search ? (isBn ? "এই সার্চে কোনো ইউজার মেলেনি।" : "No users match your filter.") : (isBn ? "কোনো ইউজার নেই।" : "No users found.")}
                       />
                     </td>
                   </tr>
                 )}
               </tbody>
-              {usersList.length > 0 && (
+              {total > 0 && (
                 <tfoot>
                   <tr className="border-t border-(--text-primary)/10 bg-(--bg-surface)/50">
-                    <td colSpan={6} className="px-5 py-3 flex items-center justify-between">
-                      <span className="text-[10px] font-mono text-(--text-muted) tabular-nums">
-                        {((safePage - 1) * PAGE_SIZE) + 1}–{Math.min(safePage * PAGE_SIZE, usersList.length)} / {usersList.length}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => setPage((p) => Math.max(1, p - 1))}
-                          disabled={safePage <= 1}
-                          aria-label="Previous page"
-                          className="p-1.5 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/10 disabled:opacity-30 cursor-pointer transition-colors"
-                        >
-                          <ChevronLeft className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="text-[10px] font-mono text-(--text-muted) tabular-nums px-2">
-                          {safePage} / {totalPages}
+                    <td colSpan={6} className="px-5 py-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono text-(--text-muted) tabular-nums">
+                          {((safePage - 1) * PAGE_SIZE) + 1}–{Math.min(safePage * PAGE_SIZE, total)} / {total}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                          disabled={safePage >= totalPages}
-                          aria-label="Next page"
-                          className="p-1.5 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/10 disabled:opacity-30 cursor-pointer transition-colors"
-                        >
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setPage((p) => Math.max(1, p - 1))}
+                            disabled={safePage <= 1}
+                            aria-label="Previous page"
+                            className="p-1.5 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/10 disabled:opacity-30 cursor-pointer transition-colors"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="text-[10px] font-mono text-(--text-muted) tabular-nums px-2">
+                            {safePage} / {totalPages}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                            disabled={safePage >= totalPages}
+                            aria-label="Next page"
+                            className="p-1.5 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/10 disabled:opacity-30 cursor-pointer transition-colors"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </td>
                   </tr>
@@ -197,13 +241,20 @@ export default function AdminUsersPage() {
             enterpriseBalance: detail.enterprise_details?.pool_balance ?? null,
           });
         }}
+        onStatusChanged={() => {
+          fetchPage(safePage, search, roleFilter, statusFilter);
+          load(true);
+        }}
       />
 
       {adjustTarget && (
         <AdjustCreditsModal
           target={adjustTarget}
           onClose={() => setAdjustTarget(null)}
-          onSaved={() => { load(true); }}
+          onSaved={() => {
+            fetchPage(safePage, search, roleFilter, statusFilter);
+            load(true);
+          }}
         />
       )}
     </div>

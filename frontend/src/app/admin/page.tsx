@@ -1,93 +1,30 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
+import Link from "next/link";
 import { useAdminData } from "./admin-data";
 import { useLanguage } from "@/context/LanguageContext";
-import { useNotification } from "@/context/NotificationContext";
-import { StatTile, AdminCard, Eyebrow, Skeleton, SkeletonRows, ErrorBanner, StatusPill, AdminButton } from "@/components/admin/ui";
-import { DonutChart, HairlineMeter } from "@/components/admin/charts";
-import { Banknote, TrendingDown, TrendingUp, Users, Activity, DollarSign, Zap, Scale, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-import { getAdminSystemConfig, updateAdminSystemConfig, AdminSystemConfig } from "@/lib/apiServices";
+import { StatTile, AdminCard, Eyebrow, Skeleton, SkeletonRows, ErrorBanner, StatusPill, MonoChip } from "@/components/admin/ui";
+import { DonutChart, HairlineMeter, TrendBarChart } from "@/components/admin/charts";
+import {
+  Banknote, TrendingDown, TrendingUp, Coins, Activity, DollarSign,
+  ShieldAlert, Cpu, CheckCircle2, AlertTriangle, Scale, SlidersHorizontal,
+} from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// /admin — platform overview: revenue tiles, demographics, financial meters.
+// /admin — Production Operations Overview: live alerts, time-series revenue,
+// credit liability, checkout funnel, AI telemetry, and action queues.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function AdminOverviewPage() {
   const { language } = useLanguage();
   const isBn = language === "bn";
-  const { toast } = useNotification();
-  const { isLoading, loadError, load, stats, financials, paymentsList, lawyersList, enterprisesList, withdrawalsList } = useAdminData();
-
-  // ── Instant Judge Mode State ──
-  const [sysConfig, setSysConfig] = useState<AdminSystemConfig | null>(null);
-  const [isConfigLoading, setIsConfigLoading] = useState(true);
-  const [isTogglingJudge, setIsTogglingJudge] = useState(false);
-  const [isUpdatingLawyer, setIsUpdatingLawyer] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    getAdminSystemConfig()
-      .then((cfg) => {
-        if (mounted) {
-          setSysConfig(cfg);
-          setIsConfigLoading(false);
-        }
-      })
-      .catch(() => {
-        if (mounted) setIsConfigLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const handleToggleJudgeMode = async () => {
-    if (!sysConfig) return;
-    const targetMode = !sysConfig.instant_judge_mode;
-    setIsTogglingJudge(true);
-    try {
-      const res = await updateAdminSystemConfig({ instant_judge_mode: targetMode });
-      setSysConfig((prev) => (prev ? { ...prev, instant_judge_mode: res.instant_judge_mode } : prev));
-      toast.success(
-        isBn
-          ? `ইনস্ট্যান্ট জাজ মোড এখন ${res.instant_judge_mode ? "চালু (ON)" : "বন্ধ (OFF)"}`
-          : `Instant Judge Mode is now ${res.instant_judge_mode ? "ENABLED (ON)" : "DISABLED (OFF)"}`
-      );
-    } catch (err: any) {
-      toast.error(err?.message || (isBn ? "জাজ মোড পরিবর্তন ব্যর্থ।" : "Failed to toggle judge mode."));
-    } finally {
-      setIsTogglingJudge(false);
-    }
-  };
-
-  const handleSelectJudgeLawyer = async (lawyerIdStr: string) => {
-    const lawyerId = lawyerIdStr ? parseInt(lawyerIdStr, 10) : null;
-    setIsUpdatingLawyer(true);
-    try {
-      const res = await updateAdminSystemConfig({ fixed_judge_lawyer_id: lawyerId });
-      const matched = sysConfig?.approved_lawyers.find((l) => l.lawyer_id === lawyerId);
-      setSysConfig((prev) =>
-        prev
-          ? {
-              ...prev,
-              fixed_judge_lawyer_id: res.fixed_judge_lawyer_id,
-              fixed_judge_lawyer_name: matched ? matched.name : null,
-              fixed_judge_lawyer_email: matched ? matched.email : null,
-            }
-          : prev
-      );
-      toast.success(
-        isBn
-          ? `ফিক্সড আইনজীবী নির্ধারিত হয়েছে: ${matched?.name || "ডিফল্ট"}`
-          : `Designated Advocate updated: ${matched?.name || "Default"}`
-      );
-    } catch (err: any) {
-      toast.error(err?.message || (isBn ? "আইনজীবী নির্ধারণ ব্যর্থ।" : "Failed to update designated lawyer."));
-    } finally {
-      setIsUpdatingLawyer(false);
-    }
-  };
+  const {
+    isLoading, loadError, load,
+    financialDays, setFinancialDays,
+    stats, financials, metrics, systemHealth, hitlQueue,
+    paymentsList, lawyersList, enterprisesList, withdrawalsList,
+  } = useAdminData();
 
   if (isLoading) {
     return (
@@ -108,12 +45,30 @@ export default function AdminOverviewPage() {
   const generalUsers = stats?.users.general || 0;
   const lawyerUsers = stats?.users.lawyers || 0;
   const entUsers = (stats?.users.enterprise_admins || 0) + (stats?.users.enterprise_members || 0);
+
   const revBdt = financials?.aggregates.total_revenue_bdt || 0;
+  const winRevBdt = financials?.aggregates.window_revenue_bdt ?? 0;
   const pendingPayouts = financials?.aggregates.pending_payouts_bdt || 0;
   const netPosition = financials?.aggregates.net_platform_position_bdt || 0;
   const paidPayouts = financials?.aggregates.paid_payouts_bdt || 0;
+  const outstandingCredits = financials?.credit_liability?.total_outstanding_credits || 0;
+
+  const fallbackPct = Math.round((metrics?.ai_quality.llm_fallback_rate || 0) * 100);
+  const citationPct = Math.round((metrics?.ai_quality.citation_verify_rate || 0) * 100);
+  const dbOk = systemHealth?.dependencies.database.ok ?? true;
+  const qdrantOk = systemHealth?.dependencies.qdrant.ok ?? true;
+  const secWatch = systemHealth?.security_watchlist;
+  const disputedOrUrgentHitl = hitlQueue.filter(
+    (h) => h.hitl_status === "DISPUTED" || (h.days_until_deadline !== null && h.days_until_deadline !== undefined && h.days_until_deadline < 1)
+  ).length;
+
+  const funnel = financials?.checkout_funnel || {};
+  const totalCheckouts = Object.values(funnel).reduce((s, n) => s + (n || 0), 0);
+  const approvedCheckouts = funnel["APPROVED"] || 0;
+  const conversionPct = totalCheckouts > 0 ? Math.round((approvedCheckouts / totalCheckouts) * 100) : 0;
 
   const attention = [
+    { label: isBn ? "সক্রিয় HITL" : "Active HITL", value: hitlQueue.length, href: "/admin/hitl" },
     { label: isBn ? "অপেক্ষমান পেমেন্ট" : "Pending Payments", value: paymentsList.length, href: "/admin/payments" },
     { label: isBn ? "আইনজীবী যাচাই" : "Lawyer Reviews", value: lawyersList.length, href: "/admin/lawyers" },
     { label: isBn ? "এন্টারপ্রাইজ" : "Enterprises", value: enterprisesList.length, href: "/admin/enterprises" },
@@ -124,104 +79,139 @@ export default function AdminOverviewPage() {
     <div className="space-y-6">
       {loadError && <ErrorBanner message={isBn ? "প্ল্যাটফর্ম ডাটা লোড ব্যর্থ।" : "Platform data failed to load."} onRetry={() => load(true)} isRetrying={false} />}
 
-      {/* ── INSTANT JUDGE MODE / EVALUATOR CONTROL CARD ── */}
-      <AdminCard className="p-5 sm:p-6 border-amber-500/30 bg-gradient-to-br from-amber-500/[0.04] via-(--bg-card) to-(--bg-card)">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5 max-w-xl">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
-                <Zap className="w-4 h-4 fill-current" />
-              </div>
-              <div>
-                <Eyebrow>{isBn ? "হ্যাকাথন ও জাজ কন্ট্রোল" : "HACKATHON & JUDGE CONTROL"}</Eyebrow>
-                <h2 className="text-base font-serif font-bold text-(--text-primary) flex items-center gap-2">
-                  {isBn ? "ইনস্ট্যান্ট জাজ মোড (Instant Judge Mode)" : "Instant Judge Mode"}
-                  {sysConfig?.instant_judge_mode ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      ACTIVE (ON)
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-500/10 text-(--text-muted) border border-(--text-primary)/10">
-                      <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
-                      OFF (Algorithm Mode)
-                    </span>
-                  )}
-                </h2>
-              </div>
-            </div>
-            <p className="text-xs text-(--text-muted) leading-relaxed">
-              {sysConfig?.instant_judge_mode
-                ? isBn
-                  ? "চালু আছে: লগইন পেইজে বিচারকদের জন্য 'Instant Access for Judge' বাটন দৃশ্যমান রয়েছে এবং সব ক্লায়েন্ট ভেরিফিকেশন সরাসরি নিচের নির্দিষ্ট আইনজীবীর কিউতে জমা হচ্ছে।"
-                  : "ACTIVE: The 'Instant Access for Judge' button is visible on the login page, and all client contract reviews are directly routed to the designated advocate."
-                : isBn
-                  ? "বন্ধ আছে: লগইন পেইজে জাজ বাটন সম্পূর্ণ গোপন (Hidden) রয়েছে এবং সব ভেরিফিকেশন রিকোয়েস্ট মাল্টি-ফ্যাক্টর AI ম্যাচিং অ্যালগরিদম অনুসরণ করছে।"
-                  : "INACTIVE: The judge access button is hidden from public view, and verification requests follow the standard multi-factor matching algorithm."}
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            {/* Target Lawyer Dropdown */}
-            <div className="flex flex-col gap-1 min-w-[220px]">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-(--text-muted)">
-                {isBn ? "ফিক্সড আইনজীবী (Target Lawyer)" : "Designated Advocate"}
-              </label>
-              <select
-                disabled={isConfigLoading || isUpdatingLawyer}
-                value={sysConfig?.fixed_judge_lawyer_id || ""}
-                onChange={(e) => handleSelectJudgeLawyer(e.target.value)}
-                className="text-xs rounded-xl px-3 py-2 bg-(--bg-surface) border border-(--text-primary)/15 text-(--text-primary) focus:outline-none focus:border-amber-500 disabled:opacity-50 cursor-pointer"
-              >
-                <option value="">{isBn ? "ডিফল্ট (Adv. Tanvir Ahmed)" : "Default (Adv. Tanvir Ahmed)"}</option>
-                {sysConfig?.approved_lawyers.map((l) => (
-                  <option key={l.lawyer_id} value={l.lawyer_id}>
-                    {l.name} ({l.bar_council_id})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Toggle Button */}
-            <div className="flex flex-col gap-1 self-end sm:self-auto">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-transparent select-none hidden sm:block">
-                Toggle
-              </label>
+      {/* ── LIVE OPS & SECURITY STRIP ── */}
+      <AdminCard className="p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <StatusPill label={dbOk ? `DB ${systemHealth?.dependencies.database.latency_ms ?? ""}ms` : "DB DOWN"} tone={dbOk ? "good" : "bad"} pulse={!dbOk} />
+          <StatusPill label={qdrantOk ? "Qdrant OK" : "Qdrant Error"} tone={qdrantOk ? "good" : "bad"} />
+          <StatusPill
+            label={`LLM Fallback ${fallbackPct}%`}
+            tone={fallbackPct > 25 ? "warn" : "good"}
+          />
+          {disputedOrUrgentHitl > 0 && (
+            <Link href="/admin/hitl">
+              <StatusPill label={`${disputedOrUrgentHitl} Urgent HITL`} tone="bad" pulse />
+            </Link>
+          )}
+          {secWatch && (secWatch.otp_locked_users > 0 || secWatch.critical_audit_events_7d > 0) && (
+            <Link href="/admin/health">
+              <StatusPill
+                label={`${secWatch.otp_locked_users} OTP Lock · ${secWatch.critical_audit_events_7d} Critical (7d)`}
+                tone="warn"
+              />
+            </Link>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-xl border border-(--text-primary)/12 bg-(--bg-surface) p-0.5">
+            {[7, 30, 90].map((d) => (
               <button
+                key={d}
                 type="button"
-                disabled={isConfigLoading || isTogglingJudge}
-                onClick={handleToggleJudgeMode}
-                className={`flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold font-mono tracking-tight transition-all active:scale-95 cursor-pointer disabled:opacity-50 ${
-                  sysConfig?.instant_judge_mode
-                    ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm shadow-emerald-600/20"
-                    : "bg-(--text-primary)/10 text-(--text-primary) hover:bg-(--text-primary)/20"
+                onClick={() => setFinancialDays(d)}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors cursor-pointer ${
+                  financialDays === d
+                    ? "bg-(--text-primary) text-(--bg-primary)"
+                    : "text-(--text-muted) hover:text-(--text-primary)"
                 }`}
               >
-                {isTogglingJudge ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Zap className={`w-3.5 h-3.5 ${sysConfig?.instant_judge_mode ? "fill-current" : ""}`} />
-                )}
-                <span>
-                  {sysConfig?.instant_judge_mode
-                    ? isBn ? "মোড চালু (TURN OFF)" : "MODE ON (TURN OFF)"
-                    : isBn ? "মোড চালু করুন (TURN ON)" : "MODE OFF (TURN ON)"}
-                </span>
+                {d}D
               </button>
-            </div>
+            ))}
           </div>
+          <Link
+            href="/admin/operations"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold border border-(--text-primary)/15 bg-(--bg-surface) hover:bg-(--bg-card) text-(--text-primary) transition-colors"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            {isBn ? "সেটিংস ও প্যাকেজ" : "Ops & Judge Mode"}
+          </Link>
         </div>
       </AdminCard>
 
       {/* Stat tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatTile label={isBn ? "মোট রেভিনিউ" : "Total Revenue"} value={revBdt} sub={isBn ? "SSLCommerz টপ-আপ" : "From SSLCommerz top-ups"} prefix="৳" icon={Banknote} />
-        <StatTile label={isBn ? "অপেক্ষমান পে-আউট" : "Pending Payouts"} value={pendingPayouts} sub={isBn ? "আইনজীবীদের প্রাপ্য" : "Owed to lawyers"} prefix="৳" icon={TrendingDown} />
-        <StatTile label={isBn ? "নেট পজিশন" : "Net Position"} value={netPosition} sub={isBn ? "রেভিনিউ − পে-আউট" : "Revenue minus payouts"} prefix="৳" icon={TrendingUp} />
-        <StatTile label={isBn ? "মোট ইউজার" : "Total Users"} value={totalUsers} sub={isBn ? "নিবন্ধিত অ্যাকাউন্ট" : "Registered accounts"} icon={Users} />
+        <StatTile
+          label={isBn ? "মোট রেভিনিউ" : "Total Revenue"}
+          value={revBdt}
+          sub={isBn ? `গত ${financialDays} দিনে ৳${winRevBdt.toLocaleString()}` : `৳${winRevBdt.toLocaleString()} in last ${financialDays}d`}
+          prefix="৳"
+          icon={Banknote}
+        />
+        <StatTile
+          label={isBn ? "নেট পজিশন" : "Net Position"}
+          value={netPosition}
+          sub={isBn ? "রেভিনিউ − পরিশোধিত পে-আউট" : "Revenue minus paid payouts"}
+          prefix="৳"
+          icon={TrendingUp}
+        />
+        <StatTile
+          label={isBn ? "অপেক্ষমান পে-আউট" : "Pending Payouts"}
+          value={pendingPayouts}
+          sub={isBn ? "আইনজীবীদের প্রাপ্য" : "Owed to advocates"}
+          prefix="৳"
+          icon={TrendingDown}
+        />
+        <StatTile
+          label={isBn ? "অব্যবহৃত ক্রেডিট দায়" : "Credit Liability"}
+          value={outstandingCredits}
+          sub={isBn ? `মোট ইউজার: ${totalUsers}` : `Across ${totalUsers} users & pools`}
+          icon={Coins}
+        />
       </div>
 
-      {/* Charts */}
+      {/* Time-Series Trend + AI & Funnel Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <AdminCard className="p-6 space-y-4 lg:col-span-2">
+          <div className="flex items-start justify-between">
+            <div>
+              <Eyebrow>{isBn ? `গত ${financialDays} দিনের ট্রেন্ড` : `${financialDays}-DAY CASHFLOW TREND`}</Eyebrow>
+              <h3 className="text-sm font-serif font-bold text-(--text-primary) mt-0.5 flex items-center gap-2">
+                <DollarSign className="w-3.5 h-3.5 text-(--text-muted)" />
+                {isBn ? "দৈনিক রেভিনিউ বনাম পে-আউট (BDT)" : "Daily Revenue vs Payouts (BDT)"}
+              </h3>
+            </div>
+            <MonoChip>{conversionPct}% CHECKOUT CONV.</MonoChip>
+          </div>
+          <TrendBarChart
+            series={financials?.daily_series || []}
+            revenueLabel={isBn ? "রেভিনিউ" : "Revenue"}
+            payoutLabel={isBn ? "পে-আউট" : "Payouts"}
+          />
+        </AdminCard>
+
+        <AdminCard className="p-6 space-y-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <Eyebrow>{isBn ? "AI ও মার্কেটপ্লেস টেলিমেট্রি" : "AI & MARKETPLACE TELEMETRY"}</Eyebrow>
+              <h3 className="text-sm font-serif font-bold text-(--text-primary) mt-0.5 flex items-center gap-2">
+                <Cpu className="w-3.5 h-3.5 text-(--text-muted)" />
+                {isBn ? `গত ${financialDays} দিন` : `Last ${financialDays} Days`}
+              </h3>
+            </div>
+            <Link href="/admin/health" className="text-[10px] font-mono underline text-(--text-muted) hover:text-(--text-primary)">
+              Details →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            {[
+              { k: "Citation Verified", v: `${citationPct}%` },
+              { k: "LLM Fallback", v: `${fallbackPct}%` },
+              { k: "Chat P95", v: metrics?.performance.chat_p95_ms ? `${(metrics.performance.chat_p95_ms / 1000).toFixed(1)}s` : "—" },
+              { k: "Audit P95", v: metrics?.performance.audit_p95_ms ? `${(metrics.performance.audit_p95_ms / 1000).toFixed(1)}s` : "—" },
+              { k: "Chat Queries", v: String(metrics?.business.chat_queries ?? 0) },
+              { k: "Contract Audits", v: String(metrics?.business.audits ?? 0) },
+            ].map((item) => (
+              <div key={item.k} className="p-2.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8">
+                <p className="text-[9px] font-mono uppercase tracking-wider text-(--text-muted)">{item.k}</p>
+                <p className="text-sm font-mono font-bold text-(--text-primary) mt-0.5 tabular-nums">{item.v}</p>
+              </div>
+            ))}
+          </div>
+        </AdminCard>
+      </div>
+
+      {/* Demographics & Financial Meters */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <AdminCard className="p-6 space-y-5">
           <div className="flex items-start justify-between">
@@ -245,25 +235,29 @@ export default function AdminOverviewPage() {
 
         <AdminCard className="p-6 space-y-5">
           <div>
-            <Eyebrow>{isBn ? "আর্থিক বিবরণ" : "FINANCIAL BREAKDOWN"}</Eyebrow>
+            <Eyebrow>{isBn ? "আর্থিক ও চেকআউট বিবরণ" : "FINANCIALS & CHECKOUT FUNNEL"}</Eyebrow>
             <h3 className="text-sm font-serif font-bold text-(--text-primary) mt-0.5 flex items-center gap-2">
-              <DollarSign className="w-3.5 h-3.5 text-(--text-muted)" />
+              <Scale className="w-3.5 h-3.5 text-(--text-muted)" />
               {isBn ? "রেভিনিউ বনাম পেআউট (BDT)" : "Revenue vs payouts (BDT)"}
             </h3>
           </div>
-          <div className="space-y-5 pt-1">
+          <div className="space-y-4 pt-1">
             <HairlineMeter label={isBn ? "মোট রেভিনিউ" : "Total Revenue"} value={revBdt} max={revBdt} amount={`৳${revBdt.toLocaleString()}`} />
             <HairlineMeter label={isBn ? "আইনজীবীদের পরিশোধিত" : "Paid to Lawyers"} value={paidPayouts} max={revBdt} amount={`৳${paidPayouts.toLocaleString()}`} />
             <HairlineMeter label={isBn ? "অপেক্ষমান পে-আউট" : "Pending Payouts"} value={pendingPayouts} max={revBdt} amount={`৳${pendingPayouts.toLocaleString()}`} />
-            <HairlineMeter label={isBn ? "প্ল্যাটফর্ম নেট" : "Platform Net"} value={netPosition} max={revBdt} amount={`৳${netPosition.toLocaleString()}`} />
+            <div className="flex flex-wrap gap-2 pt-1 border-t border-(--text-primary)/8">
+              <MonoChip>APPROVED: {funnel["APPROVED"] || 0}</MonoChip>
+              <MonoChip>PENDING: {funnel["PENDING"] || 0}</MonoChip>
+              <MonoChip>FAILED/EXP: {(funnel["FAILED"] || 0) + (funnel["EXPIRED"] || 0) + (funnel["CANCELLED"] || 0)}</MonoChip>
+            </div>
           </div>
         </AdminCard>
       </div>
 
       {/* Needs-attention row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {attention.map((item) => (
-          <a
+          <Link
             key={item.label}
             href={item.href}
             className={`p-4 rounded-2xl border bg-(--bg-card) hover:bg-(--bg-surface) transition-colors cursor-pointer block ${
@@ -276,9 +270,42 @@ export default function AdminOverviewPage() {
               <span className={`w-1.5 h-1.5 rounded-full ${item.value > 0 ? "bg-(--status-risk-med) animate-pulse" : "bg-(--status-risk-low)"}`} />
               {item.value > 0 ? (isBn ? "মনোযোগ প্রয়োজন" : "Needs attention") : (isBn ? "সব সম্পন্ন" : "All clear")}
             </div>
-          </a>
+          </Link>
         ))}
       </div>
+
+      {/* Recent security alerts preview */}
+      {secWatch && secWatch.recent_alerts.length > 0 && (
+        <AdminCard className="p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {secWatch.critical_audit_events_7d > 0 ? (
+                <ShieldAlert className="w-4 h-4 text-(--status-risk-high)" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-(--status-risk-med)" />
+              )}
+              <Eyebrow>{isBn ? "সাম্প্রতিক নিরাপত্তা ও অডিট সতর্কতা" : "RECENT SECURITY & AUDIT ALERTS"}</Eyebrow>
+            </div>
+            <Link href="/admin/audit-logs" className="text-[11px] font-mono underline text-(--text-muted) hover:text-(--text-primary)">
+              View All →
+            </Link>
+          </div>
+          <div className="divide-y divide-(--text-primary)/8">
+            {secWatch.recent_alerts.slice(0, 4).map((a) => (
+              <div key={a.id} className="py-2 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <StatusPill label={a.severity} tone={a.severity === "CRITICAL" ? "bad" : "warn"} />
+                  <span className="font-mono font-bold text-(--text-primary)">{a.action}</span>
+                  <span className="text-(--text-muted) truncate">{a.description}</span>
+                </div>
+                <span className="text-[10px] font-mono text-(--text-muted) shrink-0">
+                  {a.timestamp ? new Date(a.timestamp).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) : ""}
+                </span>
+              </div>
+            ))}
+          </div>
+        </AdminCard>
+      )}
     </div>
   );
 }
