@@ -46,12 +46,14 @@ const nextConfig: NextConfig = {
 			process.env.NEXT_PUBLIC_API_URL ||
 			"https://legal-copilot-backend-088i.onrender.com";
 
-		return [
-			{
-				source: "/api/:path*",
-				destination: `${backendUrl}/api/:path*`,
-			},
-		];
+		return {
+			afterFiles: [
+				{
+					source: "/api/:path((?!gemini-proxy).*)",
+					destination: `${backendUrl}/api/:path*`,
+				},
+			],
+		};
 	},
 };
 
