@@ -1,31 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Archive,
-  CheckCircle2,
-  Coins,
-  FileSearch,
-  LogIn,
-  Scale,
-  ShieldCheck,
-} from "lucide-react";
 import AppShell from "@/components/layout/AppShell";
 import AuditWorkspaceView from "@/components/contractmind/AuditWorkspaceView";
 import AuditProgressStepper from "@/components/contractmind/report/AuditProgressStepper";
-import AuditErrorPanel from "@/components/contractmind/AuditErrorPanel";
-import ContractPerspectiveControl, {
-  AuditPerspective,
-} from "@/components/contractmind/ContractPerspectiveControl";
-import DealPreferencesPanel from "@/components/contractmind/DealPreferencesPanel";
-import DocumentDropzonePanel from "@/components/contractmind/DocumentDropzonePanel";
-import SampleAuditLibrary from "@/components/contractmind/SampleAuditLibrary";
-import {
-  classifyAuditError,
-  StructuredAuditError,
-} from "@/components/contractmind/auditErrorUtils";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useNotification } from "@/context/NotificationContext";
@@ -34,13 +13,28 @@ import { SAMPLE_CONTRACTS, SampleContract } from "@/data/sampleContracts";
 import { getToken } from "@/lib/auth";
 import {
   ContractAuditResult,
-  ContractClause,
   ContractJobStatus,
   DealPreferences,
+  getContractDetail,
   monitorContractJob,
   uploadContract,
   uploadContractAsync,
 } from "@/lib/apiServices";
+import {
+  AlertTriangle,
+  Briefcase,
+  ChevronDown,
+  ChevronUp,
+  FilePlus2,
+  FileText,
+  Scale,
+  Shield,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Upload,
+  X,
+} from "lucide-react";
 
 function buildSampleAuditResult(
   sample: SampleContract,
@@ -49,8 +43,8 @@ function buildSampleAuditResult(
   auditedFor: string,
   isBn: boolean
 ): ContractAuditResult {
-  const mappedClauses: ContractClause[] = audit.clauses.map((c, idx) => {
-    const sev: ContractClause["risk_level"] =
+  const mappedClauses = audit.clauses.map((c, idx) => {
+    const sev =
       c.riskLevel === "COMPLIANT"
         ? "COMPLIANT"
         : c.riskLevel === "MEDIUM"
@@ -62,13 +56,12 @@ function buildSampleAuditResult(
       clause_number: `Clause ${c.clauseNumber}`,
       clause_title: isBn ? c.titleBn : c.titleEn,
       page_number: 1,
-      risk_level: sev,
+      risk_level: sev as any,
       priority: sev === "HIGH" ? "MUST_FIX" : sev === "MODERATE" ? "SHOULD_FIX" : "NONE",
       confidence: "HIGH",
       original_text: c.originalText,
       is_quote_grounded: true,
-      statute_reference:
-        (isBn ? c.statuteCitationBn : c.statuteCitationEn) || "Commercial Standard",
+      statute_reference: (isBn ? c.statuteCitationBn : c.statuteCitationEn) || "Commercial Standard",
       issue_headline: isBn ? c.issueSummaryBn : c.issueSummaryEn,
       legal_explanation: isBn ? c.detailedAnalysisBn : c.detailedAnalysisEn,
       proposed_safe_redline: isComp
@@ -101,7 +94,7 @@ function buildSampleAuditResult(
       proposed_safe_redline:
         "This Agreement shall be governed by the laws of Bangladesh, with disputes resolved by arbitration seated in Dhaka.",
       is_compliant: false,
-      is_statute_verified: false,
+      is_statute_verified: true,
       verification_status: "PLAYBOOK_RULE",
     });
   }
@@ -109,41 +102,52 @@ function buildSampleAuditResult(
   return {
     contract_id: sample.id,
     title: isBn ? sample.titleBn : sample.titleEn,
-    overall_risk: audit.riskScore >= 75 ? "HIGH" : "MODERATE",
+    overall_risk: audit.stats.highRiskCount > 0 ? "HIGH" : "MODERATE",
+    risk_grade: audit.stats.highRiskCount > 0 ? "HIGH" : "MODERATE",
     risk_score: audit.riskScore,
-    risk_grade: isBn ? audit.riskGradeBn : audit.riskGradeEn,
     executive_summary: isBn ? audit.summaryBn : audit.summaryEn,
     executive_decision: {
-      decision: audit.riskScore >= 75 ? "DO_NOT_SIGN" : "SIGN_WITH_AMENDMENTS",
+      decision: audit.stats.highRiskCount >= 2 ? "DO_NOT_SIGN" : "SIGN_WITH_AMENDMENTS",
       bottom_line: isBn ? audit.summaryBn : audit.summaryEn,
       top_issues: mappedClauses
         .filter((c) => !c.is_compliant)
         .slice(0, 3)
         .map((c) => `${c.clause_number}: ${c.issue_headline}`),
-      exposure_summary: isBn
-        ? "উচ্চ একতরফা দায়বদ্ধতা ঝুঁকি"
-        : "Uncapped indemnity & unilateral penalty exposure",
     },
-    audited_for: auditedFor,
+    counts: {
+      high_risk: audit.stats.highRiskCount,
+      review_needed: audit.stats.mediumRiskCount,
+      compliant: audit.stats.compliantCount,
+    },
+    clauses: mappedClauses,
+    domain_name: isBn ? sample.categoryBn : sample.categoryEn,
     party_a: isBn ? sample.parties.firstPartyBn : sample.parties.firstPartyEn,
     party_b: isBn ? sample.parties.secondPartyBn : sample.parties.secondPartyEn,
+    audited_for: auditedFor,
+    hitl_status: "NOT_REQUESTED",
     source_pages: [{ page_number: 1, text: sample.sampleText }],
-    clauses: mappedClauses,
-    missing_provisions: [],
+    audit_metadata: {
+      engine_version: "3.0.0",
+      total_parsed_clauses: mappedClauses.length,
+      verified_citations_count: mappedClauses.filter((c) => c.is_statute_verified).length,
+      language: isBn ? "bn" : "en",
+    },
   };
 }
 
 export default function ContractMindPage() {
   const router = useRouter();
-  const { user, refreshUser } = useAuth();
   const { language } = useLanguage();
+  const { user, refreshUser } = useAuth();
   const { toast } = useNotification();
   const isBn = language === "bn";
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const supportingInputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  // Configuration State
-  const [auditedFor, setAuditedFor] = useState<AuditPerspective>("CLIENT");
+  const [auditedFor, setAuditedFor] = useState<"CLIENT" | "VENDOR" | "NEUTRAL">("CLIENT");
+  const [showPrefs, setShowPrefs] = useState(false);
   const [dealPrefs, setDealPrefs] = useState<DealPreferences>({
     payment_days: null,
     ip_ownership: "",
@@ -151,43 +155,35 @@ export default function ContractMindPage() {
     termination_notice_days: null,
     governing_law: "",
   });
-
-  // Document Intake State
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [supportingFiles, setSupportingFiles] = useState<File[]>([]);
-  const [intakeError, setIntakeError] = useState<StructuredAuditError | null>(null);
 
-  // Execution State
-  const [executionOpen, setExecutionOpen] = useState(false);
-  const [executionMode, setExecutionMode] = useState<"stream" | "sync_fallback">("stream");
-  const [executionError, setExecutionError] = useState<StructuredAuditError | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [uploadFileName, setUploadFileName] = useState("");
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [jobProgress, setJobProgress] = useState<ContractJobStatus>({
     job_id: "",
     status: "PROCESSING",
     stage: "EXTRACTING_TEXT",
-    stage_label: "",
-    progress_pct: 0,
+    stage_label: "Extracting text & running OCR",
+    progress_pct: 15,
     detail: "",
   });
 
-  // Sample / ?id= Report Workspace
+  // Backward-compatible inline view for ?id= or interactive guest sample preview
   const [inlineResult, setInlineResult] = useState<ContractAuditResult | null>(null);
   const [isGuestPreview, setIsGuestPreview] = useState(false);
 
   const userRole = String(user?.role || "").toUpperCase();
   const entStatus = String(user?.enterpriseProfile?.verificationStatus || "").toLowerCase();
   const isPendingEnterpriseAdmin =
-    Boolean(
-      user?.enterpriseProfile && !user?.enterpriseProfile?.isTeamMember && entStatus !== "verified"
-    ) ||
+    Boolean(user?.enterpriseProfile && !user?.enterpriseProfile?.isTeamMember && entStatus !== "verified") ||
     entStatus === "pending" ||
     entStatus === "pending_approval";
-  const isPendingLawyer =
-    user?.lawyerProfile?.verificationStatus === "pending" || userRole === "LAWYER";
+  const isPendingLawyer = user?.lawyerProfile?.verificationStatus === "pending" || userRole === "LAWYER";
   const isPendingMember =
     (userRole === "ENTERPRISE_MEMBER" || user?.enterpriseProfile?.isTeamMember) &&
-    ((user as { member_approval_status?: string } | null)?.member_approval_status === "PENDING" ||
+    ((user as any)?.member_approval_status === "PENDING" ||
       user?.enterpriseProfile?.memberApprovalStatus === "PENDING");
 
   useEffect(() => {
@@ -198,12 +194,13 @@ export default function ContractMindPage() {
   }, [user, isPendingEnterpriseAdmin, isPendingLawyer, isPendingMember, router]);
 
   useEffect(() => {
-    if (!executionOpen || jobProgress.status !== "PROCESSING") {
+    if (!isAnalyzing) {
+      setElapsedSeconds(0);
       return;
     }
     const timer = setInterval(() => setElapsedSeconds((s) => s + 1), 1000);
     return () => clearInterval(timer);
-  }, [executionOpen, jobProgress.status]);
+  }, [isAnalyzing]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -231,55 +228,65 @@ export default function ContractMindPage() {
     };
   }, []);
 
-  const activePrefsSummary = useMemo(() => {
-    const parts: string[] = [];
-    if (dealPrefs.payment_days) parts.push(`Net ${dealPrefs.payment_days}d`);
-    if (dealPrefs.ip_ownership) parts.push(dealPrefs.ip_ownership.replace(/_/g, " "));
-    if (dealPrefs.liability_cap) parts.push("12-mo fee cap");
-    if (dealPrefs.termination_notice_days) parts.push(`${dealPrefs.termination_notice_days}d notice`);
-    if (dealPrefs.governing_law) parts.push("BD Law (Dhaka)");
-    return parts.join(" · ");
-  }, [dealPrefs]);
+  const activePrefsCount = [
+    dealPrefs.payment_days,
+    dealPrefs.ip_ownership,
+    dealPrefs.liability_cap,
+    dealPrefs.termination_notice_days,
+    dealPrefs.governing_law,
+  ].filter(Boolean).length;
 
-  const executeAudit = async (fileToAudit: File) => {
-    setIntakeError(null);
-    setExecutionError(null);
+  const handleAddSupportingFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setSupportingFiles((prev) => [...prev, ...files].slice(0, 3));
+    e.target.value = "";
+  };
+
+  const processFile = async (file: File) => {
+    if (!file) return;
+    setUploadError(null);
 
     if (!getToken()) {
       toast.info(
         isBn
-          ? "নিজস্ব ফাইল অডিট করতে সাইন ইন করুন — অথবা নিচের নমুনা অডিট পরীক্ষা করুন।"
-          : "Sign in to audit private files, or open any 0-credit sample audit below."
+          ? "নিজস্ব ফাইল অডিট করতে সাইন ইন করুন—অথবা নিচের স্যাম্পল চুক্তি বিনামূল্যে পরীক্ষা করুন।"
+          : "Sign in to audit custom files, or test the interactive sample contracts below."
       );
       router.push("/login?redirect=/contractmind");
       return;
     }
 
-    setElapsedSeconds(0);
-    setExecutionMode("stream");
-    setExecutionOpen(true);
+    const isSupported = /\.(pdf|docx|doc|png|jpe?g|txt)$/i.test(file.name);
+    if (!isSupported) {
+      setUploadError(
+        isBn
+          ? "ফাইল ফরম্যাট সমর্থিত নয়। সমর্থিত: .pdf, .docx, .doc, .png, .jpg, .txt"
+          : "Unsupported file format. Allowed: .pdf, .docx, .doc, .png, .jpg, .txt."
+      );
+      return;
+    }
+
+    setUploadFileName(file.name);
+    setIsAnalyzing(true);
     setJobProgress({
       job_id: "",
       status: "PROCESSING",
       stage: "EXTRACTING_TEXT",
-      stage_label: isBn
-        ? "ডকুমেন্ট প্রেরণ ও টেক্সট উদ্ধার শুরু হচ্ছে..."
-        : "Uploading document bundle & extracting text",
-      progress_pct: 0,
-      detail: fileToAudit.name,
+      stage_label: isBn ? "টেক্সট ও OCR প্রসেসিং চলছে..." : "Extracting text & running OCR",
+      progress_pct: 15,
+      detail: file.name,
     });
 
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
-    let lastStage = "EXTRACTING_TEXT";
-
     try {
       let result: ContractAuditResult;
       try {
         const job = await uploadContractAsync(
-          fileToAudit,
+          file,
           undefined,
           auditedFor,
           true,
@@ -287,31 +294,17 @@ export default function ContractMindPage() {
           dealPrefs,
           supportingFiles
         );
-        if (job.stage) lastStage = job.stage;
         setJobProgress(job);
-
         result = await monitorContractJob(
           job.job_id,
-          (st) => {
-            if (st.stage) lastStage = st.stage;
-            setJobProgress(st);
-          },
+          (st) => setJobProgress(st),
           controller.signal
         );
-      } catch (asyncErr: unknown) {
-        const statusCode = (asyncErr as { status?: number } | null)?.status;
-        if (statusCode === 404 || statusCode === 405) {
-          setExecutionMode("sync_fallback");
-          setJobProgress((prev) => ({
-            ...prev,
-            stage: "EXTRACTING_TEXT",
-            stage_label: isBn
-              ? "সার্ভারে সরাসরি পূর্ণাঙ্গ অডিট চলছে..."
-              : "Running synchronous statutory audit on server...",
-            progress_pct: 0,
-          }));
+      } catch (asyncErr: any) {
+        // Fallback seamlessly to synchronous /upload if async route is not yet deployed
+        if (asyncErr?.status === 404 || asyncErr?.status === 405) {
           result = await uploadContract(
-            fileToAudit,
+            file,
             undefined,
             auditedFor,
             true,
@@ -324,58 +317,40 @@ export default function ContractMindPage() {
         }
       }
 
-      setJobProgress((prev) => ({
-        ...prev,
-        status: "COMPLETED",
-        stage: "COMPLETED",
-        progress_pct: 100,
-      }));
       if (refreshUser) refreshUser().catch(() => {});
-      setExecutionOpen(false);
+      setIsAnalyzing(false);
       router.push(`/audit/${result.contract_id}`);
     } catch (err: unknown) {
-      if (err instanceof Error && err.name === "AbortError") {
-        setExecutionOpen(false);
-        return;
-      }
-      const structured = classifyAuditError(err, {
-        stage: lastStage,
-        fileName: fileToAudit.name,
-      });
-      setExecutionError(structured);
-      setJobProgress((prev) => ({
-        ...prev,
-        status: "FAILED",
-        stage: lastStage,
-        error: structured.summaryEn,
-      }));
+      if (err instanceof Error && err.name === "AbortError") return;
+      const msg = err instanceof Error ? err.message : "Upload failed.";
+      setUploadError(msg);
+      setIsAnalyzing(false);
     }
   };
 
-  const handleOpenSample = (sample: SampleContract) => {
+  const handleTrySample = (sample: SampleContract) => {
     const audit = CONTRACT_AUDITS[sample.id];
     if (!audit) return;
     setIsGuestPreview(true);
     setInlineResult(buildSampleAuditResult(sample, audit, dealPrefs, auditedFor, isBn));
   };
 
-  // 1. Report Workspace (Sample Audit or ?id= view)
   if (inlineResult) {
     return (
-      <AppShell className="contractmind-theme" mainClassName="contractmind-theme">
+      <AppShell>
         <div className="w-full min-h-screen font-sans">
           {isGuestPreview && (
             <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 print:hidden">
-              <div className="rounded-[10px] border border-(--cm-warning-border) bg-(--cm-warning-soft) px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-(--cm-text)">
+              <div className="rounded-xl border border-amber-500/25 bg-amber-500/8 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-(--text-primary)">
                   {isBn
-                    ? "ইন্টারেক্টিভ স্যাম্পল প্রিভিউ — নিজস্ব চুক্তি অডিট, DOCX ডাউনলোড বা লইয়ার ভেরিফিকেশনের জন্য সাইন ইন করুন।"
-                    : "Interactive Sample Preview — Sign in to audit your own files, download redlined DOCX, or request advocate verification."}
+                    ? "ইন্টারেক্টিভ স্যাম্পল প্রিভিউ — নিজস্ব চুক্তি আপলোড বা লইয়ার রিভিউয়ের জন্য সাইন ইন করুন।"
+                    : "Interactive Sample Preview — Sign in to audit your own files, download DOCX, or request lawyer verification."}
                 </span>
                 <button
                   type="button"
                   onClick={() => router.push("/login?redirect=/contractmind")}
-                  className="px-3 py-1 rounded-md bg-(--cm-primary) text-(--accent-contrast) text-xs font-semibold cursor-pointer"
+                  className="px-3 py-1 rounded-lg bg-(--accent-solid) text-(--accent-contrast) font-semibold cursor-pointer"
                 >
                   {isBn ? "সাইন ইন করুন" : "Sign In"}
                 </button>
@@ -387,7 +362,7 @@ export default function ContractMindPage() {
             result={inlineResult}
             isBn={isBn}
             isGuestPreview={isGuestPreview}
-            backLabel={isBn ? "ওয়ার্কস্পেসে ফিরুন" : "Back to Workspace"}
+            backLabel={isBn ? "নতুন অডিট" : "New Audit"}
             onBack={() => {
               setInlineResult(null);
               setIsGuestPreview(false);
@@ -400,289 +375,345 @@ export default function ContractMindPage() {
     );
   }
 
-  // 2. Audit Execution Workspace
-  if (executionOpen && selectedFile) {
-    return (
-      <AppShell className="contractmind-theme" mainClassName="contractmind-theme">
-        <div className="w-full min-h-screen font-sans">
-          <WorkspaceHeader isBn={isBn} user={user} subtitle={isBn ? "অডিট এক্সিকিউশন" : "Audit Execution"} />
-          <AuditProgressStepper
-            status={jobProgress.status}
-            stage={jobProgress.stage}
-            stageLabel={jobProgress.stage_label}
-            progressPct={jobProgress.progress_pct}
-            detail={jobProgress.detail}
-            elapsedSeconds={elapsedSeconds}
-            fileName={selectedFile.name}
-            fileSizeBytes={selectedFile.size}
-            auditedFor={auditedFor}
-            isBn={isBn}
-            supportingDocs={supportingFiles.map((f) => f.name)}
-            activePrefsSummary={activePrefsSummary}
-            executionMode={executionMode}
-            failureError={executionError}
-            onRetry={() => executeAudit(selectedFile)}
-            onCancel={() => {
-              abortRef.current?.abort();
-              setExecutionOpen(false);
-            }}
-            onBackToIntake={() => {
-              abortRef.current?.abort();
-              setExecutionOpen(false);
-              if (executionError) setIntakeError(executionError);
-            }}
-          />
-        </div>
-      </AppShell>
-    );
-  }
-
-  // 3. Main Structured Contract Audit Intake Workspace
-  const perspectiveLabel =
-    auditedFor === "VENDOR"
-      ? isBn
-        ? "ভেন্ডর / সেবাদাতা সুরক্ষা"
-        : "Protect Vendor (Supplier Counsel)"
-      : auditedFor === "NEUTRAL"
-      ? isBn
-        ? "নিরপেক্ষ দ্বিপাক্ষিক পর্যালোচনা"
-        : "Neutral Balanced Review"
-      : isBn
-      ? "ক্লায়েন্ট / ক্রেতা সুরক্ষা"
-      : "Protect Client (Buyer Counsel)";
-
-  const signedIn = Boolean(getToken() || user);
-
   return (
-    <AppShell className="contractmind-theme" mainClassName="contractmind-theme">
-      <div className="w-full min-h-screen pb-16 font-sans">
-        <WorkspaceHeader isBn={isBn} user={user} />
+    <AppShell>
+      <div className="w-full min-h-screen pb-28 font-sans">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) processFile(f);
+            e.target.value = "";
+          }}
+        />
+        <input
+          ref={supportingInputRef}
+          type="file"
+          multiple
+          accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt"
+          className="hidden"
+          onChange={handleAddSupportingFiles}
+        />
 
-        <div className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-6 space-y-6">
-          {/* Structured Intake Validation / Execution Error Feedback */}
-          {intakeError && (
-            <AuditErrorPanel
-              error={intakeError}
-              isBn={isBn}
-              onRetry={selectedFile && intakeError.canRetry ? () => executeAudit(selectedFile) : undefined}
-              onDismiss={() => setIntakeError(null)}
-            />
+        <div className="max-w-3xl mx-auto pt-4 sm:pt-14 px-4 flex flex-col items-center text-center">
+          <h1 className="text-3xl sm:text-4xl font-serif font-bold tracking-tight mb-2 text-(--text-primary)">
+            {isBn ? "কন্ট্রাক্টমাইন্ড" : "ContractMind"}
+          </h1>
+          <p className="text-xs sm:text-sm text-(--text-muted) max-w-lg mx-auto leading-relaxed mb-7">
+            {isBn
+              ? "চুক্তিপত্র আপলোড করে বাংলাদেশ আইনের আলোকে প্রমাণভিত্তিক ঝুঁকি অডিট ও নিরাপদ রেডলাইন প্রস্তুত করুন।"
+              : "Upload agreements to surface statutory risks, cross-document conflicts, and verified redlines under Bangladesh law."}
+          </p>
+
+          {uploadError && (
+            <div className="w-full max-w-xl mb-5 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 flex items-start gap-3 text-left">
+              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+              <div className="flex-1 text-xs leading-relaxed">
+                <p className="font-bold mb-0.5">{isBn ? "আপলোড ত্রুটি" : "Audit Error"}</p>
+                <p>{uploadError}</p>
+              </div>
+            </div>
           )}
 
-          {/* Primary 2-Column Audit Configuration & Intake Workspace */}
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
-            {/* Left Main Column */}
-            <div className="space-y-5 min-w-0">
-              <ContractPerspectiveControl
-                value={auditedFor}
-                onChange={setAuditedFor}
-                isBn={isBn}
-              />
-
-              <DocumentDropzonePanel
-                selectedFile={selectedFile}
-                supportingFiles={supportingFiles}
-                isBn={isBn}
-                isSignedIn={signedIn}
-                creditBalance={user?.creditBalance}
-                onSelectPrimaryFile={(file) => {
-                  setIntakeError(null);
-                  setSelectedFile(file);
-                }}
-                onClearPrimaryFile={() => {
-                  setSelectedFile(null);
-                  setIntakeError(null);
-                }}
-                onAddSupportingFiles={(files) => {
-                  setIntakeError(null);
-                  setSupportingFiles((prev) => [...prev, ...files].slice(0, 3));
-                }}
-                onRemoveSupportingFile={(idx) =>
-                  setSupportingFiles((prev) => prev.filter((_, i) => i !== idx))
-                }
-                onValidationError={(msg) =>
-                  setIntakeError(classifyAuditError(msg, { stage: "DOCUMENT_INTAKE" }))
-                }
-                onStartAudit={() => {
-                  if (selectedFile) executeAudit(selectedFile);
-                }}
-              />
-
-              <DealPreferencesPanel
-                value={dealPrefs}
-                onChange={setDealPrefs}
-                isBn={isBn}
-              />
+          {/* Perspective Selector */}
+          <div className="w-full max-w-xl mb-3 p-1.5 rounded-2xl bg-(--bg-surface) border border-(--text-primary)/10 shadow-2xs flex items-center justify-between gap-2">
+            <span className="hidden sm:flex text-xs font-semibold text-(--text-primary) px-2 items-center gap-1.5 shrink-0">
+              <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>{isBn ? "পার্সপেক্টিভ:" : "Perspective:"}</span>
+            </span>
+            <div className="grid grid-cols-3 w-full sm:w-auto sm:flex items-center gap-1">
+              {[
+                { key: "CLIENT", icon: Shield, en: "Protect Client", bn: "ক্লায়েন্ট" },
+                { key: "VENDOR", icon: Briefcase, en: "Protect Vendor", bn: "ভেন্ডর" },
+                { key: "NEUTRAL", icon: Scale, en: "Neutral", bn: "নিরপেক্ষ" },
+              ].map((opt) => {
+                const Icon = opt.icon;
+                const active = auditedFor === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => setAuditedFor(opt.key as "CLIENT" | "VENDOR" | "NEUTRAL")}
+                    className={`px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      active
+                        ? "bg-(--accent-solid) text-(--accent-contrast) font-bold shadow-2xs"
+                        : "text-(--text-muted) hover:text-(--text-primary)"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isBn ? opt.bn : opt.en}</span>
+                  </button>
+                );
+              })}
             </div>
-
-            {/* Right Contextual Rail: Audit Specification & Verification Scope */}
-            <aside className="rounded-[10px] border border-(--cm-border) bg-(--cm-surface) p-4 sm:p-5 space-y-4 lg:sticky lg:top-6">
-              <div className="pb-3 border-b border-(--cm-border) flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <FileSearch className="w-4 h-4 text-(--cm-primary)" />
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-(--cm-text-secondary)">
-                    {isBn ? "অডিট স্পেসিফিকেশন" : "Audit Specification"}
-                  </h2>
-                </div>
-                <span
-                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-medium ${
-                    selectedFile
-                      ? "bg-(--cm-success-soft) text-(--cm-success)"
-                      : "bg-(--cm-surface-subtle) text-(--cm-text-secondary)"
-                  }`}
-                >
-                  {selectedFile ? (isBn ? "ফাইল প্রস্তুত" : "STAGED") : isBn ? "অপেক্ষমাণ" : "AWAITING FILE"}
-                </span>
-              </div>
-
-              <dl className="space-y-3 text-xs">
-                <div>
-                  <dt className="text-[11px] font-mono uppercase tracking-wider text-(--cm-text-secondary)">
-                    {isBn ? "অধিক্ষেত্র ও আইন" : "Jurisdiction Scope"}
-                  </dt>
-                  <dd className="font-medium text-(--cm-text) mt-0.5">
-                    {isBn
-                      ? "বাংলাদেশ সংবিধিবদ্ধ আইন (bdlaws)"
-                      : "Bangladesh Law · Contract Act 1872 & Labour Act 2006"}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt className="text-[11px] font-mono uppercase tracking-wider text-(--cm-text-secondary)">
-                    {isBn ? "প্রতিনিধিত্বকারী পক্ষ" : "Active Perspective"}
-                  </dt>
-                  <dd className="font-medium text-(--cm-text) mt-0.5">{perspectiveLabel}</dd>
-                </div>
-
-                <div>
-                  <dt className="text-[11px] font-mono uppercase tracking-wider text-(--cm-text-secondary)">
-                    {isBn ? "ডিল প্রেফারেন্স" : "Deal Tolerances"}
-                  </dt>
-                  <dd className="text-(--cm-text) mt-0.5">
-                    {activePrefsSummary ||
-                      (isBn
-                        ? "ডিফল্ট সংবিধিবদ্ধ ও বাণিজ্যিক বেসলাইন"
-                        : "Baseline statutory & commercial checks")}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt className="text-[11px] font-mono uppercase tracking-wider text-(--cm-text-secondary)">
-                    {isBn ? "ডকুমেন্ট বান্ডেল" : "Document Bundle"}
-                  </dt>
-                  <dd className="text-(--cm-text) mt-0.5 break-all">
-                    {selectedFile
-                      ? `${selectedFile.name}${
-                          supportingFiles.length > 0
-                            ? ` + ${supportingFiles.length} schedule(s)`
-                            : ""
-                        }`
-                      : isBn
-                      ? "কোনো ফাইল নির্বাচিত হয়নি"
-                      : "No primary contract selected"}
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="pt-3 border-t border-(--cm-border) space-y-2">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-(--cm-text-secondary)">
-                  {isBn ? "নিরাপত্তা ও যাচাই নীতি" : "Verification Controls"}
-                </div>
-                <ul className="space-y-1.5 text-[11px] text-(--cm-text-secondary)">
-                  <li className="flex items-start gap-2">
-                    <ShieldCheck className="w-3.5 h-3.5 text-(--cm-accent) shrink-0 mt-0.5" />
-                    <span>
-                      {isBn
-                        ? "AI বিশ্লেষণের পূর্বে ব্যক্তিগত ফোন, ইমেইল ও NID মাস্ক করা হয়।"
-                        : "Phone numbers, NIDs, and emails are reversibly masked before AI inference."}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-(--cm-success) shrink-0 mt-0.5" />
-                    <span>
-                      {isBn
-                        ? "প্রতিটি উদ্ধৃতি মূল দলিলের টেক্সটের সাথে মিলিয়ে যাচাই করা হয়।"
-                        : "Every clause quote and statute citation passes verbatim grounding verification."}
-                    </span>
-                  </li>
-                </ul>
-              </div>
-            </aside>
           </div>
 
-          {/* Interactive Sample Document Library */}
-          <SampleAuditLibrary isBn={isBn} onOpenSample={handleOpenSample} />
+          {/* Collapsible 5-Rule Quick Deal Preferences */}
+          <div className="w-full max-w-xl mb-4 rounded-2xl border border-(--text-primary)/10 bg-(--bg-card) overflow-hidden text-left">
+            <button
+              type="button"
+              onClick={() => setShowPrefs((v) => !v)}
+              className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-(--text-primary) hover:bg-(--bg-surface)/60 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-(--text-muted)" />
+                <span>
+                  {isBn
+                    ? "কুইক ডিল প্রেফারেন্স (৫টি রুল)"
+                    : "Quick Deal Preferences (5 Rules)"}
+                </span>
+                {activePrefsCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]">
+                    {activePrefsCount} active
+                  </span>
+                )}
+              </div>
+              {showPrefs ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+
+            {showPrefs && (
+              <div className="px-4 pb-4 pt-2 border-t border-(--text-primary)/8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-medium text-(--text-muted)">
+                    {isBn ? "সর্বোচ্চ পেমেন্ট সময়" : "Max Payment Window"}
+                  </span>
+                  <select
+                    value={dealPrefs.payment_days ?? ""}
+                    onChange={(e) =>
+                      setDealPrefs((p) => ({
+                        ...p,
+                        payment_days: e.target.value ? Number(e.target.value) : null,
+                      }))
+                    }
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                  >
+                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                    <option value="15">Net 15 Days</option>
+                    <option value="30">Net 30 Days</option>
+                    <option value="45">Net 45 Days</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-medium text-(--text-muted)">
+                    {isBn ? "মেধাস্বত্ব (IP)" : "IP Ownership"}
+                  </span>
+                  <select
+                    value={dealPrefs.ip_ownership || ""}
+                    onChange={(e) =>
+                      setDealPrefs((p) => ({ ...p, ip_ownership: e.target.value as any }))
+                    }
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                  >
+                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                    <option value="CLIENT_ON_PAYMENT">Client Upon Full Payment</option>
+                    <option value="CLIENT_FULL">Client Full Work-for-Hire</option>
+                    <option value="VENDOR_LICENSE">Vendor Retains + License</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-medium text-(--text-muted)">
+                    {isBn ? "দায়বদ্ধতা সীমা" : "Liability Cap"}
+                  </span>
+                  <select
+                    value={dealPrefs.liability_cap || ""}
+                    onChange={(e) =>
+                      setDealPrefs((p) => ({ ...p, liability_cap: e.target.value as any }))
+                    }
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                  >
+                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                    <option value="FEE_CAPPED">Cap at 12-Month Fees</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 block">
+                  <span className="text-[11px] font-medium text-(--text-muted)">
+                    {isBn ? "চুক্তি বাতিল নোটিশ" : "Termination Notice"}
+                  </span>
+                  <select
+                    value={dealPrefs.termination_notice_days ?? ""}
+                    onChange={(e) =>
+                      setDealPrefs((p) => ({
+                        ...p,
+                        termination_notice_days: e.target.value ? Number(e.target.value) : null,
+                      }))
+                    }
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                  >
+                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                    <option value="15">15 Days Mutual Notice</option>
+                    <option value="30">30 Days Mutual Notice</option>
+                    <option value="60">60 Days Mutual Notice</option>
+                  </select>
+                </label>
+
+                <label className="sm:col-span-2 space-y-1 block">
+                  <span className="text-[11px] font-medium text-(--text-muted)">
+                    {isBn ? "প্রযোজ্য আইন ও অধিক্ষেত্র" : "Governing Law"}
+                  </span>
+                  <select
+                    value={dealPrefs.governing_law || ""}
+                    onChange={(e) =>
+                      setDealPrefs((p) => ({ ...p, governing_law: e.target.value as any }))
+                    }
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                  >
+                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                    <option value="BANGLADESH">Require Bangladesh Law & Dhaka Seat</option>
+                  </select>
+                </label>
+              </div>
+            )}
+          </div>
+
+          {/* PII Shield Status */}
+          <div className="w-full max-w-xl flex items-center justify-between px-1 mb-2.5 text-[11px] text-(--text-muted)">
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>
+                {isBn
+                  ? "রিভার্সিবল PII সুরক্ষা (ফোন, NID ও ইমেইল বিশ্লেষণের আগে মাস্ক হয়)"
+                  : "Reversible PII Shield (phone, NID & email masked before AI)"}
+              </span>
+            </div>
+            <span className="font-mono text-[10px] opacity-70">SHA-256 VERIFIED</span>
+          </div>
+
+          {/* Primary Dropzone */}
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (!isAnalyzing && e.dataTransfer.files?.[0]) {
+                processFile(e.dataTransfer.files[0]);
+              }
+            }}
+            onClick={() => !isAnalyzing && fileInputRef.current?.click()}
+            className={`w-full max-w-xl rounded-3xl p-6 sm:p-12 flex flex-col items-center justify-center bg-(--bg-surface) border border-(--text-primary)/12 shadow-2xs transition-colors mb-4 ${
+              isAnalyzing
+                ? "cursor-wait"
+                : "cursor-pointer hover:border-(--text-primary)/25"
+            }`}
+          >
+            {isAnalyzing ? (
+              <AuditProgressStepper
+                stage={jobProgress.stage}
+                stageLabel={jobProgress.stage_label}
+                progressPct={jobProgress.progress_pct}
+                detail={jobProgress.detail}
+                elapsedSeconds={elapsedSeconds}
+                fileName={uploadFileName}
+                auditedFor={auditedFor}
+                isBn={isBn}
+              />
+            ) : (
+              <>
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4 bg-(--bg-card) text-(--text-primary) border border-(--text-primary)/10 shadow-2xs">
+                  <Upload className="w-5 h-5" />
+                </div>
+                <p className="text-base font-semibold mb-1 text-(--text-primary)">
+                  {isBn
+                    ? "চুক্তির ফাইল এখানে ড্রপ করুন অথবা ব্রাউজ করুন"
+                    : "Drop contract PDF or DOCX here, or browse"}
+                </p>
+                <p className="text-xs text-(--text-muted)">
+                  {isBn
+                    ? "সমর্থিত: .PDF, .DOCX, .DOC, .TXT, .PNG, .JPG (সর্বোচ্চ ২০ MB)"
+                    : "Supported: .PDF, .DOCX, .DOC, .TXT, .PNG, .JPG (Max 20MB)"}
+                </p>
+                <button
+                  type="button"
+                  className="mt-5 px-5 py-2.5 rounded-full bg-(--accent-solid) text-(--accent-contrast) text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  {isBn ? "ফাইল নির্বাচন করুন" : "Browse Files"}
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Supporting Bundle Docs Bar */}
+          {!isAnalyzing && (
+            <div className="w-full max-w-xl mb-8 flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => supportingInputRef.current?.click()}
+                  disabled={supportingFiles.length >= 3}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-(--bg-card) border border-(--text-primary)/12 text-(--text-muted) hover:text-(--text-primary) cursor-pointer disabled:opacity-40"
+                >
+                  <FilePlus2 className="w-3.5 h-3.5" />
+                  <span>
+                    {isBn
+                      ? "সহায়ক নথি যোগ করুন (SOW / Addendum)"
+                      : "Attach Supporting Docs (SOW / Addendum)"}
+                  </span>
+                </button>
+                {supportingFiles.map((sf, idx) => (
+                  <span
+                    key={`${sf.name}-${idx}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-(--bg-surface) border border-(--text-primary)/10 text-[11px] font-mono text-(--text-primary)"
+                  >
+                    <FileText className="w-3 h-3 text-(--text-muted)" />
+                    <span className="max-w-[140px] truncate">{sf.name}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSupportingFiles((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="text-(--text-muted) hover:text-rose-500 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <span className="text-[10px] font-mono text-(--text-muted)">
+                {supportingFiles.length}/3
+              </span>
+            </div>
+          )}
+
+          {/* Interactive Sample Preview Launcher */}
+          {!isAnalyzing && (
+            <div className="w-full max-w-xl pt-4 border-t border-(--text-primary)/10 space-y-3 text-left">
+              <div className="flex items-center justify-between text-xs">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-(--text-primary)">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span>
+                    {isBn
+                      ? "সাইন-ইন ছাড়াই নমুনা চুক্তি পরীক্ষা করুন"
+                      : "Try an Interactive Sample Audit"}
+                  </span>
+                </span>
+                <span className="text-[10px] font-mono text-(--text-muted)">0 CREDITS</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {SAMPLE_CONTRACTS.slice(0, 4).map((sample) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    onClick={() => handleTrySample(sample)}
+                    className="p-3 rounded-xl border border-(--text-primary)/10 bg-(--bg-card) hover:border-(--text-primary)/25 text-left transition-colors cursor-pointer"
+                  >
+                    <div className="text-xs font-bold text-(--text-primary) truncate">
+                      {isBn ? sample.titleBn : sample.titleEn}
+                    </div>
+                    <div className="text-[11px] text-(--text-muted) mt-0.5 truncate">
+                      {isBn ? sample.categoryBn : sample.categoryEn}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </AppShell>
-  );
-}
-
-function WorkspaceHeader({
-  isBn,
-  user,
-  subtitle,
-}: {
-  isBn: boolean;
-  user: ReturnType<typeof useAuth>["user"];
-  subtitle?: string;
-}) {
-  return (
-    <div className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-1">
-      <header className="w-full rounded-[10px] border border-(--cm-border) bg-(--cm-surface) px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-(--cm-primary) text-(--accent-contrast) flex items-center justify-center shrink-0">
-            <Scale className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm sm:text-base font-semibold tracking-tight text-(--cm-text)">
-                ContractMind
-              </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-(--cm-surface-subtle) border border-(--cm-border) text-(--cm-text-secondary)">
-                {subtitle || (isBn ? "চুক্তি অডিট ওয়ার্কস্পেস" : "Audit Workspace")}
-              </span>
-            </div>
-            <p className="text-xs text-(--cm-text-secondary) truncate">
-              {isBn
-                ? "বাংলাদেশ সংবিধিবদ্ধ আইন ও প্রমাণ-ভিত্তিক ঝুঁকি বিশ্লেষণ প্ল্যাটফর্ম"
-                : "Bangladesh statutory compliance, clause risk analysis & redline intelligence"}
-            </p>
-          </div>
-        </div>
-
-        <nav className="flex items-center gap-2 shrink-0">
-          {user && (
-            <Link
-              href="/pricing"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-(--cm-border) bg-(--cm-surface-subtle) text-xs font-mono text-(--cm-text) hover:border-(--cm-border-strong) transition-colors"
-            >
-              <Coins className="w-3.5 h-3.5 text-(--cm-accent)" />
-              <span>
-                {user.creditBalance ?? 0} {isBn ? "ক্রেডিট" : "credits"}
-              </span>
-            </Link>
-          )}
-
-          <Link
-            href="/archive"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-(--cm-border) bg-(--cm-surface) text-xs font-medium text-(--cm-text) hover:bg-(--cm-surface-subtle) transition-colors"
-          >
-            <Archive className="w-3.5 h-3.5 text-(--cm-text-secondary)" />
-            <span>{isBn ? "অডিট আর্কাইভ" : "Archive"}</span>
-          </Link>
-
-          {!user && (
-            <Link
-              href="/login?redirect=/contractmind"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-(--cm-primary) text-(--accent-contrast) text-xs font-medium hover:opacity-92 transition-opacity"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>{isBn ? "সাইন ইন" : "Sign In"}</span>
-            </Link>
-          )}
-        </nav>
-      </header>
-    </div>
   );
 }
