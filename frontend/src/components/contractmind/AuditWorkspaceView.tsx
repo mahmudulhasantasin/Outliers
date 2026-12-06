@@ -1,0 +1,507 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bot,
+  Check,
+  CheckCircle2,
+  FileText,
+  Loader2,
+  Printer,
+  Share2,
+  Shield,
+  ShieldCheck,
+  Square,
+  Volume2,
+} from "lucide-react";
+import {
+  ContractAuditResult,
+  ContractClause,
+  createContractShareLink,
+  downloadRedlineDocx,
+  requestLawyerVerification,
+  synthesizeVoiceSpeech,
+} from "@/lib/apiServices";
+import { getToken } from "@/lib/auth";
+import { useAuth } from "@/context/AuthContext";
+import { useNotification } from "@/context/NotificationContext";
+import ReportDocument from "./report/ReportDocument";
+import SourceDocumentPane from "./report/SourceDocumentPane";
+
+interface AuditWorkspaceViewProps {
+  result: ContractAuditResult;
+  isBn: boolean;
+  backLabel?: string;
+  onBack?: () => void;
+  readOnly?: boolean;
+  isGuestPreview?: boolean;
+  onRequireAuth?: () => void;
+}
+
+export default function AuditWorkspaceView({
+  result,
+  isBn,
+  backLabel,
+  onBack,
+  readOnly = false,
+  isGuestPreview = false,
+  onRequireAuth,
+}: AuditWorkspaceViewProps) {
+  const router = useRouter();
+  const { refreshUser } = useAuth();
+  const { toast } = useNotification();
+
+  const [sourceOpen, setSourceOpen] = useState(false);
+  const [activeSourcePage, setActiveSourcePage] = useState<number>(1);
+  const [highlightQuote, setHighlightQuote] = useState<string | null>(null);
+
+  const [isDownloadingRedline, setIsDownloadingRedline] = useState(false);
+  const [isDispatching, setIsDispatching] = useState(false);
+  const [dispatchedLawyerName, setDispatchedLawyerName] = useState<string | null>(
+    result.lawyer_name || null
+  );
+  const [hitlStatusOverride, setHitlStatusOverride] = useState<string | null>(null);
+
+  const [isSharing, setIsSharing] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+
+  // Audio Brief state
+  const [audioState, setAudioState] = useState<"idle" | "loading" | "playing">("idle");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if (audioUrlRef.current) {
+        URL.revokeObjectURL(audioUrlRef.current);
+        audioUrlRef.current = null;
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const sourcePages = result.source_pages || [];
+  const hasSourcePages = sourcePages.length > 0;
+  const effectiveHitlStatus = hitlStatusOverride || result.hitl_status || "NOT_REQUESTED";
+
+  const handleOpenSourcePage = (pageNum: number, quote?: string) => {
+    if (!hasSourcePages) return;
+    setActiveSourcePage(pageNum || 1);
+    setHighlightQuote(quote || null);
+    setSourceOpen(true);
+  };
+
+  const handleDownloadReport = () => {
+    window.print();
+  };
+
+  const handleDownloadRedlineDocx = async () => {
+    if (isGuestPreview || !getToken()) {
+      onRequireAuth?.();
+      return;
+    }
+    setIsDownloadingRedline(true);
+    try {
+      const blob = await downloadRedlineDocx(result.contract_id);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Redlined_Contract_${result.contract_id}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err: any) {
+      toast.error(
+        err?.message ||
+          (isBn ? "রেডলাইন DOCX ডাউনলোড করতে সমস্যা হয়েছে।" : "Failed to download redlined DOCX.")
+      );
+    } finally {
+      setIsDownloadingRedline(false);
+    }
+  };
+
+  const handleShareLink = async () => {
+    if (isGuestPreview || !getToken()) {
+      onRequireAuth?.();
+      return;
+    }
+    setIsSharing(true);
+    try {
+      const res = await createContractShareLink(result.contract_id, 168);
+      const fullUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${res.share_path}`
+          : res.share_path;
+      await navigator.clipboard.writeText(fullUrl);
+      setShareCopied(true);
+      toast.success(
+        isBn
+          ? "৭ দিনের জন্য রিড-অনলি ভেরিফিকেশন লিংক কপি হয়েছে।"
+          : "Read-only 7-day verification link copied."
+      );
+      setTimeout(() => setShareCopied(false), 2500);
+    } catch (err: any) {
+      toast.error(err?.message || (isBn ? "শেয়ার লিংক তৈরি করা যায়নি।" : "Could not create share link."));
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
+  const handleToggleAudioBrief = async () => {
+    if (audioState === "playing") {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      setAudioState("idle");
+      return;
+    }
+
+    const exec = result.executive_decision || {};
+    const topIssues = (exec.top_issues || []).slice(0, 3).join(". ");
+    const briefText = [
+      result.title || "Contract Audit",
+      exec.bottom_line || result.executive_summary || "",
+      topIssues ? (isBn ? `প্রধান ঝুঁকিসমূহ: ${topIssues}` : `Priority risks: ${topIssues}`) : "",
+    ]
+      .filter(Boolean)
+      .join(". ")
+      .slice(0, 1400);
+
+    if (!briefText.trim()) return;
+
+    if (!getToken() || isGuestPreview) {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(briefText);
+        utter.lang = isBn ? "bn-BD" : "en-US";
+        utter.onend = () => setAudioState("idle");
+        utter.onerror = () => setAudioState("idle");
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+        setAudioState("playing");
+      }
+      return;
+    }
+
+    setAudioState("loading");
+    try {
+      const blob = await synthesizeVoiceSpeech({
+        text: briefText,
+        language: isBn ? "bn" : "en",
+      });
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+      const url = URL.createObjectURL(blob);
+      audioUrlRef.current = url;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => setAudioState("idle");
+      audio.onerror = () => setAudioState("idle");
+      await audio.play();
+      setAudioState("playing");
+    } catch {
+      setAudioState("idle");
+      toast.error(isBn ? "অডিও সারাংশ চালানো যায়নি।" : "Could not play audio brief.");
+    }
+  };
+
+  const handleOpenInCopilot = (finding?: ContractClause) => {
+    if (isGuestPreview || !getToken()) {
+      onRequireAuth?.();
+      return;
+    }
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(
+        "active_audit_contract",
+        JSON.stringify({
+          contractId: result.contract_id,
+          title: result.title || "Audited Contract",
+          overallRisk: result.overall_risk || "MODERATE",
+          riskScore: result.risk_score || 50,
+          summary: result.executive_summary || "",
+          clauses: result.clauses || [],
+          focusFinding: finding
+            ? {
+                finding_id: finding.finding_id,
+                clause_number: finding.clause_number,
+                clause_title: finding.clause_title || finding.title,
+                issue_headline: finding.issue_headline,
+                statute_reference: finding.statute_reference,
+                original_text: finding.original_text,
+                proposed_safe_redline: finding.proposed_safe_redline,
+              }
+            : null,
+        })
+      );
+    }
+    router.push("/copilot?source=contract_audit");
+  };
+
+  const handleSendToAdvocate = async () => {
+    if (isGuestPreview || !getToken()) {
+      onRequireAuth?.();
+      return;
+    }
+    setIsDispatching(true);
+    try {
+      const res = await requestLawyerVerification(result.contract_id);
+      setDispatchedLawyerName(res.assigned_lawyer_name || null);
+      setHitlStatusOverride("QUEUED_FOR_LAWYER");
+      await refreshUser();
+      toast.success(
+        isBn
+          ? "চুক্তিপত্রটি আইনজীবী যাচাইয়ের জন্য পাঠানো হয়েছে।"
+          : "Contract dispatched for enrolled advocate review."
+      );
+    } catch (err: any) {
+      toast.error(
+        err?.message ||
+          (isBn ? "যাচাইয়ের অনুরোধ পাঠানো যায়নি।" : "Failed to submit verification request.")
+      );
+    } finally {
+      setIsDispatching(false);
+    }
+  };
+
+  return (
+    <div
+      className={`mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-24 print:pt-0 print:px-0 print:max-w-none print:bg-white ${
+        sourceOpen && hasSourcePages ? "max-w-[1440px]" : "max-w-5xl"
+      }`}
+    >
+      {/* Sticky Top Action Bar */}
+      <div className="sticky top-2 z-20 mb-6 rounded-2xl border border-(--text-primary)/12 bg-(--bg-card)/95 backdrop-blur-md px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs print:hidden">
+        <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+          <button
+            type="button"
+            onClick={onBack || (() => router.push("/archive"))}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-(--text-muted) hover:text-(--text-primary) px-2 py-1 rounded-lg hover:bg-(--bg-surface) transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>{backLabel || (isBn ? "ফিরে যান" : "Back")}</span>
+          </button>
+
+          {result.pii_redactions_count && result.pii_redactions_count > 0 ? (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <ShieldCheck className="w-3 h-3 shrink-0" />
+              <span>
+                {isBn
+                  ? `${result.pii_redactions_count}টি PII সুরক্ষিত`
+                  : `${result.pii_redactions_count} PII masked`}
+              </span>
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          {hasSourcePages && (
+            <button
+              type="button"
+              onClick={() => setSourceOpen((v) => !v)}
+              className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                sourceOpen
+                  ? "border-(--text-primary) bg-(--accent-solid) text-(--accent-contrast)"
+                  : "border-(--text-primary)/12 text-(--text-primary) hover:bg-(--bg-surface)"
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>{isBn ? "মূল দলিল" : "Source Text"}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleToggleAudioBrief}
+            disabled={audioState === "loading"}
+            className="px-3 py-1.5 rounded-xl border border-(--text-primary)/12 text-xs font-medium text-(--text-primary) hover:bg-(--bg-surface) flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {audioState === "loading" ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : audioState === "playing" ? (
+              <Square className="w-3.5 h-3.5 text-rose-600" />
+            ) : (
+              <Volume2 className="w-3.5 h-3.5" />
+            )}
+            <span className="hidden sm:inline">
+              {audioState === "playing"
+                ? isBn ? "থামান" : "Stop"
+                : isBn ? "সারাংশ শুনুন" : "Listen Brief"}
+            </span>
+          </button>
+
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={handleShareLink}
+              disabled={isSharing}
+              className="px-3 py-1.5 rounded-xl border border-(--text-primary)/12 text-xs font-medium text-(--text-primary) hover:bg-(--bg-surface) flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {shareCopied ? (
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+              ) : (
+                <Share2 className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {shareCopied ? (isBn ? "কপি হয়েছে" : "Copied") : (isBn ? "শেয়ার" : "Share")}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleDownloadReport}
+            className="px-3 py-1.5 rounded-xl border border-(--text-primary)/12 text-xs font-medium text-(--text-muted) hover:text-(--text-primary) flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{isBn ? "প্রিন্ট / PDF" : "Print / PDF"}</span>
+          </button>
+
+          {!readOnly && (
+            <>
+              <button
+                type="button"
+                onClick={handleDownloadRedlineDocx}
+                disabled={isDownloadingRedline}
+                className="px-3.5 py-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {isDownloadingRedline ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                )}
+                <span>{isBn ? "রেডলাইন (.docx)" : "Redline (.docx)"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleOpenInCopilot()}
+                className="px-3.5 py-1.5 rounded-xl bg-(--accent-solid) text-(--accent-contrast) text-xs font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5 cursor-pointer"
+              >
+                <Bot className="w-3.5 h-3.5" />
+                <span>{isBn ? "কোপাইলট" : "Open in Copilot"}</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Main Split-Pane Layout */}
+      <div
+        className={
+          sourceOpen && hasSourcePages
+            ? "grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_430px] gap-6 items-start"
+            : ""
+        }
+      >
+        <div className="min-w-0 space-y-6">
+          <ReportDocument
+            result={result}
+            isBn={isBn}
+            onDiscussInCopilot={!readOnly ? handleOpenInCopilot : undefined}
+            onOpenSourcePage={hasSourcePages ? handleOpenSourcePage : undefined}
+          />
+
+          {!readOnly && (
+            <div className="p-4 sm:p-6 rounded-2xl border border-(--text-primary)/12 bg-(--bg-card) shadow-xs print:hidden">
+              {!dispatchedLawyerName && effectiveHitlStatus === "NOT_REQUESTED" ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Shield className="w-4 h-4 text-amber-500" />
+                      <h3 className="text-sm sm:text-base font-serif font-bold text-(--text-primary)">
+                        {isBn ? "আইনজীবী যাচাইকরণ ও অনুমোদন" : "Advocate Verification & Sign-Off"}
+                      </h3>
+                    </div>
+                    <p className="text-xs text-(--text-muted) max-w-xl leading-relaxed">
+                      {isBn
+                        ? "বাংলাদেশের নিবন্ধিত আইনজীবীর মাধ্যমে এই অডিট ও সংশোধিত ধারাগুলো যাচাই করান।"
+                        : "Dispatch this agreement and audit findings to an enrolled Bangladesh advocate for formal review."}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={handleSendToAdvocate}
+                      disabled={isDispatching}
+                      className="px-5 py-2.5 rounded-xl text-xs font-bold bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90 flex items-center gap-2 transition-opacity cursor-pointer shadow-xs disabled:opacity-50"
+                    >
+                      {isDispatching ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>{isBn ? "আইনজীবী নির্বাচন হচ্ছে..." : "Assigning Lawyer..."}</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                          <span>{isBn ? "লইয়ার দ্বারা ভেরিফাই করুন" : "Verify by Lawyer"}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckCircle2 className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">
+                        {effectiveHitlStatus === "COMPLETED"
+                          ? isBn ? "আইনজীবী কর্তৃক যাচাইকৃত" : "Advocate Verification Completed"
+                          : isBn ? "চুক্তিপত্রটি আইনজীবী যাচাইকরণের জন্য পাঠানো হয়েছে" : "Verification Request Submitted"}
+                      </h3>
+                      {(dispatchedLawyerName || result.lawyer_name) && (
+                        <p className="text-xs text-(--text-primary) mt-1 font-semibold">
+                          {dispatchedLawyerName || result.lawyer_name}
+                        </p>
+                      )}
+                      <p className="text-xs text-(--text-muted) mt-0.5">
+                        {isBn
+                          ? "আইনজীবীর পর্যালোচনার অগ্রগতি আর্কাইভ পেজে দেখতে পারবেন।"
+                          : "Track live advocate review progress from your Contract Archive."}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => router.push("/archive")}
+                    className="px-4 py-2 rounded-xl border border-(--text-primary)/15 text-xs font-semibold text-(--text-primary) hover:bg-(--text-primary)/5 cursor-pointer shrink-0"
+                  >
+                    {isBn ? "আর্কাইভে দেখুন →" : "View in Archive →"}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {sourceOpen && hasSourcePages && (
+          <SourceDocumentPane
+            pages={sourcePages}
+            activePage={activeSourcePage}
+            onChangePage={setActiveSourcePage}
+            highlightQuote={highlightQuote}
+            onClose={() => setSourceOpen(false)}
+            isBn={isBn}
+            supportingDocuments={result.supporting_documents}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

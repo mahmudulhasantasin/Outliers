@@ -330,6 +330,10 @@ export default function LawyerPendingPage() {
   }, [activeTasks]);
 
   const handleOpenReview = (contract: PendingContract) => {
+    if (contract.contractId && !isNaN(Number(contract.contractId))) {
+      router.push(`/lawyer/review/${contract.contractId}`);
+      return;
+    }
     setSelectedContract(contract);
     setReviewDetail(null);
 

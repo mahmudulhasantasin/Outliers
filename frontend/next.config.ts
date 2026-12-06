@@ -3,10 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
 	poweredByHeader: false,
 	allowedDevOrigins: ["outliers.idealtouchtrading.com"],
-	typescript: {
-		// Prevent TypeScript check errors from blocking production builds
-		ignoreBuildErrors: true,
-	},
 	async headers() {
 		return [
 			{

@@ -281,6 +281,10 @@ export default function ArchivePage() {
   }, []);
 
   const openAuditPreview = async (record: ArchivedRecord) => {
+    if (record.contractId && !isNaN(Number(record.contractId))) {
+      router.push(`/audit/${record.contractId}`);
+      return;
+    }
     setPreviewRecord(record);
     setPreviewDetail(null);
     setIsLoadingDetail(true);

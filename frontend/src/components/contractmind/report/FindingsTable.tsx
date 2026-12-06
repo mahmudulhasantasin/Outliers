@@ -15,6 +15,7 @@ interface FindingsTableProps {
   searchQuery: string;
   onSearchQueryChange: (val: string) => void;
   onSelectFinding: (anchorId: string) => void;
+  onOpenSourcePage?: (pageNum: number, quote?: string) => void;
 }
 
 export default function FindingsTable({
@@ -27,6 +28,7 @@ export default function FindingsTable({
   searchQuery,
   onSearchQueryChange,
   onSelectFinding,
+  onOpenSourcePage,
 }: FindingsTableProps) {
   const priorityOptions = [
     { id: "ALL", label: isBn ? "সবগুলো" : "All" },
@@ -149,7 +151,20 @@ export default function FindingsTable({
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <div className="font-semibold text-(--text-primary)">{f.clause_number}</div>
                       {f.page_number ? (
-                        <div className="text-[10px] font-mono text-(--text-muted)">p.{f.page_number}</div>
+                        onOpenSourcePage ? (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenSourcePage(f.page_number!, f.original_text);
+                            }}
+                            className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer print:hidden"
+                          >
+                            p.{f.page_number} ↗
+                          </button>
+                        ) : (
+                          <div className="text-[10px] font-mono text-(--text-muted)">p.{f.page_number}</div>
+                        )
                       ) : null}
                     </td>
                     <td className="py-2.5 px-3 max-w-xs">

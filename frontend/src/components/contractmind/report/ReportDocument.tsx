@@ -11,18 +11,21 @@ import CompliantClausesAccordion from "./CompliantClausesAccordion";
 import GapAnalysis from "./GapAnalysis";
 import ExecutionChecklist from "./ExecutionChecklist";
 import ProvenanceFooter from "./ProvenanceFooter";
+import TimelineSection from "./TimelineSection";
 import { normalizeFindingSeverity } from "./wordDiff";
 
 interface ReportDocumentProps {
   result: ContractAuditResult;
   isBn: boolean;
   onDiscussInCopilot?: (finding?: ContractClause) => void;
+  onOpenSourcePage?: (pageNum: number, quote?: string) => void;
 }
 
 export default function ReportDocument({
   result,
   isBn,
   onDiscussInCopilot,
+  onOpenSourcePage,
 }: ReportDocumentProps) {
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
@@ -109,6 +112,7 @@ export default function ReportDocument({
         searchQuery={searchQuery}
         onSearchQueryChange={setSearchQuery}
         onSelectFinding={scrollToElement}
+        onOpenSourcePage={onOpenSourcePage}
       />
 
       {/* Section 04: Detailed Clause Findings */}
@@ -131,6 +135,7 @@ export default function ReportDocument({
                 index={idx}
                 isBn={isBn}
                 onDiscussInCopilot={onDiscussInCopilot}
+                onOpenSourcePage={onOpenSourcePage}
               />
             ))}
           </div>
@@ -148,6 +153,12 @@ export default function ReportDocument({
       </section>
 
       <CompliantClausesAccordion clauses={compliantClauses} isBn={isBn} />
+
+      <TimelineSection
+        items={result.deadlines_timeline || result.deal_metadata?.deadlines_timeline || []}
+        isBn={isBn}
+        onJumpToPage={onOpenSourcePage ? (p) => onOpenSourcePage(p) : undefined}
+      />
 
       <GapAnalysis items={result.missing_provisions || []} isBn={isBn} />
 

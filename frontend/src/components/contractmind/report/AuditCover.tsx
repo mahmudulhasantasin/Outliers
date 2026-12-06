@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { ShieldCheck, FileText, Calendar, Scale, Building2, Coins } from "lucide-react";
+import React, { useState } from "react";
+import { ShieldCheck, FileText, Calendar, Scale, Building2, Coins, Copy, Check, Hash } from "lucide-react";
 import { ContractAuditResult } from "@/lib/apiServices";
 
 interface AuditCoverProps {
@@ -11,6 +11,9 @@ interface AuditCoverProps {
 
 export default function AuditCover({ result, isBn }: AuditCoverProps) {
   const deal = result.deal_metadata || {};
+  const [copiedHash, setCopiedHash] = useState(false);
+  const docHash = result.document_sha256 || result.audit_metadata?.document_sha256 || "";
+  const supportingDocs = result.supporting_documents || [];
   const auditedFor = String(result.audited_for || "CLIENT").toUpperCase();
   const perspectiveLabel =
     auditedFor === "VENDOR"
@@ -94,6 +97,34 @@ export default function AuditCover({ result, isBn }: AuditCoverProps) {
             <span className="font-mono text-[11px]">{deal.worker_classification}</span>
           </p>
         )}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          {docHash && (
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(docHash);
+                setCopiedHash(true);
+                setTimeout(() => setCopiedHash(false), 1800);
+              }}
+              title={docHash}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-(--bg-surface) border border-(--text-primary)/10 text-[11px] font-mono text-(--text-muted) hover:text-(--text-primary) cursor-pointer"
+            >
+              <Hash className="w-3 h-3" />
+              <span>SHA-256: {docHash.slice(0, 12)}…{docHash.slice(-6)}</span>
+              {copiedHash ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 print:hidden" />}
+            </button>
+          )}
+          {supportingDocs.length > 0 && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-(--bg-surface) border border-(--text-primary)/10 text-[11px] font-mono text-(--text-muted)">
+              <FileText className="w-3 h-3" />
+              <span>
+                {isBn
+                  ? `+${supportingDocs.length}টি সহায়ক নথি যুক্ত`
+                  : `+${supportingDocs.length} supporting doc(s): ${supportingDocs.join(", ")}`}
+              </span>
+            </span>
+          )}
+        </div>
       </div>
 
       {/* 2-Column Structured Deal Sheet */}

@@ -151,6 +151,8 @@ export interface DealMetadata {
   governing_law?: string | null;
   has_tax_tds_clause?: boolean;
   worker_classification?: string | null;
+  deadlines_timeline?: DeadlineTimelineItem[];
+  supporting_documents?: string[];
 }
 
 export interface ExecutiveDecision {
@@ -176,6 +178,48 @@ export interface AuditMetadata {
   verified_citations_count?: number;
   llm_degraded?: boolean;
   language?: string;
+  document_sha256?: string;
+}
+
+export interface SourcePageItem {
+  page_number: number;
+  text: string;
+}
+
+export interface DeadlineTimelineItem {
+  window: string;
+  category: string;
+  title: string;
+  party?: string;
+  source_clause?: string;
+  page_number?: number | null;
+}
+
+export interface DealPreferences {
+  payment_days?: number | null;
+  ip_ownership?: "CLIENT_ON_PAYMENT" | "CLIENT_FULL" | "VENDOR_LICENSE" | "";
+  liability_cap?: "FEE_CAPPED" | "";
+  termination_notice_days?: number | null;
+  governing_law?: "BANGLADESH" | "";
+}
+
+export interface ContractJobStatus {
+  job_id: string;
+  status: "PROCESSING" | "COMPLETED" | "FAILED";
+  stage: string;
+  stage_label: string;
+  progress_pct: number;
+  detail?: string;
+  contract_id?: number | null;
+  result?: ContractAuditResult | null;
+  error?: string | null;
+}
+
+export interface ContractShareResponse {
+  contract_id: number;
+  token: string;
+  share_path: string;
+  expires_at: string;
 }
 
 export interface ContractAuditResult {
@@ -233,6 +277,10 @@ export interface ContractAuditResult {
   completed_at?: string | null;
   created_at?: string;
   language?: string;
+  document_sha256?: string | null;
+  source_pages?: SourcePageItem[] | null;
+  deadlines_timeline?: DeadlineTimelineItem[] | null;
+  supporting_documents?: string[] | null;
 }
 
 export interface ContractClause {
@@ -269,6 +317,7 @@ export interface ContractClause {
   statute_verified_label?: string;
   commercial_risk?: string;
   negotiation_guidance?: string;
+  counterparty_pushback?: string;
   is_compliant?: boolean;
   key_obligations?: string[];
 }
@@ -292,41 +341,208 @@ export interface VerificationRequestResponse {
 // CONTRACT AUDIT HOOKS
 // ────────────────────────────────────────────────────────────────────────────
 
+function _buildContractUploadFormData(
+  file: File,
+  title?: string,
+  auditedFor: string = "CLIENT",
+  piiMaskEnabled: boolean = true,
+  language: "en" | "bn" = "en",
+  dealPreferences?: DealPreferences,
+  supportingFiles?: File[]
+): Promise<{ formData: FormData; clientRedactions: number }> {
+  return (async () => {
+    let fileToUpload = file;
+    let clientRedactions = 0;
+
+    if (piiMaskEnabled && file.name.toLowerCase().endsWith(".txt")) {
+      try {
+        const rawText = await file.text();
+        const masked = maskPii(rawText, true);
+        clientRedactions = masked.stats.totalRedactions;
+        fileToUpload = new File([masked.redactedText], file.name, {
+          type: file.type || "text/plain",
+        });
+      } catch (e) {
+        console.warn("Client PII masking failed before contract upload:", e);
+      }
+    }
+
+    const formData = new FormData();
+    const fileTitle = title || file.name.replace(/\.[^/.]+$/, "") || "Contract Document";
+    formData.append("title", fileTitle);
+    formData.append("file", fileToUpload);
+    formData.append("audited_for", auditedFor);
+    formData.append("language", language);
+
+    if (dealPreferences) {
+      const cleanedPrefs: Record<string, any> = {};
+      if (dealPreferences.payment_days) cleanedPrefs.payment_days = dealPreferences.payment_days;
+      if (dealPreferences.ip_ownership) cleanedPrefs.ip_ownership = dealPreferences.ip_ownership;
+      if (dealPreferences.liability_cap) cleanedPrefs.liability_cap = dealPreferences.liability_cap;
+      if (dealPreferences.termination_notice_days) {
+        cleanedPrefs.termination_notice_days = dealPreferences.termination_notice_days;
+      }
+      if (dealPreferences.governing_law) cleanedPrefs.governing_law = dealPreferences.governing_law;
+      if (Object.keys(cleanedPrefs).length > 0) {
+        formData.append("deal_preferences", JSON.stringify(cleanedPrefs));
+      }
+    }
+
+    if (supportingFiles && supportingFiles.length > 0) {
+      for (const sf of supportingFiles.slice(0, 3)) {
+        formData.append("supporting_files", sf);
+      }
+    }
+
+    return { formData, clientRedactions };
+  })();
+}
+
 /** Upload a contract file for AI audit (POST /api/contracts/upload) */
 export async function uploadContract(
   file: File,
   title?: string,
   auditedFor: string = "CLIENT",
   piiMaskEnabled: boolean = true,
-  language: "en" | "bn" = "en"
+  language: "en" | "bn" = "en",
+  dealPreferences?: DealPreferences,
+  supportingFiles?: File[]
 ): Promise<ContractAuditResult> {
-  let fileToUpload = file;
-  let clientRedactions = 0;
-
-  if (piiMaskEnabled && file.name.toLowerCase().endsWith(".txt")) {
-    try {
-      const rawText = await file.text();
-      const masked = maskPii(rawText, true);
-      clientRedactions = masked.stats.totalRedactions;
-      fileToUpload = new File([masked.redactedText], file.name, {
-        type: file.type || "text/plain",
-      });
-    } catch (e) {
-      console.warn("Client PII masking failed before contract upload:", e);
-    }
-  }
-
-  const formData = new FormData();
-  const fileTitle = title || file.name.replace(/\.[^/.]+$/, "") || "Contract Document";
-  formData.append("title", fileTitle);
-  formData.append("file", fileToUpload);
-  formData.append("audited_for", auditedFor);
-  formData.append("language", language);
+  const { formData, clientRedactions } = await _buildContractUploadFormData(
+    file,
+    title,
+    auditedFor,
+    piiMaskEnabled,
+    language,
+    dealPreferences,
+    supportingFiles
+  );
   const result = await api.upload<ContractAuditResult>("/api/contracts/upload", formData, undefined, 180000);
   if (clientRedactions > 0 && (!result.pii_redactions_count || result.pii_redactions_count === 0)) {
     result.pii_redactions_count = clientRedactions;
   }
   return result;
+}
+
+/** Start an async background contract audit job (POST /api/contracts/upload-async) */
+export async function uploadContractAsync(
+  file: File,
+  title?: string,
+  auditedFor: string = "CLIENT",
+  piiMaskEnabled: boolean = true,
+  language: "en" | "bn" = "en",
+  dealPreferences?: DealPreferences,
+  supportingFiles?: File[]
+): Promise<ContractJobStatus> {
+  const { formData } = await _buildContractUploadFormData(
+    file,
+    title,
+    auditedFor,
+    piiMaskEnabled,
+    language,
+    dealPreferences,
+    supportingFiles
+  );
+  return await api.upload<ContractJobStatus>("/api/contracts/upload-async", formData, undefined, 90000);
+}
+
+/** Poll async contract audit job status (GET /api/contracts/jobs/{jobId}) */
+export async function getContractJobStatus(jobId: string): Promise<ContractJobStatus> {
+  return await api.get<ContractJobStatus>(`/api/contracts/jobs/${encodeURIComponent(jobId)}`);
+}
+
+/** Stream live contract audit job progress via SSE with automatic polling fallback */
+export async function monitorContractJob(
+  jobId: string,
+  onProgress: (status: ContractJobStatus) => void,
+  signal?: AbortSignal
+): Promise<ContractAuditResult> {
+  const { getToken } = await import("@/lib/auth");
+  const token = getToken();
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "https://legal-copilot-backend-088i.onrender.com";
+
+  try {
+    const resp = await fetch(`${baseUrl}/api/contracts/jobs/${encodeURIComponent(jobId)}/stream`, {
+      method: "GET",
+      headers: token ? { Authorization: `Bearer ${token}`, Accept: "text/event-stream" } : { Accept: "text/event-stream" },
+      signal,
+    });
+
+    if (resp.ok && resp.body) {
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let currentEvent = "message";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          if (line.startsWith("event:")) {
+            currentEvent = line.slice(6).trim();
+          } else if (line.startsWith("data:")) {
+            const payloadStr = line.slice(5).trim();
+            try {
+              const parsed = JSON.parse(payloadStr);
+              if (currentEvent === "progress") {
+                onProgress(parsed as ContractJobStatus);
+              } else if (currentEvent === "completed" && parsed?.result) {
+                return parsed.result as ContractAuditResult;
+              } else if (currentEvent === "failed") {
+                throw new Error(parsed?.error || "Contract audit failed.");
+              }
+            } catch (parseErr: any) {
+              if (currentEvent === "failed") throw parseErr;
+            }
+          }
+        }
+      }
+    }
+  } catch (err: any) {
+    if (err?.name === "AbortError") throw err;
+    if (err?.message && err.message !== "Failed to fetch") {
+      // If server explicitly emitted a failed event, surface it directly
+      if (!/network|stream|body/i.test(err.message)) {
+        throw err;
+      }
+    }
+  }
+
+  // Polling fallback if SSE connection drops or is buffered
+  for (let i = 0; i < 120; i++) {
+    if (signal?.aborted) throw new Error("Audit cancelled.");
+    const st = await getContractJobStatus(jobId);
+    onProgress(st);
+    if (st.status === "COMPLETED" && st.result) {
+      return st.result;
+    }
+    if (st.status === "FAILED") {
+      throw new Error(st.error || "Contract audit failed.");
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  throw new Error("Audit timed out while waiting for completion.");
+}
+
+/** Generate an expiring read-only verification link (POST /api/contracts/{id}/share) */
+export async function createContractShareLink(
+  contractId: string | number,
+  expiresHours: number = 168
+): Promise<ContractShareResponse> {
+  return await api.post<ContractShareResponse>(
+    `/api/contracts/${contractId}/share?expires_hours=${expiresHours}`
+  );
+}
+
+/** Fetch a read-only shared contract audit report (GET /api/contracts/shared/{token}) */
+export async function getSharedContractReport(token: string): Promise<ContractAuditResult> {
+  return await api.get<ContractAuditResult>(`/api/contracts/shared/${encodeURIComponent(token)}`);
 }
 
 /** Get user's contract audit history (GET /api/contracts/history) */

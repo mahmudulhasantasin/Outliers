@@ -2,6 +2,7 @@
 
 import React from "react";
 import AppDock from "@/components/dock/AppDock";
+import CommandPalette from "@/components/layout/CommandPalette";
 
 // [UPDATED] FIX: Explicitly define the props interface to resolve the 'IntrinsicAttributes' error
 interface AppShellProps {
@@ -28,6 +29,7 @@ export default function AppShell({
           <AppDock />
         </div>
       )}
+      <CommandPalette />
 
       {/* Main Workspace Area with clearance for the left dock on desktop and top hamburger clearance on mobile - Reset on Print */}
       <main

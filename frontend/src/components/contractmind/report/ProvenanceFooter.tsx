@@ -23,6 +23,7 @@ export default function ProvenanceFooter({ result, isBn }: ProvenanceFooterProps
     : null;
 
   const meta = result.audit_metadata || {};
+  const docHash = result.document_sha256 || meta.document_sha256;
   const verifiedCitations =
     meta.verified_citations_count ??
     (result.clauses || []).filter((c) => c.is_statute_verified).length;
@@ -105,6 +106,11 @@ export default function ProvenanceFooter({ result, isBn }: ProvenanceFooterProps
             </span>
           )}
         </div>
+        {docHash && (
+          <div className="font-mono text-[10px] text-(--text-muted) break-all">
+            Document SHA-256: {docHash}
+          </div>
+        )}
         <p className="leading-relaxed opacity-85">
           {isBn
             ? "দাবি পরিত্যাগ: এই অডিট রিপোর্টটি বাংলাদেশ সংবিধিবদ্ধ আইন ও প্রচলিত বাণিজ্যিক মানদণ্ডের ভিত্তিতে প্রাথমিক বিশ্লেষণ হিসেবে প্রস্তুত করা হয়েছে। আদালতে উপস্থাপন বা চূড়ান্ত দলিল সম্পাদনের পূর্বে সুপ্রিম কোর্ট বা জেলা বারের নিবন্ধিত আইনজীবীর পরামর্শ গ্রহণ করা উচিত।"

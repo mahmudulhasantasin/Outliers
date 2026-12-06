@@ -22,6 +22,7 @@ interface ClauseFindingCardProps {
   index: number;
   isBn: boolean;
   onDiscussInCopilot?: (finding: ContractClause) => void;
+  onOpenSourcePage?: (pageNum: number, quote?: string) => void;
 }
 
 export default function ClauseFindingCard({
@@ -29,6 +30,7 @@ export default function ClauseFindingCard({
   index,
   isBn,
   onDiscussInCopilot,
+  onOpenSourcePage,
 }: ClauseFindingCardProps) {
   const [viewMode, setViewMode] = useState<"diff" | "clean">("diff");
   const [copiedClean, setCopiedClean] = useState(false);
@@ -44,6 +46,7 @@ export default function ClauseFindingCard({
   const original = (finding.original_text || "").trim();
   const fallback = (finding.fallback_position || "").trim();
   const negotiation = (finding.negotiation_guidance || "").trim();
+  const pushback = (finding.counterparty_pushback || "").trim();
   const explanation = (finding.legal_explanation || finding.detailed_analysis || "").trim();
   const commercialImpact = (finding.commercial_impact || "").trim();
   const missingInfo = (finding.missing_information || "").trim();
@@ -91,9 +94,20 @@ export default function ClauseFindingCard({
               {finding.clause_number} · {finding.clause_title || finding.title}
             </span>
             {finding.page_number ? (
-              <span className="px-1.5 py-0.5 rounded bg-(--text-primary)/8 text-(--text-muted)">
-                {isBn ? `পৃষ্ঠা ${finding.page_number}` : `Page ${finding.page_number}`}
-              </span>
+              onOpenSourcePage ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenSourcePage(finding.page_number!, original)}
+                  className="px-2 py-0.5 rounded bg-(--text-primary)/8 hover:bg-(--text-primary)/15 text-(--text-primary) transition-colors cursor-pointer print:bg-transparent"
+                  title={isBn ? "মূল দলিলে এই পৃষ্ঠা দেখুন" : "Jump to page in source document"}
+                >
+                  {isBn ? `পৃষ্ঠা ${finding.page_number} ↗` : `Page ${finding.page_number} ↗`}
+                </button>
+              ) : (
+                <span className="px-1.5 py-0.5 rounded bg-(--text-primary)/8 text-(--text-muted)">
+                  {isBn ? `পৃষ্ঠা ${finding.page_number}` : `Page ${finding.page_number}`}
+                </span>
+              )
             ) : null}
           </div>
 
@@ -302,8 +316,8 @@ export default function ClauseFindingCard({
           </div>
         )}
 
-        {/* 5. Fallback Position & Counsel Negotiation Note */}
-        {(fallback || negotiation) && (
+        {/* 5. Fallback Position, Counsel Negotiation Note & 2-Ply Pushback Tree */}
+        {(fallback || negotiation || pushback) && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1 print:break-inside-avoid">
             {negotiation && (
               <div className="p-3 rounded-xl bg-(--bg-surface)/70 border border-(--text-primary)/8">
@@ -319,6 +333,14 @@ export default function ClauseFindingCard({
                   {isBn ? "বিকল্প অবস্থান (Fallback)" : "Fallback Position"}
                 </div>
                 <p className="text-(--text-primary)/90 leading-relaxed">{fallback}</p>
+              </div>
+            )}
+            {pushback && (
+              <div className="sm:col-span-2 p-3 rounded-xl bg-(--bg-surface)/70 border border-(--text-primary)/8">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-(--text-muted) mb-1">
+                  {isBn ? "সম্ভাব্য আপত্তি ও পাল্টা যুক্তি (২-স্তর)" : "Anticipated Counterparty Pushback & Counter"}
+                </div>
+                <p className="text-(--text-primary)/90 leading-relaxed">{pushback}</p>
               </div>
             )}
           </div>
