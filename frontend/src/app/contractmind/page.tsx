@@ -15,7 +15,6 @@ import {
   ContractAuditResult,
   ContractJobStatus,
   DealPreferences,
-  getContractDetail,
   monitorContractJob,
   uploadContract,
   uploadContractAsync,
@@ -25,15 +24,11 @@ import {
   Briefcase,
   ChevronDown,
   ChevronUp,
-  FilePlus2,
-  FileText,
   Scale,
   Shield,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Upload,
-  X,
 } from "lucide-react";
 
 function buildSampleAuditResult(
@@ -143,7 +138,6 @@ export default function ContractMindPage() {
   const isBn = language === "bn";
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const supportingInputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const [auditedFor, setAuditedFor] = useState<"CLIENT" | "VENDOR" | "NEUTRAL">("CLIENT");
@@ -155,7 +149,6 @@ export default function ContractMindPage() {
     termination_notice_days: null,
     governing_law: "",
   });
-  const [supportingFiles, setSupportingFiles] = useState<File[]>([]);
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -236,13 +229,6 @@ export default function ContractMindPage() {
     dealPrefs.governing_law,
   ].filter(Boolean).length;
 
-  const handleAddSupportingFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    setSupportingFiles((prev) => [...prev, ...files].slice(0, 3));
-    e.target.value = "";
-  };
-
   const processFile = async (file: File) => {
     if (!file) return;
     setUploadError(null);
@@ -250,8 +236,8 @@ export default function ContractMindPage() {
     if (!getToken()) {
       toast.info(
         isBn
-          ? "নিজস্ব ফাইল অডিট করতে সাইন ইন করুন—অথবা নিচের স্যাম্পল চুক্তি বিনামূল্যে পরীক্ষা করুন।"
-          : "Sign in to audit custom files, or test the interactive sample contracts below."
+          ? "চুক্তি অডিট করতে সাইন ইন করুন।"
+          : "Please sign in to audit contracts."
       );
       router.push("/login?redirect=/contractmind");
       return;
@@ -291,8 +277,7 @@ export default function ContractMindPage() {
           auditedFor,
           true,
           language as "en" | "bn",
-          dealPrefs,
-          supportingFiles
+          dealPrefs
         );
         setJobProgress(job);
         result = await monitorContractJob(
@@ -309,8 +294,7 @@ export default function ContractMindPage() {
             auditedFor,
             true,
             language as "en" | "bn",
-            dealPrefs,
-            supportingFiles
+            dealPrefs
           );
         } else {
           throw asyncErr;
@@ -326,13 +310,6 @@ export default function ContractMindPage() {
       setUploadError(msg);
       setIsAnalyzing(false);
     }
-  };
-
-  const handleTrySample = (sample: SampleContract) => {
-    const audit = CONTRACT_AUDITS[sample.id];
-    if (!audit) return;
-    setIsGuestPreview(true);
-    setInlineResult(buildSampleAuditResult(sample, audit, dealPrefs, auditedFor, isBn));
   };
 
   if (inlineResult) {
@@ -388,14 +365,6 @@ export default function ContractMindPage() {
             if (f) processFile(f);
             e.target.value = "";
           }}
-        />
-        <input
-          ref={supportingInputRef}
-          type="file"
-          multiple
-          accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt"
-          className="hidden"
-          onChange={handleAddSupportingFiles}
         />
 
         <div className="max-w-3xl mx-auto pt-4 sm:pt-14 px-4 flex flex-col items-center text-center">
@@ -635,83 +604,6 @@ export default function ContractMindPage() {
               </>
             )}
           </div>
-
-          {/* Supporting Bundle Docs Bar */}
-          {!isAnalyzing && (
-            <div className="w-full max-w-xl mb-8 flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => supportingInputRef.current?.click()}
-                  disabled={supportingFiles.length >= 3}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-(--bg-card) border border-(--text-primary)/12 text-(--text-muted) hover:text-(--text-primary) cursor-pointer disabled:opacity-40"
-                >
-                  <FilePlus2 className="w-3.5 h-3.5" />
-                  <span>
-                    {isBn
-                      ? "সহায়ক নথি যোগ করুন (SOW / Addendum)"
-                      : "Attach Supporting Docs (SOW / Addendum)"}
-                  </span>
-                </button>
-                {supportingFiles.map((sf, idx) => (
-                  <span
-                    key={`${sf.name}-${idx}`}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-(--bg-surface) border border-(--text-primary)/10 text-[11px] font-mono text-(--text-primary)"
-                  >
-                    <FileText className="w-3 h-3 text-(--text-muted)" />
-                    <span className="max-w-[140px] truncate">{sf.name}</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSupportingFiles((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      className="text-(--text-muted) hover:text-rose-500 cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-              <span className="text-[10px] font-mono text-(--text-muted)">
-                {supportingFiles.length}/3
-              </span>
-            </div>
-          )}
-
-          {/* Interactive Sample Preview Launcher */}
-          {!isAnalyzing && (
-            <div className="w-full max-w-xl pt-4 border-t border-(--text-primary)/10 space-y-3 text-left">
-              <div className="flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-(--text-primary)">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>
-                    {isBn
-                      ? "সাইন-ইন ছাড়াই নমুনা চুক্তি পরীক্ষা করুন"
-                      : "Try an Interactive Sample Audit"}
-                  </span>
-                </span>
-                <span className="text-[10px] font-mono text-(--text-muted)">0 CREDITS</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {SAMPLE_CONTRACTS.slice(0, 4).map((sample) => (
-                  <button
-                    key={sample.id}
-                    type="button"
-                    onClick={() => handleTrySample(sample)}
-                    className="p-3 rounded-xl border border-(--text-primary)/10 bg-(--bg-card) hover:border-(--text-primary)/25 text-left transition-colors cursor-pointer"
-                  >
-                    <div className="text-xs font-bold text-(--text-primary) truncate">
-                      {isBn ? sample.titleBn : sample.titleEn}
-                    </div>
-                    <div className="text-[11px] text-(--text-muted) mt-0.5 truncate">
-                      {isBn ? sample.categoryBn : sample.categoryEn}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </AppShell>
