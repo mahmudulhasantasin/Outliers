@@ -2,7 +2,7 @@
  * Typed API hooks for all backend modules.
  * Import these in page components instead of using dummy data.
  */
-import api from "@/lib/api";
+import api, { ApiError } from "@/lib/api";
 import { TokenResponse } from "@/lib/auth";
 import { maskPii } from "@/lib/piiMasker";
 
@@ -488,24 +488,32 @@ export async function monitorContractJob(
             currentEvent = line.slice(6).trim();
           } else if (line.startsWith("data:")) {
             const payloadStr = line.slice(5).trim();
+            if (!payloadStr) continue;
+            let parsed: any = null;
             try {
-              const parsed = JSON.parse(payloadStr);
-              if (currentEvent === "progress") {
-                onProgress(parsed as ContractJobStatus);
-              } else if (currentEvent === "completed" && parsed?.result) {
-                return parsed.result as ContractAuditResult;
-              } else if (currentEvent === "failed") {
-                throw new Error(parsed?.error || "Contract audit failed.");
+              parsed = JSON.parse(payloadStr);
+            } catch {
+              if (currentEvent === "failed") {
+                throw new ApiError(500, payloadStr || "Contract audit failed.");
               }
-            } catch (parseErr: any) {
-              if (currentEvent === "failed") throw parseErr;
+              continue;
+            }
+            if (currentEvent === "progress") {
+              onProgress(parsed as ContractJobStatus);
+            } else if (currentEvent === "completed" && parsed?.result) {
+              return parsed.result as ContractAuditResult;
+            } else if (currentEvent === "failed") {
+              throw new ApiError(500, parsed?.error || parsed?.detail || "Contract audit failed.");
             }
           }
         }
       }
+    } else if (!resp.ok && resp.status >= 400 && resp.status < 500 && resp.status !== 404) {
+      throw new ApiError(resp.status, `Stream request rejected (HTTP ${resp.status}).`);
     }
   } catch (err: any) {
     if (err?.name === "AbortError") throw err;
+    if (err instanceof ApiError) throw err;
     if (err?.message && err.message !== "Failed to fetch") {
       // If server explicitly emitted a failed event, surface it directly
       if (!/network|stream|body/i.test(err.message)) {
@@ -516,18 +524,22 @@ export async function monitorContractJob(
 
   // Polling fallback if SSE connection drops or is buffered
   for (let i = 0; i < 120; i++) {
-    if (signal?.aborted) throw new Error("Audit cancelled.");
+    if (signal?.aborted) {
+      const abortErr = new Error("Audit cancelled.");
+      abortErr.name = "AbortError";
+      throw abortErr;
+    }
     const st = await getContractJobStatus(jobId);
     onProgress(st);
     if (st.status === "COMPLETED" && st.result) {
       return st.result;
     }
     if (st.status === "FAILED") {
-      throw new Error(st.error || "Contract audit failed.");
+      throw new ApiError(500, st.error || "Contract audit failed.");
     }
     await new Promise((r) => setTimeout(r, 1500));
   }
-  throw new Error("Audit timed out while waiting for completion.");
+  throw new ApiError(408, "Audit timed out while waiting for completion.");
 }
 
 /** Generate an expiring read-only verification link (POST /api/contracts/{id}/share) */

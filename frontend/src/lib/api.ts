@@ -135,21 +135,27 @@ async function executeRequest(
 
   if (!res.ok) {
     let detail = `HTTP ${res.status}`;
+    const contentType = res.headers.get("content-type") || "";
     try {
-      const json = await res.json();
-      const rawDetail = json?.detail ?? json?.message;
-      if (typeof rawDetail === "string") {
-        detail = rawDetail;
-      } else if (Array.isArray(rawDetail)) {
-        // Format Pydantic 422 errors: [{ loc: ['body', 'field'], msg: '...' }]
-        detail = rawDetail
-          .map((d: { loc?: (string | number)[]; msg?: string }) => {
-            const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : "";
-            return field ? `${field}: ${d.msg}` : d.msg || JSON.stringify(d);
-          })
-          .join("; ");
-      } else if (rawDetail && typeof rawDetail === "object") {
-        detail = JSON.stringify(rawDetail);
+      const text = await res.text();
+      if (text && (contentType.includes("application/json") || text.trim().startsWith("{") || text.trim().startsWith("["))) {
+        const json = JSON.parse(text);
+        const rawDetail = json?.detail ?? json?.message;
+        if (typeof rawDetail === "string") {
+          detail = rawDetail;
+        } else if (Array.isArray(rawDetail)) {
+          // Format Pydantic 422 errors: [{ loc: ['body', 'field'], msg: '...' }]
+          detail = rawDetail
+            .map((d: { loc?: (string | number)[]; msg?: string }) => {
+              const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : "";
+              return field ? `${field}: ${d.msg}` : d.msg || JSON.stringify(d);
+            })
+            .join("; ");
+        } else if (rawDetail && typeof rawDetail === "object") {
+          detail = JSON.stringify(rawDetail);
+        }
+      } else if (text && !contentType.includes("text/html") && text.trim().length < 240) {
+        detail = `${detail}: ${text.trim()}`;
       }
     } catch {
       /* noop */
@@ -179,13 +185,26 @@ async function request<T>(
     return undefined as T;
   }
 
-  const data = await res.json();
-  
+  const rawText = await res.text();
+  if (!rawText || !rawText.trim()) {
+    throw new ApiError(res.status || 502, "Empty response received from server.");
+  }
+
+  let data: unknown;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    throw new ApiError(
+      res.status || 502,
+      "Unexpected server response format while parsing JSON payload."
+    );
+  }
+
   // [UPDATED] SECURITY: Never log response data in production (contains PII & legal text)
   if (process.env.NODE_ENV === "development") {
     console.log(`[API Success] ${res.status} ${BASE_URL}${path}`);
   }
-  
+
   return data as T;
 }
 
