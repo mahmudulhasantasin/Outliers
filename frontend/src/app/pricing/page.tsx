@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 
 const BD_PHONE_REGEX = /^01[3-9]\d{8}$/;
+const PENDING_CHECKOUT_STORAGE_KEY = "cm_pending_sslcommerz_checkout";
 
 function normalizeBdPhone(raw?: string | null): string {
   if (!raw) return "";
@@ -192,6 +193,7 @@ function PricingContent() {
 
   const hasLoadedRef = useRef(false);
   const handledCallbackRef = useRef<string | null>(null);
+  const isReconcilingRef = useRef(false);
   const bannerRef = useRef<HTMLDivElement | null>(null);
 
   const [banner, setBanner] = useState<{
@@ -289,8 +291,64 @@ function PricingContent() {
   const callbackCreditsParam = searchParams.get("credits") || "";
   const callbackReasonParam = searchParams.get("reason") || "";
 
+  const reconcilePendingCheckout = useCallback(async () => {
+    if (typeof window === "undefined" || paymentResult || !userId || !getToken()) return;
+    if (isReconcilingRef.current) return;
+
+    const raw = window.sessionStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY);
+    if (!raw) return;
+
+    let pending: { paymentId?: number | string; referenceCode?: string } | null = null;
+    try {
+      pending = JSON.parse(raw);
+    } catch {
+      window.sessionStorage.removeItem(PENDING_CHECKOUT_STORAGE_KEY);
+      return;
+    }
+
+    if (!pending?.paymentId) {
+      window.sessionStorage.removeItem(PENDING_CHECKOUT_STORAGE_KEY);
+      return;
+    }
+
+    isReconcilingRef.current = true;
+    window.sessionStorage.removeItem(PENDING_CHECKOUT_STORAGE_KEY);
+    try {
+      const res = await verifyPaymentStatus(pending.paymentId);
+      if (res.status === "APPROVED") {
+        setBanner({
+          type: "success",
+          title: isBn ? "পেমেন্ট সফল হয়েছে!" : "Payment Successful!",
+          message:
+            res.message ||
+            (isBn
+              ? `সফলভাবে ${res.credits_granted} ক্রেডিট অ্যাকাউন্টে যোগ হয়েছে।`
+              : `${res.credits_granted} credits verified via SSLCommerz and added to your wallet.`),
+        });
+        await refreshUser?.();
+      } else {
+        setBanner({
+          type: "info",
+          title: isBn ? "চেকআউট সম্পূর্ণ হয়নি" : "Checkout Not Completed",
+          message: isBn
+            ? `SSLCommerz সেশন (${pending.referenceCode || "Pending"}) ফিরে এসেছে। টাকা কেটে থাকলে নিচের 'স্ট্যাটাস যাচাই' বাটনে ক্লিক করুন অথবা নতুন করে পেমেন্ট শুরু করুন।`
+            : `Returned from SSLCommerz (${pending.referenceCode || "Pending"}). If you already completed payment, click "Verify Status" below—otherwise start a fresh checkout rather than reloading the SSLCommerz redirect URL.`,
+        });
+      }
+      await loadData(true);
+    } catch {
+      await loadData(true);
+    } finally {
+      isReconcilingRef.current = false;
+    }
+  }, [paymentResult, userId, isBn, refreshUser, loadData]);
+
   useEffect(() => {
     if (!paymentResult || authLoading) return;
+
+    if (typeof window !== "undefined") {
+      window.sessionStorage.removeItem(PENDING_CHECKOUT_STORAGE_KEY);
+    }
 
     const callbackKey = `${paymentResult}|${callbackRefParam}|${callbackCreditsParam}|${callbackReasonParam}`;
     if (handledCallbackRef.current === callbackKey) return;
@@ -342,6 +400,25 @@ function PricingContent() {
     loadData,
   ]);
 
+  useEffect(() => {
+    if (authLoading || paymentResult || !userId) return;
+    reconcilePendingCheckout();
+  }, [authLoading, paymentResult, userId, reconcilePendingCheckout]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setRedirectFallbackUrl(null);
+        setInitiatingPkgId(null);
+        reconcilePendingCheckout();
+        loadData(true);
+      }
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, [reconcilePendingCheckout, loadData]);
+
   const copyText = (text: string, key: string) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
@@ -385,6 +462,15 @@ function PricingContent() {
       const gatewayUrl = typeof res?.gateway_url === "string" ? res.gateway_url.trim() : "";
       if (gatewayUrl && /^https?:\/\//i.test(gatewayUrl)) {
         redirected = true;
+        if (typeof window !== "undefined" && res?.payment_id) {
+          window.sessionStorage.setItem(
+            PENDING_CHECKOUT_STORAGE_KEY,
+            JSON.stringify({
+              paymentId: res.payment_id,
+              referenceCode: res.reference_code,
+            })
+          );
+        }
         setRedirectFallbackUrl(gatewayUrl);
         window.location.assign(gatewayUrl);
         setTimeout(() => setInitiatingPkgId(null), 2500);
@@ -694,12 +780,13 @@ function PricingContent() {
                 </p>
                 <p className="text-xs text-[var(--text-muted)]">
                   {isBn
-                    ? "স্বয়ংক্রিয়ভাবে পেমেন্ট পেজ না খুললে নিচের বাটনে ক্লিক করুন।"
-                    : "If your browser did not redirect automatically, click below to open SSLCommerz."}
+                    ? "স্বয়ংক্রিয়ভাবে পেমেন্ট পেজ না খুললে নিচের বাটনে ক্লিক করুন। পেমেন্ট শেষে রিডাইরেক্ট পেজটি রিলোড করবেন না।"
+                    : "If your browser did not redirect automatically, click below to open SSLCommerz. Once opened, wait ~5s on redirect and do not reload that page."}
                 </p>
               </div>
               <a
                 href={redirectFallbackUrl}
+                onClick={() => setRedirectFallbackUrl(null)}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shrink-0"
               >
                 {isBn ? "SSLCommerz-এ যান" : "Open SSLCommerz Checkout"}
