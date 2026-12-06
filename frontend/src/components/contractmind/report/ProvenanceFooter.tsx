@@ -94,15 +94,24 @@ export default function ProvenanceFooter({ result, isBn }: ProvenanceFooterProps
           <div className="flex items-center gap-2">
             <Shield className="w-3.5 h-3.5 shrink-0" />
             <span>
-              Advotech Copilot Audit Engine v{meta.engine_version || "3.0.0"}
-              {meta.total_parsed_clauses ? ` · ${meta.total_parsed_clauses} clauses parsed` : ""}
-              {` · ${verifiedCitations} verified statutory citation(s)`}
-              {result.pii_redactions_count ? ` · ${result.pii_redactions_count} PII item(s) masked` : ""}
+              {isBn
+                ? `অ্যাডভোটেক অডিট ইঞ্জিন v${meta.engine_version || "3.0.0"}${
+                    meta.total_parsed_clauses ? ` · ${meta.total_parsed_clauses}টি ধারা বিশ্লেষিত` : ""
+                  } · ${verifiedCitations}টি সংবিধিবদ্ধ উদ্ধৃতি যাচাইকৃত${
+                    result.pii_redactions_count ? ` · ${result.pii_redactions_count}টি PII সুরক্ষিত` : ""
+                  }`
+                : `Advotech Copilot Audit Engine v${meta.engine_version || "3.0.0"}${
+                    meta.total_parsed_clauses ? ` · ${meta.total_parsed_clauses} clauses parsed` : ""
+                  } · ${verifiedCitations} verified statutory citation(s)${
+                    result.pii_redactions_count ? ` · ${result.pii_redactions_count} PII item(s) masked` : ""
+                  }`}
             </span>
           </div>
           {meta.llm_degraded && (
             <span className="text-amber-700 dark:text-amber-400 font-semibold">
-              PARTIAL ENGINE DEGRADATION — VERIFY UNANALYZED CLAUSES
+              {isBn
+                ? "আংশিক ইঞ্জিন অবনমন — অপর্যালোচিত ধারাগুলো যাচাই করুন"
+                : "PARTIAL ENGINE DEGRADATION — VERIFY UNANALYZED CLAUSES"}
             </span>
           )}
         </div>

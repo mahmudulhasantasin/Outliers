@@ -15,11 +15,11 @@ export default function CompliantClausesAccordion({ clauses, isBn }: CompliantCl
   if (!clauses || clauses.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-(--text-primary)/10 bg-(--bg-card) overflow-hidden print:border-neutral-300">
+    <section className="rounded-2xl border border-(--text-primary)/10 bg-(--bg-card) overflow-hidden print:border-neutral-300 print:overflow-visible">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-(--bg-surface)/60 transition-colors cursor-pointer"
+        className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-(--bg-surface)/60 transition-colors cursor-pointer print:break-after-avoid print:bg-neutral-50"
       >
         <div className="flex items-center gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />

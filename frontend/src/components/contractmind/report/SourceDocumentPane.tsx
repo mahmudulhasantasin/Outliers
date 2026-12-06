@@ -74,10 +74,18 @@ export default function SourceDocumentPane({
     return segments;
   }, [currentPageObj, highlightQuote, searchQuery]);
 
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [onClose]);
+
   if (!pages || pages.length === 0) return null;
 
-  return (
-    <aside className="rounded-2xl border border-(--text-primary)/12 bg-(--bg-card) flex flex-col h-full max-h-[82vh] lg:sticky lg:top-6 overflow-hidden shadow-xs print:hidden">
+  const panelContent = (
+    <div className="rounded-2xl xl:rounded-2xl border border-(--text-primary)/12 bg-(--bg-card) flex flex-col h-full max-h-[100vh] xl:max-h-[82vh] overflow-hidden shadow-lg xl:shadow-xs">
       {/* Header */}
       <div className="px-4 py-3 border-b border-(--text-primary)/10 bg-(--bg-surface)/75 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
@@ -95,7 +103,7 @@ export default function SourceDocumentPane({
           type="button"
           onClick={onClose}
           className="p-1.5 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 cursor-pointer"
-          aria-label="Close source viewer"
+          aria-label={isBn ? "উৎস টেক্সট বন্ধ করুন" : "Close source viewer"}
         >
           <X className="w-4 h-4" />
         </button>
@@ -166,6 +174,32 @@ export default function SourceDocumentPane({
           )
         )}
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop xl+ Sticky Split Pane */}
+      <aside className="hidden xl:block xl:sticky xl:top-6 print:hidden">
+        {panelContent}
+      </aside>
+
+      {/* Laptop / Tablet / Mobile Slide-Over Drawer */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={isBn ? "মূল চুক্তির উৎস টেক্সট" : "Source Contract Inspector"}
+        className="xl:hidden fixed inset-0 z-50 flex justify-end print:hidden"
+      >
+        <div
+          onClick={onClose}
+          className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+          aria-hidden="true"
+        />
+        <aside className="relative z-10 w-full max-w-md h-full p-2 sm:p-3">
+          {panelContent}
+        </aside>
+      </div>
+    </>
   );
 }

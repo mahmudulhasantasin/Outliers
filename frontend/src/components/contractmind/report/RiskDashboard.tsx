@@ -69,7 +69,8 @@ export default function RiskDashboard({ result, isBn }: RiskDashboardProps) {
           {isBn ? "০২ · ব্যাখ্যাযোগ্য ঝুঁকি প্রোফাইল" : "02 · Explainable Risk Profile"}
         </h2>
         <span className="text-[11px] font-mono text-(--text-muted)">
-          {isBn ? "ওয়েটেড রিস্ক ইনডেক্স" : "WEIGHTED RISK INDEX"}: <strong className="text-(--text-primary)">{score}/100</strong>
+          {isBn ? "ওয়েটেড রিস্ক ইনডেক্স" : "WEIGHTED RISK INDEX"}:{" "}
+          <strong className="text-(--text-primary)">{score}/100</strong>
         </span>
       </div>
 
@@ -82,7 +83,13 @@ export default function RiskDashboard({ result, isBn }: RiskDashboardProps) {
                 {score} <span className="text-sm font-normal text-(--text-muted)">/ 100</span>
               </span>
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-(--text-muted)">
-                {riskGrade} POSTURE
+                {isBn
+                  ? riskGrade === "HIGH" || riskGrade === "CRITICAL"
+                    ? "উচ্চ ঝুঁকি অবস্থান"
+                    : riskGrade === "MODERATE"
+                    ? "মধ্যম ঝুঁকি অবস্থান"
+                    : "নিরাপদ অবস্থান"
+                  : `${riskGrade} POSTURE`}
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-(--text-primary)/10 overflow-hidden">
@@ -114,7 +121,7 @@ export default function RiskDashboard({ result, isBn }: RiskDashboardProps) {
                       {f.label} <span className="text-(--text-muted)">({f.count})</span>
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-(--text-muted) shrink-0">
-                      +{f.contribution} pts
+                      +{f.contribution} {isBn ? "পয়েন্ট" : "pts"}
                     </span>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-(--text-primary)/8 overflow-hidden">

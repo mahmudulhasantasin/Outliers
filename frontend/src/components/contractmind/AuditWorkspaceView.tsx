@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   FileText,
   Loader2,
+  MoreHorizontal,
   Printer,
   Share2,
   Shield,
@@ -67,11 +68,25 @@ export default function AuditWorkspaceView({
 
   const [isSharing, setIsSharing] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const toolsRef = useRef<HTMLDivElement | null>(null);
 
   // Audio Brief state
   const [audioState, setAudioState] = useState<"idle" | "loading" | "playing">("idle");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) {
+        setToolsOpen(false);
+      }
+    };
+    if (toolsOpen) {
+      document.addEventListener("mousedown", handleOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [toolsOpen]);
 
   useEffect(() => {
     return () => {
@@ -89,9 +104,30 @@ export default function AuditWorkspaceView({
     };
   }, []);
 
-  const sourcePages = result.source_pages || [];
+  const sourcePages = useMemo(() => result.source_pages || [], [result.source_pages]);
   const hasSourcePages = sourcePages.length > 0;
   const effectiveHitlStatus = hitlStatusOverride || result.hitl_status || "NOT_REQUESTED";
+
+  // Report memorandum language matches the contract document's language (full Bangla -> full Bangla, English -> English)
+  const reportIsBn = useMemo(() => {
+    const sample = [
+      ...(sourcePages.slice(0, 2).map((p) => p.text || "")),
+      ...(result.clauses || []).slice(0, 5).map((c) => c.original_text || ""),
+      result.party_a || "",
+      result.party_b || "",
+    ].join(" ");
+    const bnCount = (sample.match(/[\u0980-\u09FF]/g) || []).length;
+    const enCount = (sample.match(/[A-Za-z]/g) || []).length;
+    const total = bnCount + enCount;
+    if (total >= 20) {
+      if (bnCount >= 30 && (bnCount / total >= 0.25 || bnCount > enCount)) return true;
+      if (enCount >= 40 && bnCount < enCount * 0.2) return false;
+    }
+    const metaLang = String(result.audit_metadata?.language || "").toLowerCase();
+    if (metaLang === "bn") return true;
+    if (metaLang === "en") return false;
+    return isBn;
+  }, [sourcePages, result.clauses, result.party_a, result.party_b, result.audit_metadata?.language, isBn]);
 
   const handleOpenSourcePage = (pageNum: number, quote?: string) => {
     if (!hasSourcePages) return;
@@ -120,9 +156,10 @@ export default function AuditWorkspaceView({
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : null;
       toast.error(
-        err?.message ||
+        msg ||
           (isBn ? "রেডলাইন DOCX ডাউনলোড করতে সমস্যা হয়েছে।" : "Failed to download redlined DOCX.")
       );
     } finally {
@@ -150,8 +187,9 @@ export default function AuditWorkspaceView({
           : "Read-only 7-day verification link copied."
       );
       setTimeout(() => setShareCopied(false), 2500);
-    } catch (err: any) {
-      toast.error(err?.message || (isBn ? "শেয়ার লিংক তৈরি করা যায়নি।" : "Could not create share link."));
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : null;
+      toast.error(msg || (isBn ? "শেয়ার লিংক তৈরি করা যায়নি।" : "Could not create share link."));
     } finally {
       setIsSharing(false);
     }
@@ -265,9 +303,10 @@ export default function AuditWorkspaceView({
           ? "চুক্তিপত্রটি আইনজীবী যাচাইয়ের জন্য পাঠানো হয়েছে।"
           : "Contract dispatched for enrolled advocate review."
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : null;
       toast.error(
-        err?.message ||
+        msg ||
           (isBn ? "যাচাইয়ের অনুরোধ পাঠানো যায়নি।" : "Failed to submit verification request.")
       );
     } finally {
@@ -281,9 +320,9 @@ export default function AuditWorkspaceView({
         sourceOpen && hasSourcePages ? "max-w-[1440px]" : "max-w-5xl"
       }`}
     >
-      {/* Sticky Top Action Bar */}
-      <div className="sticky top-2 z-20 mb-6 rounded-2xl border border-(--text-primary)/12 bg-(--bg-card)/95 backdrop-blur-md px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs print:hidden">
-        <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+      {/* Sticky Top Action Bar — Clear Hierarchy: Primary Deliverables + Secondary Tools */}
+      <div className="sticky top-2 z-20 mb-6 rounded-2xl border border-(--text-primary)/12 bg-(--bg-card)/95 backdrop-blur-md px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shadow-xs print:hidden">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={onBack || (() => router.push("/archive"))}
@@ -294,7 +333,7 @@ export default function AuditWorkspaceView({
           </button>
 
           {result.pii_redactions_count && result.pii_redactions_count > 0 ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
               <ShieldCheck className="w-3 h-3 shrink-0" />
               <span>
                 {isBn
@@ -321,60 +360,13 @@ export default function AuditWorkspaceView({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={handleToggleAudioBrief}
-            disabled={audioState === "loading"}
-            className="px-3 py-1.5 rounded-xl border border-(--text-primary)/12 text-xs font-medium text-(--text-primary) hover:bg-(--bg-surface) flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-          >
-            {audioState === "loading" ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : audioState === "playing" ? (
-              <Square className="w-3.5 h-3.5 text-rose-600" />
-            ) : (
-              <Volume2 className="w-3.5 h-3.5" />
-            )}
-            <span className="hidden sm:inline">
-              {audioState === "playing"
-                ? isBn ? "থামান" : "Stop"
-                : isBn ? "সারাংশ শুনুন" : "Listen Brief"}
-            </span>
-          </button>
-
-          {!readOnly && (
-            <button
-              type="button"
-              onClick={handleShareLink}
-              disabled={isSharing}
-              className="px-3 py-1.5 rounded-xl border border-(--text-primary)/12 text-xs font-medium text-(--text-primary) hover:bg-(--bg-surface) flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-            >
-              {shareCopied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-              ) : (
-                <Share2 className="w-3.5 h-3.5" />
-              )}
-              <span className="hidden sm:inline">
-                {shareCopied ? (isBn ? "কপি হয়েছে" : "Copied") : (isBn ? "শেয়ার" : "Share")}
-              </span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={handleDownloadReport}
-            className="px-3 py-1.5 rounded-xl border border-(--text-primary)/12 text-xs font-medium text-(--text-muted) hover:text-(--text-primary) flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{isBn ? "প্রিন্ট / PDF" : "Print / PDF"}</span>
-          </button>
-
           {!readOnly && (
             <>
               <button
                 type="button"
                 onClick={handleDownloadRedlineDocx}
                 disabled={isDownloadingRedline}
-                className="px-3.5 py-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-xl border border-emerald-600/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isDownloadingRedline ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -384,16 +376,119 @@ export default function AuditWorkspaceView({
                 <span>{isBn ? "রেডলাইন (.docx)" : "Redline (.docx)"}</span>
               </button>
 
+              {effectiveHitlStatus === "NOT_REQUESTED" && !dispatchedLawyerName && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById("advocate-signoff");
+                    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    else handleSendToAdvocate();
+                  }}
+                  className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-(--accent-solid) text-(--accent-contrast) text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{isBn ? "লইয়ার ভেরিফাই" : "Verify by Lawyer"}</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => handleOpenInCopilot()}
-                className="px-3.5 py-1.5 rounded-xl bg-(--accent-solid) text-(--accent-contrast) text-xs font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl border border-(--text-primary)/12 text-(--text-primary) hover:bg-(--bg-surface) text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Bot className="w-3.5 h-3.5" />
-                <span>{isBn ? "কোপাইলট" : "Open in Copilot"}</span>
+                <span className="hidden sm:inline">{isBn ? "কোপাইলট" : "Copilot"}</span>
               </button>
             </>
           )}
+
+          {/* Overflow Utility Menu: Audio Brief, Share Link, Print/PDF */}
+          <div className="relative" ref={toolsRef}>
+            <button
+              type="button"
+              onClick={() => setToolsOpen((v) => !v)}
+              aria-expanded={toolsOpen}
+              aria-label={isBn ? "আরও অপশন" : "More export & audio tools"}
+              className="px-2.5 py-1.5 rounded-xl border border-(--text-primary)/12 text-xs font-medium text-(--text-primary) hover:bg-(--bg-surface) flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              {audioState === "playing" ? (
+                <Square className="w-3.5 h-3.5 text-rose-600" />
+              ) : (
+                <MoreHorizontal className="w-4 h-4" />
+              )}
+              <span className="hidden lg:inline">{isBn ? "টুলস" : "Tools"}</span>
+            </button>
+
+            {toolsOpen && (
+              <div className="absolute right-0 mt-1.5 w-48 rounded-xl border border-(--text-primary)/12 bg-(--bg-card) shadow-lg py-1 z-30">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleToggleAudioBrief();
+                    setToolsOpen(false);
+                  }}
+                  disabled={audioState === "loading"}
+                  className="w-full px-3.5 py-2 text-left text-xs text-(--text-primary) hover:bg-(--bg-surface) flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {audioState === "loading" ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : audioState === "playing" ? (
+                    <Square className="w-3.5 h-3.5 text-rose-600" />
+                  ) : (
+                    <Volume2 className="w-3.5 h-3.5 text-(--text-muted)" />
+                  )}
+                  <span>
+                    {audioState === "playing"
+                      ? isBn
+                        ? "অডিও থামান"
+                        : "Stop Audio Brief"
+                      : isBn
+                      ? "সারাংশ শুনুন"
+                      : "Listen Audio Brief"}
+                  </span>
+                </button>
+
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleShareLink();
+                      setToolsOpen(false);
+                    }}
+                    disabled={isSharing}
+                    className="w-full px-3.5 py-2 text-left text-xs text-(--text-primary) hover:bg-(--bg-surface) flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  >
+                    {shareCopied ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Share2 className="w-3.5 h-3.5 text-(--text-muted)" />
+                    )}
+                    <span>
+                      {shareCopied
+                        ? isBn
+                          ? "লিংক কপি হয়েছে"
+                          : "Link Copied"
+                        : isBn
+                        ? "৭-দিনের শেয়ার লিংক"
+                        : "Copy 7-Day Share Link"}
+                    </span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setToolsOpen(false);
+                    handleDownloadReport();
+                  }}
+                  className="w-full px-3.5 py-2 text-left text-xs text-(--text-primary) hover:bg-(--bg-surface) flex items-center gap-2 cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5 text-(--text-muted)" />
+                  <span>{isBn ? "প্রিন্ট / PDF সেভ" : "Print / Save PDF"}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -408,13 +503,16 @@ export default function AuditWorkspaceView({
         <div className="min-w-0 space-y-6">
           <ReportDocument
             result={result}
-            isBn={isBn}
+            isBn={reportIsBn}
             onDiscussInCopilot={!readOnly ? handleOpenInCopilot : undefined}
             onOpenSourcePage={hasSourcePages ? handleOpenSourcePage : undefined}
           />
 
           {!readOnly && (
-            <div className="p-4 sm:p-6 rounded-2xl border border-(--text-primary)/12 bg-(--bg-card) shadow-xs print:hidden">
+            <div
+              id="advocate-signoff"
+              className="p-4 sm:p-6 rounded-2xl border border-(--text-primary)/12 bg-(--bg-card) shadow-xs scroll-mt-24 print:hidden"
+            >
               {!dispatchedLawyerName && effectiveHitlStatus === "NOT_REQUESTED" ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <div className="space-y-1">
@@ -497,7 +595,7 @@ export default function AuditWorkspaceView({
             onChangePage={setActiveSourcePage}
             highlightQuote={highlightQuote}
             onClose={() => setSourceOpen(false)}
-            isBn={isBn}
+            isBn={reportIsBn}
             supportingDocuments={result.supporting_documents}
           />
         )}
