@@ -406,7 +406,9 @@ export async function uploadContract(
   piiMaskEnabled: boolean = true,
   language: "en" | "bn" = "en",
   dealPreferences?: DealPreferences,
-  supportingFiles?: File[]
+  supportingFiles?: File[],
+  signal?: AbortSignal,
+  onUploadProgress?: (pct: number) => void
 ): Promise<ContractAuditResult> {
   const { formData, clientRedactions } = await _buildContractUploadFormData(
     file,
@@ -417,7 +419,13 @@ export async function uploadContract(
     dealPreferences,
     supportingFiles
   );
-  const result = await api.upload<ContractAuditResult>("/api/contracts/upload", formData, undefined, 180000);
+  const result = await api.upload<ContractAuditResult>(
+    "/api/contracts/upload",
+    formData,
+    signal,
+    180000,
+    onUploadProgress
+  );
   if (clientRedactions > 0 && (!result.pii_redactions_count || result.pii_redactions_count === 0)) {
     result.pii_redactions_count = clientRedactions;
   }
@@ -432,7 +440,9 @@ export async function uploadContractAsync(
   piiMaskEnabled: boolean = true,
   language: "en" | "bn" = "en",
   dealPreferences?: DealPreferences,
-  supportingFiles?: File[]
+  supportingFiles?: File[],
+  signal?: AbortSignal,
+  onUploadProgress?: (pct: number) => void
 ): Promise<ContractJobStatus> {
   const { formData } = await _buildContractUploadFormData(
     file,
@@ -443,7 +453,13 @@ export async function uploadContractAsync(
     dealPreferences,
     supportingFiles
   );
-  return await api.upload<ContractJobStatus>("/api/contracts/upload-async", formData, undefined, 90000);
+  return await api.upload<ContractJobStatus>(
+    "/api/contracts/upload-async",
+    formData,
+    signal,
+    90000,
+    onUploadProgress
+  );
 }
 
 /** Poll async contract audit job status (GET /api/contracts/jobs/{jobId}) */

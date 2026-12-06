@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Loader2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft } from "lucide-react";
 import AppShell from "@/components/layout/AppShell";
 import AuditWorkspaceView from "@/components/contractmind/AuditWorkspaceView";
 import { useLanguage } from "@/context/LanguageContext";
@@ -22,17 +22,40 @@ export default function DedicatedAuditPage() {
   useEffect(() => {
     if (!contractId) return;
     let active = true;
-    setLoading(true);
-    setError(null);
+    let hasPrefetch = false;
+
+    if (typeof window !== "undefined") {
+      const cacheKey = `cm_audit_prefetch_${contractId}`;
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached) as ContractAuditResult;
+          if (parsed && String(parsed.contract_id) === contractId) {
+            hasPrefetch = true;
+            setResult(parsed);
+            setLoading(false);
+            sessionStorage.removeItem(cacheKey);
+          }
+        } catch {
+          sessionStorage.removeItem(cacheKey);
+        }
+      }
+    }
+
+    if (!hasPrefetch) {
+      setLoading(true);
+      setError(null);
+    }
 
     getContractDetail(contractId)
       .then((data) => {
         if (active) setResult(data);
       })
-      .catch((err: any) => {
-        if (active) {
+      .catch((err: unknown) => {
+        if (active && !hasPrefetch) {
+          const msg = err instanceof Error ? err.message : null;
           setError(
-            err?.message ||
+            msg ||
               (isBn ? "অডিট রিপোর্ট লোড করা যায়নি।" : "Could not load contract audit report.")
           );
         }
@@ -50,9 +73,22 @@ export default function DedicatedAuditPage() {
     <AppShell>
       <div className="w-full min-h-screen font-sans">
         {loading ? (
-          <div className="min-h-[70vh] flex flex-col items-center justify-center gap-3 text-xs text-(--text-muted)">
-            <Loader2 className="w-6 h-6 animate-spin text-(--text-primary)" />
-            <span>{isBn ? "পূর্ণাঙ্গ অডিট রিপোর্ট লোড হচ্ছে..." : "Loading audit memorandum..."}</span>
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-20 space-y-5 animate-pulse">
+            <div className="h-12 rounded-2xl bg-(--bg-surface) border border-(--text-primary)/8" />
+            <div className="rounded-3xl bg-(--bg-card) border border-(--text-primary)/8 p-6 space-y-4">
+              <div className="h-6 w-2/3 rounded bg-(--text-primary)/10" />
+              <div className="h-4 w-1/3 rounded bg-(--text-primary)/8" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div className="h-20 rounded-2xl bg-(--bg-surface)" />
+                <div className="h-20 rounded-2xl bg-(--bg-surface)" />
+                <div className="h-20 rounded-2xl bg-(--bg-surface)" />
+              </div>
+            </div>
+            <div className="rounded-3xl bg-(--bg-card) border border-(--text-primary)/8 p-6 space-y-3">
+              <div className="h-5 w-1/4 rounded bg-(--text-primary)/10" />
+              <div className="h-16 rounded-2xl bg-(--bg-surface)" />
+              <div className="h-16 rounded-2xl bg-(--bg-surface)" />
+            </div>
           </div>
         ) : error || !result ? (
           <div className="max-w-lg mx-auto mt-20 p-6 rounded-2xl border border-rose-500/25 bg-(--bg-card) text-center space-y-3">

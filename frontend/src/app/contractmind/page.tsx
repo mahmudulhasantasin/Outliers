@@ -13,6 +13,7 @@ import { SAMPLE_CONTRACTS, SampleContract } from "@/data/sampleContracts";
 import { getToken } from "@/lib/auth";
 import {
   ContractAuditResult,
+  ContractClause,
   ContractJobStatus,
   DealPreferences,
   monitorContractJob,
@@ -24,6 +25,7 @@ import {
   Briefcase,
   ChevronDown,
   ChevronUp,
+  Lock,
   Scale,
   Shield,
   ShieldCheck,
@@ -51,7 +53,7 @@ function buildSampleAuditResult(
       clause_number: `Clause ${c.clauseNumber}`,
       clause_title: isBn ? c.titleBn : c.titleEn,
       page_number: 1,
-      risk_level: sev as any,
+      risk_level: sev as ContractClause["risk_level"],
       priority: sev === "HIGH" ? "MUST_FIX" : sev === "MODERATE" ? "SHOULD_FIX" : "NONE",
       confidence: "HIGH",
       original_text: c.originalText,
@@ -150,7 +152,13 @@ export default function ContractMindPage() {
     governing_law: "",
   });
 
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [auditPhase, setAuditPhase] = useState<
+    "IDLE" | "UPLOADING" | "PROCESSING" | "COMPLETED" | "FAILED"
+  >("IDLE");
+  const [activeFile, setActiveFile] = useState<File | null>(null);
+  const [uploadPct, setUploadPct] = useState(0);
+  const [isSyncFallback, setIsSyncFallback] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [uploadFileName, setUploadFileName] = useState("");
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -158,10 +166,13 @@ export default function ContractMindPage() {
     job_id: "",
     status: "PROCESSING",
     stage: "EXTRACTING_TEXT",
-    stage_label: "Extracting text & running OCR",
-    progress_pct: 15,
+    stage_label: "",
+    progress_pct: 0,
     detail: "",
   });
+
+  const isRunVisible = auditPhase !== "IDLE";
+  const isActivelyRunning = auditPhase === "UPLOADING" || auditPhase === "PROCESSING";
 
   // Backward-compatible inline view for ?id= or interactive guest sample preview
   const [inlineResult, setInlineResult] = useState<ContractAuditResult | null>(null);
@@ -176,7 +187,7 @@ export default function ContractMindPage() {
   const isPendingLawyer = user?.lawyerProfile?.verificationStatus === "pending" || userRole === "LAWYER";
   const isPendingMember =
     (userRole === "ENTERPRISE_MEMBER" || user?.enterpriseProfile?.isTeamMember) &&
-    ((user as any)?.member_approval_status === "PENDING" ||
+    ((user as { member_approval_status?: string } | null)?.member_approval_status === "PENDING" ||
       user?.enterpriseProfile?.memberApprovalStatus === "PENDING");
 
   useEffect(() => {
@@ -187,13 +198,13 @@ export default function ContractMindPage() {
   }, [user, isPendingEnterpriseAdmin, isPendingLawyer, isPendingMember, router]);
 
   useEffect(() => {
-    if (!isAnalyzing) {
-      setElapsedSeconds(0);
+    if (!isActivelyRunning) {
+      if (auditPhase === "IDLE") setElapsedSeconds(0);
       return;
     }
     const timer = setInterval(() => setElapsedSeconds((s) => s + 1), 1000);
     return () => clearInterval(timer);
-  }, [isAnalyzing]);
+  }, [isActivelyRunning, auditPhase]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -253,14 +264,34 @@ export default function ContractMindPage() {
       return;
     }
 
+    if (file.size === 0) {
+      setUploadError(
+        isBn ? "নির্বাচিত ফাইলটি খালি।" : "The selected file is empty (0 bytes)."
+      );
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      setUploadError(
+        isBn
+          ? "ফাইলটি সর্বোচ্চ ২০ মেগাবাইট সীমা অতিক্রম করেছে।"
+          : "File exceeds the 20 MB maximum size limit."
+      );
+      return;
+    }
+
+    setActiveFile(file);
     setUploadFileName(file.name);
-    setIsAnalyzing(true);
+    setUploadPct(0);
+    setIsSyncFallback(false);
+    setElapsedSeconds(0);
+    setAuditPhase("UPLOADING");
     setJobProgress({
       job_id: "",
       status: "PROCESSING",
       stage: "EXTRACTING_TEXT",
-      stage_label: isBn ? "টেক্সট ও OCR প্রসেসিং চলছে..." : "Extracting text & running OCR",
-      progress_pct: 15,
+      stage_label: "",
+      progress_pct: 0,
       detail: file.name,
     });
 
@@ -277,38 +308,68 @@ export default function ContractMindPage() {
           auditedFor,
           true,
           language as "en" | "bn",
-          dealPrefs
+          dealPrefs,
+          undefined,
+          controller.signal,
+          (pct) => setUploadPct(pct)
         );
+        setAuditPhase("PROCESSING");
         setJobProgress(job);
         result = await monitorContractJob(
           job.job_id,
-          (st) => setJobProgress(st),
+          (st) => {
+            setJobProgress(st);
+          },
           controller.signal
         );
-      } catch (asyncErr: any) {
-        // Fallback seamlessly to synchronous /upload if async route is not yet deployed
-        if (asyncErr?.status === 404 || asyncErr?.status === 405) {
+      } catch (asyncErr: unknown) {
+        const statusCode = (asyncErr as { status?: number } | null)?.status;
+        if (statusCode === 404 || statusCode === 405) {
+          setIsSyncFallback(true);
+          setUploadPct(0);
           result = await uploadContract(
             file,
             undefined,
             auditedFor,
             true,
             language as "en" | "bn",
-            dealPrefs
+            dealPrefs,
+            undefined,
+            controller.signal,
+            (pct) => {
+              setUploadPct(pct);
+              if (pct >= 100) {
+                setAuditPhase("PROCESSING");
+              }
+            }
           );
         } else {
           throw asyncErr;
         }
       }
 
+      if (typeof window !== "undefined") {
+        try {
+          sessionStorage.setItem(
+            `cm_audit_prefetch_${result.contract_id}`,
+            JSON.stringify(result)
+          );
+        } catch {
+          /* ignore storage quota limits */
+        }
+      }
+
       if (refreshUser) refreshUser().catch(() => {});
-      setIsAnalyzing(false);
+      setAuditPhase("COMPLETED");
       router.push(`/audit/${result.contract_id}`);
     } catch (err: unknown) {
-      if (err instanceof Error && err.name === "AbortError") return;
+      if (err instanceof Error && err.name === "AbortError") {
+        setAuditPhase("IDLE");
+        return;
+      }
       const msg = err instanceof Error ? err.message : "Upload failed.";
       setUploadError(msg);
-      setIsAnalyzing(false);
+      setAuditPhase("FAILED");
     }
   };
 
@@ -367,7 +428,11 @@ export default function ContractMindPage() {
           }}
         />
 
-        <div className="max-w-3xl mx-auto pt-4 sm:pt-14 px-4 flex flex-col items-center text-center">
+        <div
+          className={`mx-auto pt-4 sm:pt-14 px-4 flex flex-col items-center text-center transition-all ${
+            isRunVisible ? "max-w-3xl" : "max-w-3xl"
+          }`}
+        >
           <h1 className="text-3xl sm:text-4xl font-serif font-bold tracking-tight mb-2 text-(--text-primary)">
             {isBn ? "কন্ট্রাক্টমাইন্ড" : "ContractMind"}
           </h1>
@@ -377,211 +442,305 @@ export default function ContractMindPage() {
               : "Upload agreements to surface statutory risks, cross-document conflicts, and verified redlines under Bangladesh law."}
           </p>
 
-          {uploadError && (
-            <div className="w-full max-w-xl mb-5 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 flex items-start gap-3 text-left">
-              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-              <div className="flex-1 text-xs leading-relaxed">
-                <p className="font-bold mb-0.5">{isBn ? "আপলোড ত্রুটি" : "Audit Error"}</p>
-                <p>{uploadError}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Perspective Selector */}
-          <div className="w-full max-w-xl mb-3 p-1.5 rounded-2xl bg-(--bg-surface) border border-(--text-primary)/10 shadow-2xs flex items-center justify-between gap-2">
-            <span className="hidden sm:flex text-xs font-semibold text-(--text-primary) px-2 items-center gap-1.5 shrink-0">
-              <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>{isBn ? "পার্সপেক্টিভ:" : "Perspective:"}</span>
-            </span>
-            <div className="grid grid-cols-3 w-full sm:w-auto sm:flex items-center gap-1">
-              {[
-                { key: "CLIENT", icon: Shield, en: "Protect Client", bn: "ক্লায়েন্ট" },
-                { key: "VENDOR", icon: Briefcase, en: "Protect Vendor", bn: "ভেন্ডর" },
-                { key: "NEUTRAL", icon: Scale, en: "Neutral", bn: "নিরপেক্ষ" },
-              ].map((opt) => {
-                const Icon = opt.icon;
-                const active = auditedFor === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => setAuditedFor(opt.key as "CLIENT" | "VENDOR" | "NEUTRAL")}
-                    className={`px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                      active
-                        ? "bg-(--accent-solid) text-(--accent-contrast) font-bold shadow-2xs"
-                        : "text-(--text-muted) hover:text-(--text-primary)"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isBn ? opt.bn : opt.en}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Collapsible 5-Rule Quick Deal Preferences */}
-          <div className="w-full max-w-xl mb-4 rounded-2xl border border-(--text-primary)/10 bg-(--bg-card) overflow-hidden text-left">
-            <button
-              type="button"
-              onClick={() => setShowPrefs((v) => !v)}
-              className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-(--text-primary) hover:bg-(--bg-surface)/60 transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-(--text-muted)" />
-                <span>
-                  {isBn
-                    ? "কুইক ডিল প্রেফারেন্স (৫টি রুল)"
-                    : "Quick Deal Preferences (5 Rules)"}
+          {isRunVisible ? (
+            /* Focus Mode Locked Context Bar */
+            <div className="w-full max-w-3xl mb-4 px-4 py-2 rounded-2xl bg-(--bg-surface) border border-(--text-primary)/10 flex flex-wrap items-center justify-between gap-2 text-xs text-(--text-muted)">
+              <div className="flex flex-wrap items-center gap-2">
+                <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="font-semibold text-(--text-primary)">
+                  {auditedFor === "VENDOR"
+                    ? isBn
+                      ? "ভেন্ডর সুরক্ষা"
+                      : "Protect Vendor"
+                    : auditedFor === "NEUTRAL"
+                    ? isBn
+                      ? "নিরপেক্ষ পর্যালোচনা"
+                      : "Neutral Review"
+                    : isBn
+                    ? "ক্লায়েন্ট সুরক্ষা"
+                    : "Protect Client"}
                 </span>
-                {activePrefsCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]">
-                    {activePrefsCount} active
-                  </span>
-                )}
+                <span>·</span>
+                <span>{isBn ? "বাংলাদেশ আইন" : "Bangladesh Law"}</span>
+                <span>·</span>
+                <span>
+                  {activePrefsCount > 0
+                    ? isBn
+                      ? `${activePrefsCount}টি কাস্টম রুল`
+                      : `${activePrefsCount} custom rule${activePrefsCount === 1 ? "" : "s"}`
+                    : isBn
+                    ? "স্ট্যান্ডার্ড রুল"
+                    : "Standard rules"}
+                </span>
               </div>
-              {showPrefs ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-            </button>
-
-            {showPrefs && (
-              <div className="px-4 pb-4 pt-2 border-t border-(--text-primary)/8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <label className="space-y-1 block">
-                  <span className="text-[11px] font-medium text-(--text-muted)">
-                    {isBn ? "সর্বোচ্চ পেমেন্ট সময়" : "Max Payment Window"}
-                  </span>
-                  <select
-                    value={dealPrefs.payment_days ?? ""}
-                    onChange={(e) =>
-                      setDealPrefs((p) => ({
-                        ...p,
-                        payment_days: e.target.value ? Number(e.target.value) : null,
-                      }))
-                    }
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
-                  >
-                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
-                    <option value="15">Net 15 Days</option>
-                    <option value="30">Net 30 Days</option>
-                    <option value="45">Net 45 Days</option>
-                  </select>
-                </label>
-
-                <label className="space-y-1 block">
-                  <span className="text-[11px] font-medium text-(--text-muted)">
-                    {isBn ? "মেধাস্বত্ব (IP)" : "IP Ownership"}
-                  </span>
-                  <select
-                    value={dealPrefs.ip_ownership || ""}
-                    onChange={(e) =>
-                      setDealPrefs((p) => ({ ...p, ip_ownership: e.target.value as any }))
-                    }
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
-                  >
-                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
-                    <option value="CLIENT_ON_PAYMENT">Client Upon Full Payment</option>
-                    <option value="CLIENT_FULL">Client Full Work-for-Hire</option>
-                    <option value="VENDOR_LICENSE">Vendor Retains + License</option>
-                  </select>
-                </label>
-
-                <label className="space-y-1 block">
-                  <span className="text-[11px] font-medium text-(--text-muted)">
-                    {isBn ? "দায়বদ্ধতা সীমা" : "Liability Cap"}
-                  </span>
-                  <select
-                    value={dealPrefs.liability_cap || ""}
-                    onChange={(e) =>
-                      setDealPrefs((p) => ({ ...p, liability_cap: e.target.value as any }))
-                    }
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
-                  >
-                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
-                    <option value="FEE_CAPPED">Cap at 12-Month Fees</option>
-                  </select>
-                </label>
-
-                <label className="space-y-1 block">
-                  <span className="text-[11px] font-medium text-(--text-muted)">
-                    {isBn ? "চুক্তি বাতিল নোটিশ" : "Termination Notice"}
-                  </span>
-                  <select
-                    value={dealPrefs.termination_notice_days ?? ""}
-                    onChange={(e) =>
-                      setDealPrefs((p) => ({
-                        ...p,
-                        termination_notice_days: e.target.value ? Number(e.target.value) : null,
-                      }))
-                    }
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
-                  >
-                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
-                    <option value="15">15 Days Mutual Notice</option>
-                    <option value="30">30 Days Mutual Notice</option>
-                    <option value="60">60 Days Mutual Notice</option>
-                  </select>
-                </label>
-
-                <label className="sm:col-span-2 space-y-1 block">
-                  <span className="text-[11px] font-medium text-(--text-muted)">
-                    {isBn ? "প্রযোজ্য আইন ও অধিক্ষেত্র" : "Governing Law"}
-                  </span>
-                  <select
-                    value={dealPrefs.governing_law || ""}
-                    onChange={(e) =>
-                      setDealPrefs((p) => ({ ...p, governing_law: e.target.value as any }))
-                    }
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
-                  >
-                    <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
-                    <option value="BANGLADESH">Require Bangladesh Law & Dhaka Seat</option>
-                  </select>
-                </label>
-              </div>
-            )}
-          </div>
-
-          {/* PII Shield Status */}
-          <div className="w-full max-w-xl flex items-center justify-between px-1 mb-2.5 text-[11px] text-(--text-muted)">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>
-                {isBn
-                  ? "রিভার্সিবল PII সুরক্ষা (ফোন, NID ও ইমেইল বিশ্লেষণের আগে মাস্ক হয়)"
-                  : "Reversible PII Shield (phone, NID & email masked before AI)"}
+              <span className="text-[11px] font-mono">
+                {isBn ? "কনফিগারেশন লকড" : "Locked for run"}
               </span>
             </div>
-            <span className="font-mono text-[10px] opacity-70">SHA-256 VERIFIED</span>
-          </div>
+          ) : (
+            <>
+              {/* Perspective Selector */}
+              <div className="w-full max-w-xl mb-3 p-1.5 rounded-2xl bg-(--bg-surface) border border-(--text-primary)/10 shadow-2xs flex items-center justify-between gap-2">
+                <span className="hidden sm:flex text-xs font-semibold text-(--text-primary) px-2 items-center gap-1.5 shrink-0">
+                  <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span>{isBn ? "পার্সপেক্টিভ:" : "Perspective:"}</span>
+                </span>
+                <div className="grid grid-cols-3 w-full sm:w-auto sm:flex items-center gap-1">
+                  {[
+                    { key: "CLIENT", icon: Shield, en: "Protect Client", bn: "ক্লায়েন্ট" },
+                    { key: "VENDOR", icon: Briefcase, en: "Protect Vendor", bn: "ভেন্ডর" },
+                    { key: "NEUTRAL", icon: Scale, en: "Neutral", bn: "নিরপেক্ষ" },
+                  ].map((opt) => {
+                    const Icon = opt.icon;
+                    const active = auditedFor === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => setAuditedFor(opt.key as "CLIENT" | "VENDOR" | "NEUTRAL")}
+                        className={`px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                          active
+                            ? "bg-(--accent-solid) text-(--accent-contrast) font-bold shadow-2xs"
+                            : "text-(--text-muted) hover:text-(--text-primary)"
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span>{isBn ? opt.bn : opt.en}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-          {/* Primary Dropzone */}
+              {/* Collapsible 5-Rule Quick Deal Preferences */}
+              <div className="w-full max-w-xl mb-4 rounded-2xl border border-(--text-primary)/10 bg-(--bg-card) overflow-hidden text-left">
+                <button
+                  type="button"
+                  onClick={() => setShowPrefs((v) => !v)}
+                  className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-(--text-primary) hover:bg-(--bg-surface)/60 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-(--text-muted)" />
+                    <span>
+                      {isBn
+                        ? "কুইক ডিল প্রেফারেন্স (৫টি রুল)"
+                        : "Quick Deal Preferences (5 Rules)"}
+                    </span>
+                    {activePrefsCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]">
+                        {activePrefsCount} active
+                      </span>
+                    )}
+                  </div>
+                  {showPrefs ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+
+                {showPrefs && (
+                  <div className="px-4 pb-4 pt-2 border-t border-(--text-primary)/8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <label className="space-y-1 block">
+                      <span className="text-[11px] font-medium text-(--text-muted)">
+                        {isBn ? "সর্বোচ্চ পেমেন্ট সময়" : "Max Payment Window"}
+                      </span>
+                      <select
+                        value={dealPrefs.payment_days ?? ""}
+                        onChange={(e) =>
+                          setDealPrefs((p) => ({
+                            ...p,
+                            payment_days: e.target.value ? Number(e.target.value) : null,
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                      >
+                        <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                        <option value="15">Net 15 Days</option>
+                        <option value="30">Net 30 Days</option>
+                        <option value="45">Net 45 Days</option>
+                      </select>
+                    </label>
+
+                    <label className="space-y-1 block">
+                      <span className="text-[11px] font-medium text-(--text-muted)">
+                        {isBn ? "মেধাস্বত্ব (IP)" : "IP Ownership"}
+                      </span>
+                      <select
+                        value={dealPrefs.ip_ownership || ""}
+                        onChange={(e) =>
+                          setDealPrefs((p) => ({
+                            ...p,
+                            ip_ownership: e.target.value as NonNullable<DealPreferences["ip_ownership"]>,
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                      >
+                        <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                        <option value="CLIENT_ON_PAYMENT">Client Upon Full Payment</option>
+                        <option value="CLIENT_FULL">Client Full Work-for-Hire</option>
+                        <option value="VENDOR_LICENSE">Vendor Retains + License</option>
+                      </select>
+                    </label>
+
+                    <label className="space-y-1 block">
+                      <span className="text-[11px] font-medium text-(--text-muted)">
+                        {isBn ? "দায়বদ্ধতা সীমা" : "Liability Cap"}
+                      </span>
+                      <select
+                        value={dealPrefs.liability_cap || ""}
+                        onChange={(e) =>
+                          setDealPrefs((p) => ({
+                            ...p,
+                            liability_cap: e.target.value as NonNullable<DealPreferences["liability_cap"]>,
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                      >
+                        <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                        <option value="FEE_CAPPED">Cap at 12-Month Fees</option>
+                      </select>
+                    </label>
+
+                    <label className="space-y-1 block">
+                      <span className="text-[11px] font-medium text-(--text-muted)">
+                        {isBn ? "চুক্তি বাতিল নোটিশ" : "Termination Notice"}
+                      </span>
+                      <select
+                        value={dealPrefs.termination_notice_days ?? ""}
+                        onChange={(e) =>
+                          setDealPrefs((p) => ({
+                            ...p,
+                            termination_notice_days: e.target.value ? Number(e.target.value) : null,
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                      >
+                        <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                        <option value="15">15 Days Mutual Notice</option>
+                        <option value="30">30 Days Mutual Notice</option>
+                        <option value="60">60 Days Mutual Notice</option>
+                      </select>
+                    </label>
+
+                    <label className="sm:col-span-2 space-y-1 block">
+                      <span className="text-[11px] font-medium text-(--text-muted)">
+                        {isBn ? "প্রযোজ্য আইন ও অধিক্ষেত্র" : "Governing Law"}
+                      </span>
+                      <select
+                        value={dealPrefs.governing_law || ""}
+                        onChange={(e) =>
+                          setDealPrefs((p) => ({
+                            ...p,
+                            governing_law: e.target.value as NonNullable<DealPreferences["governing_law"]>,
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                      >
+                        <option value="">{isBn ? "ডিফল্ট" : "Default"}</option>
+                        <option value="BANGLADESH">Require Bangladesh Law & Dhaka Seat</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              {/* PII Shield Status (Truthful copy without fake static hash badge) */}
+              <div className="w-full max-w-xl flex items-center justify-between px-1 mb-2.5 text-[11px] text-(--text-muted)">
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span>
+                    {isBn
+                      ? "রিভার্সিবল PII সুরক্ষা (ফোন, NID ও ইমেইল বিশ্লেষণের আগে মাস্ক হয়)"
+                      : "Phone, NID & email masked before AI inference"}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Primary Dropzone / Split Scan Execution Card */}
           <div
-            onDragOver={(e) => e.preventDefault()}
+            role={isRunVisible ? undefined : "button"}
+            tabIndex={isRunVisible ? undefined : 0}
+            aria-label={
+              isRunVisible
+                ? undefined
+                : isBn
+                ? "চুক্তির ফাইল আপলোড করুন"
+                : "Upload contract file for audit"
+            }
+            onKeyDown={(e) => {
+              if (!isRunVisible && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!isRunVisible) setIsDragOver(true);
+            }}
+            onDragLeave={() => setIsDragOver(false)}
             onDrop={(e) => {
               e.preventDefault();
-              if (!isAnalyzing && e.dataTransfer.files?.[0]) {
+              setIsDragOver(false);
+              if (!isRunVisible && e.dataTransfer.files?.[0]) {
                 processFile(e.dataTransfer.files[0]);
               }
             }}
-            onClick={() => !isAnalyzing && fileInputRef.current?.click()}
-            className={`w-full max-w-xl rounded-3xl p-6 sm:p-12 flex flex-col items-center justify-center bg-(--bg-surface) border border-(--text-primary)/12 shadow-2xs transition-colors mb-4 ${
-              isAnalyzing
-                ? "cursor-wait"
-                : "cursor-pointer hover:border-(--text-primary)/25"
+            onClick={() => {
+              if (!isRunVisible) fileInputRef.current?.click();
+            }}
+            className={`rounded-3xl flex flex-col items-center justify-center bg-(--bg-surface) border shadow-2xs transition-all mb-4 ${
+              isRunVisible
+                ? "w-full max-w-3xl p-5 sm:p-7 border-(--text-primary)/12 cursor-default"
+                : isDragOver
+                ? "w-full max-w-xl p-6 sm:p-12 border-emerald-600 dark:border-emerald-400 bg-emerald-500/[0.04] cursor-pointer"
+                : "w-full max-w-xl p-6 sm:p-12 border-(--text-primary)/12 cursor-pointer hover:border-(--text-primary)/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--text-primary)/40"
             }`}
           >
-            {isAnalyzing ? (
+            {isRunVisible ? (
               <AuditProgressStepper
+                phase={auditPhase}
+                uploadPct={uploadPct}
                 stage={jobProgress.stage}
                 stageLabel={jobProgress.stage_label}
                 progressPct={jobProgress.progress_pct}
                 detail={jobProgress.detail}
                 elapsedSeconds={elapsedSeconds}
+                file={activeFile}
                 fileName={uploadFileName}
+                fileSizeBytes={activeFile?.size}
                 auditedFor={auditedFor}
                 isBn={isBn}
+                isSyncFallback={isSyncFallback}
+                errorMessage={uploadError}
+                onRetry={() => {
+                  if (activeFile) processFile(activeFile);
+                }}
+                onChooseAnother={() => {
+                  abortRef.current?.abort();
+                  setAuditPhase("IDLE");
+                  setUploadError(null);
+                  setActiveFile(null);
+                  fileInputRef.current?.click();
+                }}
+                onCancel={() => {
+                  abortRef.current?.abort();
+                  setAuditPhase("IDLE");
+                  setUploadError(null);
+                }}
               />
             ) : (
               <>
+                {uploadError && (
+                  <div
+                    role="alert"
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-full mb-5 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 flex items-start gap-2.5 text-left"
+                  >
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <div className="flex-1 text-xs leading-relaxed">
+                      <p className="font-semibold">{uploadError}</p>
+                    </div>
+                  </div>
+                )}
                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4 bg-(--bg-card) text-(--text-primary) border border-(--text-primary)/10 shadow-2xs">
                   <Upload className="w-5 h-5" />
                 </div>
@@ -597,6 +756,10 @@ export default function ContractMindPage() {
                 </p>
                 <button
                   type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
                   className="mt-5 px-5 py-2.5 rounded-full bg-(--accent-solid) text-(--accent-contrast) text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                 >
                   {isBn ? "ফাইল নির্বাচন করুন" : "Browse Files"}
