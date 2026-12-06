@@ -82,32 +82,35 @@ export default function RiskDashboard({ result, isBn }: RiskDashboardProps) {
   const factorSum = factors.reduce((acc, f) => acc + (Number(f.contribution) || 0), 0);
   const maxFactorPts = Math.max(...factors.map((f) => Number(f.contribution) || 0), 1);
 
+  const cleanCount = compliantCount + lowCount;
+  const totalFlagged = highCount + moderateCount;
+
   const metrics = [
     {
-      label: isBn ? "উচ্চ / সংকটপূর্ণ" : "Critical / High",
+      label: isBn ? "উচ্চ ঝুঁকি" : "High Risk",
       val: highCount,
       hint: criticalCount > 0 ? `${criticalCount} critical` : undefined,
-      color: "text-rose-600 dark:text-rose-400 print:text-rose-800",
+      color: highCount > 0 ? "text-rose-600 dark:text-rose-400 print:text-rose-800" : "text-(--text-muted)",
     },
     {
-      label: isBn ? "মধ্যম / পর্যালোচনা" : "Moderate",
+      label: isBn ? "মধ্যম" : "Moderate",
       val: moderateCount,
-      color: "text-amber-600 dark:text-amber-400 print:text-amber-800",
+      color: moderateCount > 0 ? "text-amber-600 dark:text-amber-400 print:text-amber-800" : "text-(--text-muted)",
     },
     {
-      label: isBn ? "অনুপস্থিত ধারা" : "Missing Clauses",
+      label: isBn ? "অনুপস্থিত" : "Missing",
       val: missingCount,
-      color: "text-orange-600 dark:text-orange-400 print:text-orange-800",
+      color: missingCount > 0 ? "text-orange-600 dark:text-orange-400 print:text-orange-800" : "text-(--text-muted)",
     },
     {
-      label: isBn ? "স্বল্প ঝুঁকি / সম্মত" : "Clean Clauses",
-      val: compliantCount + lowCount,
-      color: "text-emerald-600 dark:text-emerald-400 print:text-emerald-800",
+      label: isBn ? "সম্মত" : "Clean",
+      val: cleanCount,
+      color: cleanCount > 0 ? "text-emerald-600 dark:text-emerald-400 print:text-emerald-800" : "text-(--text-muted)",
     },
     ...(notAnalyzedCount > 0
       ? [
           {
-            label: isBn ? "অপর্যালোচিত" : "Not Analyzed",
+            label: isBn ? "অপর্যালোচিত" : "Unreviewed",
             val: notAnalyzedCount,
             color: "text-neutral-500 print:text-neutral-700",
           },
@@ -126,31 +129,39 @@ export default function RiskDashboard({ result, isBn }: RiskDashboardProps) {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        {/* Left: Score & Finding Counts */}
-        <div className="md:col-span-6 space-y-4">
-          <div>
-            <div className="flex items-baseline justify-between mb-1.5">
-              <span className="text-2xl font-serif font-bold text-(--text-primary)">
-                {score} <span className="text-sm font-normal text-(--text-muted)">/ 100</span>
-              </span>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-(--text-muted)">
-                {isBn ? "ওয়েটেড রিস্ক সূচক" : "Weighted Risk Index"}
-              </span>
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+        {/* Left: Score, Finding Counts & Scope Summary */}
+        <div className="md:col-span-6 flex flex-col justify-between gap-4">
+          <div className="space-y-4">
+            <div>
+              <div className="flex items-baseline justify-between mb-1.5">
+                <span className="text-2xl font-serif font-bold text-(--text-primary)">
+                  {score} <span className="text-sm font-normal text-(--text-muted)">/ 100</span>
+                </span>
+                <span className="text-[11px] font-mono uppercase tracking-wider text-(--text-muted)">
+                  {isBn ? "ওয়েটেড রিস্ক সূচক" : "Weighted Risk Index"}
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-(--text-primary)/10 overflow-hidden">
+                <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${score}%` }} />
+              </div>
             </div>
-            <div className="w-full h-2 rounded-full bg-(--text-primary)/10 overflow-hidden">
-              <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${score}%` }} />
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {metrics.map((m, idx) => (
+                <div key={idx} className="p-2.5 rounded-xl bg-(--bg-surface)/80 border border-(--text-primary)/8">
+                  <div className={`text-lg font-bold font-mono ${m.color}`}>{m.val}</div>
+                  <div className="text-[11px] text-(--text-muted) leading-tight mt-0.5 truncate">{m.label}</div>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {metrics.map((m, idx) => (
-              <div key={idx} className="p-2.5 rounded-xl bg-(--bg-surface)/80 border border-(--text-primary)/8">
-                <div className={`text-lg font-bold font-mono ${m.color}`}>{m.val}</div>
-                <div className="text-[11px] text-(--text-muted) leading-tight mt-0.5">{m.label}</div>
-              </div>
-            ))}
-          </div>
+          <p className="text-[11px] text-(--text-muted) pt-2 border-t border-(--text-primary)/8">
+            {isBn
+              ? `মোট ${totalFlagged}টি ঝুঁকিপূর্ণ ধারা, ${missingCount}টি অনুপস্থিত সুরক্ষা এবং ${cleanCount}টি সম্মত ধারার ওয়েটেড মূল্যায়ন।`
+              : `Weighted across ${totalFlagged} flagged findings, ${missingCount} missing safeguards, and ${cleanCount} clean clauses.`}
+          </p>
         </div>
 
         {/* Right: Explainable Factor Attribution */}
