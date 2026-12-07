@@ -1184,7 +1184,7 @@ function PricingContent() {
                     <div
                       className={`${
                         isExpanded ? "block" : "hidden"
-                      } md:block relative px-4 pb-4 pt-4 md:px-7 md:pb-7 md:pt-5 rounded-b-[1.25rem] ticket-notch-stub ${cardSurface}`}
+                      } md:block relative px-4 py-3.5 md:px-7 md:py-5 rounded-b-[1.25rem] ticket-notch-stub ${cardSurface}`}
                     >
                       {/* Dashed Tear Line stopping inside the side notches */}
                       <div
@@ -1193,39 +1193,10 @@ function PricingContent() {
                         }`}
                       />
 
-                      <div className="flex items-end justify-between gap-2 mb-3.5">
-                        <div>
-                          <p
-                            className={`text-[10px] font-bold uppercase tracking-[0.16em] ${
-                              isPop
-                                ? "text-amber-400"
-                                : "text-emerald-700 dark:text-emerald-400"
-                            }`}
-                          >
-                            {isBn ? "মোট প্যাক ভ্যালু" : "TOTAL CREDIT PASS"}
-                          </p>
-                          <p
-                            className={`text-lg font-extrabold mt-0.5 ${
-                              isPop ? "text-white" : "text-[var(--text-primary)]"
-                            }`}
-                          >
-                            {pkg.total_credits.toLocaleString()}{" "}
-                            {isBn ? "ক্রেডিট" : "Credits"}
-                          </p>
-                        </div>
-                        <span
-                          className={`text-[11px] font-semibold ${
-                            isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
-                          }`}
-                        >
-                          {isBn ? "মেয়াদহীন" : "Never expires"}
-                        </span>
-                      </div>
-
                       <button
                         onClick={() => handleSelectPackage(pkg)}
                         disabled={isLoadingThis || isEnterpriseMember}
-                        className={`w-full py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                        className={`w-full py-2.5 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                           isPop
                             ? "bg-emerald-500 hover:bg-emerald-400 text-[#0B1611]"
                             : "bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-90"
@@ -1233,20 +1204,18 @@ function PricingContent() {
                       >
                         {isLoadingThis ? (
                           <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            {isBn ? "গেটওয়ে খোলা হচ্ছে..." : "Opening SSLCommerz..."}
+                            <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                            <span>{isBn ? "গেটওয়ে খোলা হচ্ছে..." : "Opening..."}</span>
                           </>
                         ) : isEnterpriseMember ? (
-                          isBn ? (
-                            "অ্যাডমিন অনুমোদিত টপ-আপ"
-                          ) : (
-                            "Enterprise Admin Only"
-                          )
+                          <span>
+                            {isBn ? "অ্যাডমিন অনুমোদিত টপ-আপ" : "Enterprise Admin Only"}
+                          </span>
                         ) : (
                           <>
-                            <CreditCard className="w-4 h-4" />
-                            {isBn ? "SSLCommerz দিয়ে পে করুন" : "Pay with SSLCommerz"}
-                            <ArrowRight className="w-4 h-4" />
+                            <CreditCard className="w-4 h-4 shrink-0" />
+                            <span>{isBn ? "পেমেন্ট করুন" : "Pay Now"}</span>
+                            <ArrowRight className="w-4 h-4 shrink-0" />
                           </>
                         )}
                       </button>
