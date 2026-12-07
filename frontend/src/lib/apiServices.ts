@@ -1590,22 +1590,37 @@ export async function updateLawyerSettings(
 // PAYMENT TYPES & HOOKS (SSLCommerz Gateway)
 // ────────────────────────────────────────────────────────────────────────────
 
+export interface ServiceCostItem {
+  cost: number;
+  name: string;
+  name_bn: string;
+}
+
 export interface PaymentGatewayConfig {
   gateway: string;
   sslcommerz_configured: boolean;
   is_sandbox: boolean;
   supported_channels: string[];
+  service_costs?: {
+    chat_query?: ServiceCostItem;
+    contract_audit_personal?: ServiceCostItem;
+    contract_audit_enterprise?: ServiceCostItem;
+    pdf_export?: ServiceCostItem;
+    lawyer_verification?: ServiceCostItem;
+  };
 }
 
 export interface CreditPackage {
   id: number | string;
   name: string;
+  tier?: string | null;
   description: string;
   price_bdt: number;
   base_credits?: number;
   bonus_credits?: number;
   total_credits: number;
   credits: number;
+  applies_to?: string;
   badge_text?: string | null;
   is_popular?: boolean;
   features?: string[];
@@ -1702,12 +1717,14 @@ export async function listPackages(): Promise<CreditPackage[]> {
     return {
       id: pkg.id,
       name: pkg.name || "Credit Package",
+      tier: pkg.tier ?? null,
       description: pkg.description || "",
       price_bdt: pkg.price_bdt ?? 0,
       base_credits: pkg.base_credits,
       bonus_credits: pkg.bonus_credits,
       total_credits: credits,
       credits,
+      applies_to: pkg.applies_to ?? "ALL",
       badge_text: pkg.badge_text ?? (isPop ? "Most Popular" : null),
       is_popular: isPop,
       features: Array.isArray(pkg.features) ? pkg.features : undefined,

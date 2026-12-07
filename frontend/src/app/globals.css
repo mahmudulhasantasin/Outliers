@@ -93,6 +93,62 @@ html, body {
   border-radius: 1rem;
 }
 
+/* Two-zone ticket notch card system (seam-aligned half-width radial cutouts) */
+.ticket-shadow-wrap {
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.055));
+}
+
+.dark .ticket-shadow-wrap {
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.42));
+}
+
+.ticket-notch-top {
+  -webkit-mask-image:
+    radial-gradient(circle 9px at 0 100%, transparent 9px, #000 9.5px),
+    radial-gradient(circle 9px at 100% 100%, transparent 9px, #000 9.5px);
+  -webkit-mask-position: 0 0, 100% 0;
+  -webkit-mask-size: 50.5% 100%, 50.5% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image:
+    radial-gradient(circle 9px at 0 100%, transparent 9px, #000 9.5px),
+    radial-gradient(circle 9px at 100% 100%, transparent 9px, #000 9.5px);
+  mask-position: 0 0, 100% 0;
+  mask-size: 50.5% 100%, 50.5% 100%;
+  mask-repeat: no-repeat;
+}
+
+.ticket-notch-stub {
+  -webkit-mask-image:
+    radial-gradient(circle 9px at 0 0, transparent 9px, #000 9.5px),
+    radial-gradient(circle 9px at 100% 0, transparent 9px, #000 9.5px);
+  -webkit-mask-position: 0 0, 100% 0;
+  -webkit-mask-size: 50.5% 100%, 50.5% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image:
+    radial-gradient(circle 9px at 0 0, transparent 9px, #000 9.5px),
+    radial-gradient(circle 9px at 100% 0, transparent 9px, #000 9.5px);
+  mask-position: 0 0, 100% 0;
+  mask-size: 50.5% 100%, 50.5% 100%;
+  mask-repeat: no-repeat;
+}
+
+@media (min-width: 768px) {
+  .md-ticket-notch-top {
+    -webkit-mask-image:
+      radial-gradient(circle 9px at 0 100%, transparent 9px, #000 9.5px),
+      radial-gradient(circle 9px at 100% 100%, transparent 9px, #000 9.5px);
+    -webkit-mask-position: 0 0, 100% 0;
+    -webkit-mask-size: 50.5% 100%, 50.5% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-image:
+      radial-gradient(circle 9px at 0 100%, transparent 9px, #000 9.5px),
+      radial-gradient(circle 9px at 100% 100%, transparent 9px, #000 9.5px);
+    mask-position: 0 0, 100% 0;
+    mask-size: 50.5% 100%, 50.5% 100%;
+    mask-repeat: no-repeat;
+  }
+}
+
 .minimal-dock {
   background-color: var(--bg-card);
   border: 1px solid rgba(0, 0, 0, 0.08) !important;

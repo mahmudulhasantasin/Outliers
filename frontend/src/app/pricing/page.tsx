@@ -35,11 +35,17 @@ import {
   Coins,
   Copy,
   CreditCard,
+  FileText,
+  Infinity as InfinityIcon,
   Loader2,
   Lock,
+  MessageSquare,
   Phone,
   RefreshCw,
+  Scale,
+  ShieldCheck,
   Sparkles,
+  Users,
   X,
   XCircle,
 } from "lucide-react";
@@ -825,194 +831,493 @@ function PricingContent() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
-            {packages.map((pkg) => {
-              const isPop = Boolean(pkg.is_popular || pkg.badge_text);
-              const isLoadingThis = initiatingPkgId === pkg.id;
-              const perCredit =
-                pkg.total_credits > 0 ? (pkg.price_bdt / pkg.total_credits).toFixed(2) : "—";
-              const isExpanded = expandedMobilePkgId === pkg.id;
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 md:gap-6 items-stretch">
+              {packages.map((pkg) => {
+                const isPop = Boolean(pkg.is_popular);
+                const isLoadingThis = initiatingPkgId === pkg.id;
+                const isExpanded = expandedMobilePkgId === pkg.id;
+                const baseCredits = pkg.base_credits ?? 0;
+                const bonusCredits = pkg.bonus_credits ?? 0;
+                const hasBonus = bonusCredits > 0 && baseCredits > 0;
+                const isEnterprisePkg =
+                  String(pkg.applies_to || "").toUpperCase() === "ENTERPRISE" ||
+                  String(pkg.tier || "").toUpperCase() === "ENTERPRISE" ||
+                  isEnterpriseAdmin ||
+                  isEnterpriseMember;
 
-              return (
-                <div
-                  key={pkg.id}
-                  className={`minimal-card p-4 md:p-7 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
-                    isPop ? "ring-2 ring-emerald-500/50" : ""
-                  }`}
-                >
-                  {/* Mobile Compact Header (Mobile only) */}
+                const serviceCosts = gatewayConfig?.service_costs;
+                const chatCost = serviceCosts?.chat_query?.cost ?? 1;
+                const personalAuditCost = serviceCosts?.contract_audit_personal?.cost ?? 25;
+                const entAuditCost = serviceCosts?.contract_audit_enterprise?.cost ?? 50;
+                const pdfCost = serviceCosts?.pdf_export?.cost ?? 5;
+                const lawyerCost = serviceCosts?.lawyer_verification?.cost ?? 1500;
+
+                const auditCost = isEnterprisePkg ? entAuditCost : personalAuditCost;
+                const auditCount = Math.max(1, Math.floor(pkg.total_credits / auditCost));
+                const chatCount = Math.max(1, Math.floor(pkg.total_credits / chatCost));
+
+                const eyebrowLabel =
+                  pkg.badge_text ||
+                  (pkg.tier ? `${pkg.tier} PACK` : isEnterprisePkg ? "ENTERPRISE PACK" : "CREDIT PASS");
+
+                const cardFeatures: {
+                  icon: React.ComponentType<{ className?: string }>;
+                  text: string;
+                }[] = [
+                  {
+                    icon: Coins,
+                    text: hasBonus
+                      ? isBn
+                        ? `${baseCredits.toLocaleString()} বেস + ${bonusCredits.toLocaleString()} বোনাস (${pkg.total_credits.toLocaleString()} ক্রেডিট)`
+                        : `${baseCredits.toLocaleString()} base + ${bonusCredits.toLocaleString()} bonus (${pkg.total_credits.toLocaleString()} total)`
+                      : isBn
+                      ? `মোট ${pkg.total_credits.toLocaleString()}টি তাৎক্ষণিক ক্রেডিট`
+                      : `${pkg.total_credits.toLocaleString()} instant platform credits`,
+                  },
+                  {
+                    icon: ShieldCheck,
+                    text: isBn
+                      ? `সর্বোচ্চ ${auditCount.toLocaleString()}টি ${
+                          isEnterprisePkg ? "প্লেবুক চুক্তি অডিট" : "AI চুক্তি অডিট"
+                        } (${auditCost} ক্রেডিট/অডিট)`
+                      : `Up to ${auditCount.toLocaleString()} ${
+                          isEnterprisePkg ? "Playbook Audits" : "AI Contract Audits"
+                        } (${auditCost} cr/audit)`,
+                  },
+                  {
+                    icon: MessageSquare,
+                    text: isBn
+                      ? `সর্বোচ্চ ${chatCount.toLocaleString()}টি আইনি কপাইলট প্রশ্ন (${chatCost} ক্রেডিট/প্রশ্ন)`
+                      : `Up to ${chatCount.toLocaleString()} Legal Copilot Q&A (${chatCost} cr/query)`,
+                  },
+                ];
+
+                if (isEnterprisePkg) {
+                  cardFeatures.push({
+                    icon: Users,
+                    text: isBn
+                      ? `শেয়ার্ড টিম পুল, প্লেবুক ও ভল্ট (${
+                          pkg.total_credits >= 10000 ? "৫–১০+" : "সর্বোচ্চ ৫"
+                        } সদস্য)`
+                      : `Shared Team Pool, Playbooks & Vault (${
+                          pkg.total_credits >= 10000 ? "5–10+" : "up to 5"
+                        } seats)`,
+                  });
+                }
+
+                if (pkg.total_credits >= lawyerCost) {
+                  cardFeatures.push({
+                    icon: Scale,
+                    text: isBn
+                      ? `ভেরিফাইড অ্যাডভোকেট HITL রিভিউ (${lawyerCost.toLocaleString()} ক্রেডিট) ও PDF`
+                      : `Includes Verified Advocate Review (${lawyerCost.toLocaleString()} cr) & PDF`,
+                  });
+                } else {
+                  cardFeatures.push({
+                    icon: FileText,
+                    text: isBn
+                      ? `রেডলাইন DOCX ও PDF এক্সপোর্ট (${pdfCost} ক্রেডিট) + PII সুরক্ষা`
+                      : `Redlined DOCX & PDF Export (${pdfCost} cr) + PII Masking`,
+                  });
+                }
+
+                cardFeatures.push({
+                  icon: InfinityIcon,
+                  text: isBn
+                    ? "ক্রেডিটের মেয়াদ শেষ হয় না · তাৎক্ষণিক সচল"
+                    : "Credits never expire · Instant activation",
+                });
+
+                if (pkg.features && pkg.features.length > 0) {
+                  for (const customFeat of pkg.features) {
+                    if (customFeat && !cardFeatures.some((f) => f.text === customFeat)) {
+                      cardFeatures.push({ icon: Check, text: customFeat });
+                    }
+                  }
+                }
+
+                const cardSurface = isPop
+                  ? "bg-[#151816] dark:bg-[#121413] text-white"
+                  : "bg-[var(--bg-card)] text-[var(--text-primary)]";
+
+                return (
                   <div
-                    onClick={() => toggleMobilePkg(pkg.id)}
-                    className="flex items-center justify-between gap-3 cursor-pointer md:hidden select-none"
+                    key={pkg.id}
+                    className="ticket-shadow-wrap flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-base font-bold text-[var(--text-primary)]">
-                          {pkg.name}
-                        </h3>
-                        {pkg.badge_text && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
-                            <Sparkles className="w-2.5 h-2.5" />
-                            {pkg.badge_text}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-baseline gap-1.5 mt-0.5">
-                        <span className="text-lg font-extrabold text-[var(--text-primary)]">
-                          ৳{pkg.price_bdt.toLocaleString()}
-                        </span>
-                        <span className="text-[11px] font-medium text-[var(--text-muted)]">BDT</span>
-                        <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 ml-1">
-                          +{pkg.total_credits.toLocaleString()} {isBn ? "ক্রেডিট" : "Credits"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="w-8 h-8 rounded-full bg-[var(--text-primary)]/5 flex items-center justify-center text-[var(--text-muted)] shrink-0">
-                      <ChevronDown
-                        className={`w-4 h-4 transition-transform duration-200 ${
-                          isExpanded ? "rotate-180 text-[var(--text-primary)]" : ""
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Desktop Header (Desktop only) */}
-                  <div className="hidden md:block space-y-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                          {pkg.name}
-                        </h3>
-                        <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
-                          {pkg.description}
-                        </p>
-                      </div>
-                      {pkg.badge_text && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
-                          <Sparkles className="w-3 h-3" />
-                          {pkg.badge_text}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="pt-2 border-t border-black/5 dark:border-white/5">
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-3xl font-extrabold text-[var(--text-primary)]">
-                          ৳{pkg.price_bdt.toLocaleString()}
-                        </span>
-                        <span className="text-xs font-medium text-[var(--text-muted)]">BDT</span>
-                      </div>
-                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mt-1">
-                        +{pkg.total_credits.toLocaleString()}{" "}
-                        {isBn ? "মোট ক্রেডিট" : "Total Credits"} (৳{perCredit}/credit)
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Expandable Details on Mobile / Always visible on Desktop */}
-                  <div
-                    className={`${
-                      isExpanded
-                        ? "block pt-4 mt-3 border-t border-black/5 dark:border-white/5 md:mt-0 md:pt-0 md:border-0"
-                        : "hidden"
-                    } md:flex md:flex-col md:justify-between flex-1`}
-                  >
-                    {/* On mobile expanded: show description and per-credit rate */}
-                    <div className="md:hidden mb-2">
-                      <p className="text-xs text-[var(--text-muted)] leading-relaxed mb-2">
-                        {pkg.description}
-                      </p>
-                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                        ৳{perCredit} / {isBn ? "প্রতি ক্রেডিট" : "credit"}
-                      </p>
-                    </div>
-
-                    <ul className="space-y-2 pt-2 md:pt-4 text-xs text-[var(--text-muted)]">
-                      {pkg.base_credits != null && (
-                        <li className="flex items-center gap-2">
-                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                          <span>
-                            {pkg.base_credits.toLocaleString()}{" "}
-                            {isBn ? "বেস ক্রেডিট" : "base credits"}
-                            {pkg.bonus_credits && pkg.bonus_credits > 0
-                              ? ` + ${pkg.bonus_credits.toLocaleString()} ${
-                                  isBn ? "বোনাস" : "bonus"
-                                }`
-                              : ""}
-                          </span>
-                        </li>
-                      )}
-                      <li className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                        <span>
-                          {isBn
-                            ? "পেমেন্টের পর স্বয়ংক্রিয়ভাবে ক্রেডিট যুক্ত হবে"
-                            : "Instant automatic credit fulfillment"}
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                        <span>
-                          {isBn
-                            ? "ক্রেডিটের কোনো মেয়াদ শেষ হয় না"
-                            : "Credits never expire"}
-                        </span>
-                      </li>
-                    </ul>
-
-                    <button
-                      onClick={() => handleSelectPackage(pkg)}
-                      disabled={isLoadingThis || isEnterpriseMember}
-                      className={`mt-5 md:mt-6 w-full py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                        isPop
-                          ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                          : "bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-90"
+                    {/* Upper Ticket Body */}
+                    <div
+                      className={`p-4 md:p-7 flex-1 flex flex-col ${cardSurface} ${
+                        isExpanded
+                          ? "rounded-t-[1.25rem] ticket-notch-top"
+                          : "rounded-[1.25rem] md:rounded-t-[1.25rem] md:rounded-b-none md-ticket-notch-top"
                       }`}
                     >
-                      {isLoadingThis ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          {isBn ? "গেটওয়ে খোলা হচ্ছে..." : "Opening SSLCommerz..."}
-                        </>
-                      ) : isEnterpriseMember ? (
-                        isBn ? (
-                          "অ্যাডমিন অনুমোদিত টপ-আপ"
-                        ) : (
-                          "Enterprise Admin Only"
-                        )
-                      ) : (
-                        <>
-                          <CreditCard className="w-4 h-4" />
-                          {isBn ? "SSLCommerz দিয়ে পে করুন" : "Pay with SSLCommerz"}
-                          <ArrowRight className="w-4 h-4" />
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+                      {/* Mobile Compact Header (Mobile only) */}
+                      <div
+                        onClick={() => toggleMobilePkg(pkg.id)}
+                        className="flex items-center justify-between gap-3 cursor-pointer md:hidden select-none"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span
+                              className={`text-[10px] font-bold uppercase tracking-[0.16em] ${
+                                isPop
+                                  ? "text-amber-400"
+                                  : "text-emerald-700 dark:text-emerald-400"
+                              }`}
+                            >
+                              {eyebrowLabel}
+                            </span>
+                            {hasBonus && (
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                                  isPop
+                                    ? "bg-amber-400 text-[#151816]"
+                                    : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                }`}
+                              >
+                                +{bonusCredits.toLocaleString()} {isBn ? "বোনাস" : "Bonus"}
+                              </span>
+                            )}
+                          </div>
+                          <h3
+                            className={`text-base font-bold mt-1 ${
+                              isPop ? "text-white" : "text-[var(--text-primary)]"
+                            }`}
+                          >
+                            {pkg.name}
+                          </h3>
+                          <div className="flex items-baseline gap-1.5 mt-0.5">
+                            <span
+                              className={`text-xl font-extrabold ${
+                                isPop ? "text-white" : "text-[var(--text-primary)]"
+                              }`}
+                            >
+                              ৳{pkg.price_bdt.toLocaleString()}
+                            </span>
+                            <span
+                              className={`text-[11px] font-medium ${
+                                isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
+                              }`}
+                            >
+                              BDT
+                            </span>
+                            <span
+                              className={`text-xs font-semibold ml-1 ${
+                                isPop
+                                  ? "text-amber-400"
+                                  : "text-emerald-700 dark:text-emerald-300"
+                              }`}
+                            >
+                              · {pkg.total_credits.toLocaleString()}{" "}
+                              {isBn ? "ক্রেডিট" : "Credits"}
+                            </span>
+                          </div>
+                        </div>
 
-            {packages.length === 0 && (
-              <div className="col-span-full minimal-card p-8 text-center space-y-3 text-sm text-[var(--text-muted)]">
-                <p>
-                  {packagesError ||
-                    (isBn
-                      ? "এই মুহূর্তে কোনো সক্রিয় ক্রেডিট প্যাকেজ পাওয়া যায়নি।"
-                      : "No active credit packages available for your account tier right now.")}
-                </p>
-                {packagesError && (
-                  <button
-                    type="button"
-                    onClick={() => loadData(false)}
-                    disabled={isRefreshing}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-solid)] text-[var(--accent-contrast)] text-xs font-semibold hover:opacity-90 transition cursor-pointer disabled:opacity-50"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
-                    {isBn ? "আবার চেষ্টা করুন" : "Retry"}
-                  </button>
-                )}
+                        <div
+                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                            isPop
+                              ? "bg-white/10 text-neutral-300"
+                              : "bg-[var(--text-primary)]/5 text-[var(--text-muted)]"
+                          }`}
+                        >
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform duration-200 ${
+                              isExpanded ? "rotate-180" : ""
+                            }`}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Desktop Ticket Top Content */}
+                      <div className="hidden md:block space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] ${
+                              isPop
+                                ? "text-amber-400"
+                                : "text-emerald-700 dark:text-emerald-400"
+                            }`}
+                          >
+                            {isPop && <Sparkles className="w-3 h-3" />}
+                            {eyebrowLabel}
+                          </span>
+                          <span
+                            className={`text-[11px] font-semibold ${
+                              isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
+                            }`}
+                          >
+                            {pkg.name}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="flex items-baseline gap-1.5">
+                            <span
+                              className={`text-4xl font-extrabold tracking-tight ${
+                                isPop ? "text-white" : "text-[var(--text-primary)]"
+                              }`}
+                            >
+                              ৳{pkg.price_bdt.toLocaleString()}
+                            </span>
+                            <span
+                              className={`text-xs font-semibold ${
+                                isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
+                              }`}
+                            >
+                              BDT
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold ${
+                                isPop
+                                  ? "bg-amber-400 text-[#151816]"
+                                  : "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+                              }`}
+                            >
+                              {hasBonus
+                                ? `+${bonusCredits.toLocaleString()} ${isBn ? "বোনাস" : "Bonus"}`
+                                : `${pkg.total_credits.toLocaleString()} ${
+                                    isBn ? "ক্রেডিট" : "Credits"
+                                  }`}
+                            </span>
+
+                            {hasBonus ? (
+                              <div className="flex items-baseline gap-1.5 text-xs">
+                                <span
+                                  className={`line-through ${
+                                    isPop ? "text-neutral-500" : "text-[var(--text-muted)]/70"
+                                  }`}
+                                >
+                                  {baseCredits.toLocaleString()}
+                                </span>
+                                <span
+                                  className={`font-bold ${
+                                    isPop ? "text-white" : "text-[var(--text-primary)]"
+                                  }`}
+                                >
+                                  {pkg.total_credits.toLocaleString()}{" "}
+                                  {isBn ? "ক্রেডিট" : "credits"}
+                                </span>
+                              </div>
+                            ) : (
+                              <span
+                                className={`text-xs font-medium ${
+                                  isPop ? "text-neutral-300" : "text-[var(--text-muted)]"
+                                }`}
+                              >
+                                {isBn ? "তাৎক্ষণিক ক্রেডিট" : "Instant credits"}
+                              </span>
+                            )}
+                          </div>
+
+                          {pkg.description && (
+                            <p
+                              className={`text-xs mt-3 leading-relaxed ${
+                                isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
+                              }`}
+                            >
+                              {pkg.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Feature Rows (Expandable on Mobile / Always visible on Desktop) */}
+                      <div
+                        className={`${
+                          isExpanded
+                            ? "block pt-4 mt-3 border-t border-black/5 dark:border-white/10 md:mt-5 md:pt-0 md:border-0"
+                            : "hidden"
+                        } md:block md:mt-5`}
+                      >
+                        {pkg.description && (
+                          <p
+                            className={`md:hidden text-xs leading-relaxed mb-3 ${
+                              isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
+                            }`}
+                          >
+                            {pkg.description}
+                          </p>
+                        )}
+
+                        <ul
+                          className={`divide-y ${
+                            isPop
+                              ? "divide-white/10 border-t border-white/10"
+                              : "divide-black/6 dark:divide-white/8 border-t border-black/6 dark:border-white/8"
+                          }`}
+                        >
+                          {cardFeatures.map((feat, idx) => {
+                            const Icon = feat.icon;
+                            return (
+                              <li key={idx} className="py-2.5 flex items-center gap-3 text-xs">
+                                <span
+                                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
+                                    isPop
+                                      ? "bg-amber-400 text-[#151816]"
+                                      : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                  }`}
+                                >
+                                  <Icon className="w-3 h-3" />
+                                </span>
+                                <span
+                                  className={`leading-snug ${
+                                    isPop ? "text-neutral-200" : "text-[var(--text-primary)]/85"
+                                  }`}
+                                >
+                                  {feat.text}
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    </div>
+
+                    {/* Lower Perforated Ticket Stub (Expandable on Mobile / Always visible on Desktop) */}
+                    <div
+                      className={`${
+                        isExpanded ? "block" : "hidden"
+                      } md:block relative px-4 pb-4 pt-4 md:px-7 md:pb-7 md:pt-5 rounded-b-[1.25rem] ticket-notch-stub ${cardSurface}`}
+                    >
+                      {/* Dashed Tear Line stopping inside the side notches */}
+                      <div
+                        className={`absolute top-0 left-3.5 right-3.5 border-t border-dashed ${
+                          isPop ? "border-white/20" : "border-black/15 dark:border-white/15"
+                        }`}
+                      />
+
+                      <div className="flex items-end justify-between gap-2 mb-3.5">
+                        <div>
+                          <p
+                            className={`text-[10px] font-bold uppercase tracking-[0.16em] ${
+                              isPop
+                                ? "text-amber-400"
+                                : "text-emerald-700 dark:text-emerald-400"
+                            }`}
+                          >
+                            {isBn ? "মোট প্যাক ভ্যালু" : "TOTAL CREDIT PASS"}
+                          </p>
+                          <p
+                            className={`text-lg font-extrabold mt-0.5 ${
+                              isPop ? "text-white" : "text-[var(--text-primary)]"
+                            }`}
+                          >
+                            {pkg.total_credits.toLocaleString()}{" "}
+                            {isBn ? "ক্রেডিট" : "Credits"}
+                          </p>
+                        </div>
+                        <span
+                          className={`text-[11px] font-semibold ${
+                            isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
+                          }`}
+                        >
+                          {isBn ? "মেয়াদহীন" : "Never expires"}
+                        </span>
+                      </div>
+
+                      <button
+                        onClick={() => handleSelectPackage(pkg)}
+                        disabled={isLoadingThis || isEnterpriseMember}
+                        className={`w-full py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                          isPop
+                            ? "bg-emerald-500 hover:bg-emerald-400 text-[#0B1611]"
+                            : "bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-90"
+                        }`}
+                      >
+                        {isLoadingThis ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            {isBn ? "গেটওয়ে খোলা হচ্ছে..." : "Opening SSLCommerz..."}
+                          </>
+                        ) : isEnterpriseMember ? (
+                          isBn ? (
+                            "অ্যাডমিন অনুমোদিত টপ-আপ"
+                          ) : (
+                            "Enterprise Admin Only"
+                          )
+                        ) : (
+                          <>
+                            <CreditCard className="w-4 h-4" />
+                            {isBn ? "SSLCommerz দিয়ে পে করুন" : "Pay with SSLCommerz"}
+                            <ArrowRight className="w-4 h-4" />
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {packages.length === 0 && (
+                <div className="col-span-full minimal-card p-8 text-center space-y-3 text-sm text-[var(--text-muted)]">
+                  <p>
+                    {packagesError ||
+                      (isBn
+                        ? "এই মুহূর্তে কোনো সক্রিয় ক্রেডিট প্যাকেজ পাওয়া যায়নি।"
+                        : "No active credit packages available for your account tier right now.")}
+                  </p>
+                  {packagesError && (
+                    <button
+                      type="button"
+                      onClick={() => loadData(false)}
+                      disabled={isRefreshing}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-solid)] text-[var(--accent-contrast)] text-xs font-semibold hover:opacity-90 transition cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+                      {isBn ? "আবার চেষ্টা করুন" : "Retry"}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Credit Usage Transparency Strip */}
+            {packages.length > 0 && (
+              <div className="minimal-surface px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {isBn ? "সার্ভিস ক্রেডিট রেট:" : "Credit Usage Guide:"}
+                </span>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                  <span>
+                    {isBn ? "লিগ্যাল চ্যাট:" : "Copilot Chat:"}{" "}
+                    <strong className="text-[var(--text-primary)]">
+                      {gatewayConfig?.service_costs?.chat_query?.cost ?? 1}{" "}
+                      {isBn ? "ক্রেডিট" : "cr"}
+                    </strong>
+                  </span>
+                  <span>
+                    {isBn ? "চুক্তি অডিট:" : "Contract Audit:"}{" "}
+                    <strong className="text-[var(--text-primary)]">
+                      {isEnterpriseAdmin || isEnterpriseMember
+                        ? gatewayConfig?.service_costs?.contract_audit_enterprise?.cost ?? 50
+                        : gatewayConfig?.service_costs?.contract_audit_personal?.cost ?? 25}{" "}
+                      {isBn ? "ক্রেডিট" : "cr"}
+                    </strong>
+                  </span>
+                  <span>
+                    {isBn ? "PDF এক্সপোর্ট:" : "PDF Export:"}{" "}
+                    <strong className="text-[var(--text-primary)]">
+                      {gatewayConfig?.service_costs?.pdf_export?.cost ?? 5}{" "}
+                      {isBn ? "ক্রেডিট" : "cr"}
+                    </strong>
+                  </span>
+                  <span>
+                    {isBn ? "অ্যাডভোকেট রিভিউ (HITL):" : "Advocate Review:"}{" "}
+                    <strong className="text-[var(--text-primary)]">
+                      {(
+                        gatewayConfig?.service_costs?.lawyer_verification?.cost ?? 1500
+                      ).toLocaleString()}{" "}
+                      {isBn ? "ক্রেডিট" : "cr"}
+                    </strong>
+                  </span>
+                </div>
               </div>
             )}
           </div>
