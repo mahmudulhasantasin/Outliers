@@ -1307,7 +1307,13 @@ export default function CopilotPage() {
         </div>
       )}
 
-      <div className="h-[calc(100dvh-8.75rem)] md:h-[calc(100vh-2.75rem)] max-w-5xl mx-auto flex flex-col min-h-0 font-sans">
+      <div
+        className={`h-[calc(100dvh-8.75rem)] md:h-[calc(100vh-2.75rem)] flex flex-col min-h-0 font-sans ${
+          statuteModal
+            ? "md:max-w-[calc(100%_-_clamp(320px,34vw,460px)_-_1rem)]"
+            : "max-w-5xl mx-auto"
+        }`}
+      >
         {/* ─── Mobile Only: Sticky Floating Actions (History & New Chat) ─── */}
         <div className="md:hidden fixed top-4 left-4 z-40 flex items-center gap-1 p-1 rounded-full bg-(--bg-card) border border-(--text-primary)/10 shadow-lg">
           <button
@@ -1819,22 +1825,24 @@ export default function CopilotPage() {
         </footer>
       </div>
 
-      {/* ─── Live RAG Statute Popup Modal / Mobile Bottom Sheet ─── */}
+      {/* ─── Live RAG Statute Viewer: Right Side Panel (desktop) / Bottom Sheet (mobile) ─── */}
       {statuteModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4"
-          onClick={() => {
-            statuteLookupAbortRef.current?.abort();
-            setStatuteModal(null);
-          }}
-        >
+        <>
+          {/* Mobile dim backdrop — hidden on desktop so chat stays interactive beside the panel */}
+          <div
+            className="md:hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs"
+            onClick={() => {
+              statuteLookupAbortRef.current?.abort();
+              setStatuteModal(null);
+            }}
+          />
           <div
             role="dialog"
-            aria-modal="true"
-            className="w-full sm:max-w-2xl max-h-[88dvh] sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl bg-(--bg-card) border border-(--text-primary)/15 shadow-2xl flex flex-col overflow-hidden"
+            aria-labelledby="statute-panel-title"
+            className="statute-panel-in fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] rounded-t-3xl bg-(--bg-card) border-t border-(--text-primary)/15 shadow-2xl flex flex-col overflow-hidden md:top-0 md:right-0 md:left-auto md:w-[clamp(320px,34vw,460px)] md:max-h-none md:rounded-none md:border-t-0 md:border-l md:border-(--text-primary)/12 md:shadow-none"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
+            {/* Panel Header */}
             <div className="shrink-0 px-5 pt-4 pb-3.5 border-b border-(--text-primary)/10 flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -1855,7 +1863,7 @@ export default function CopilotPage() {
                   </span>
                 </div>
 
-                <h2 className="text-base sm:text-lg font-semibold text-(--text-primary) leading-snug wrap-break-word">
+                <h2 id="statute-panel-title" className="text-base sm:text-lg font-semibold text-(--text-primary) leading-snug wrap-break-word">
                   {statuteModal.data?.title &&
                   statuteModal.data.title !== "Statutory Provision"
                     ? statuteModal.data.title
@@ -1886,7 +1894,7 @@ export default function CopilotPage() {
               </button>
             </div>
 
-            {/* Modal Body */}
+            {/* Panel Body */}
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
               {/* Why Cited / AI Context */}
               {(statuteModal.citation.summary || statuteModal.citation.relevance) && (
@@ -1977,7 +1985,7 @@ export default function CopilotPage() {
               </div>
             </div>
 
-            {/* Modal Footer */}
+            {/* Panel Footer */}
             <div className="shrink-0 px-5 py-3.5 border-t border-(--text-primary)/10 bg-(--bg-surface)/60 flex flex-wrap items-center justify-between gap-2.5">
               <a
                 href={
@@ -1999,8 +2007,12 @@ export default function CopilotPage() {
                 onClick={() => {
                   const act = statuteModal.data?.act || statuteModal.citation.act;
                   const sec = statuteModal.data?.section || statuteModal.citation.sectionNumber;
-                  statuteLookupAbortRef.current?.abort();
-                  setStatuteModal(null);
+                  // On desktop the statute viewer stays open as a side panel so the
+                  // chat response can be read next to it; only dismiss the mobile sheet.
+                  if (window.matchMedia("(max-width: 767px)").matches) {
+                    statuteLookupAbortRef.current?.abort();
+                    setStatuteModal(null);
+                  }
                   const secDisplay = /^(sec|art|ধারা|অনুচ্ছেদ)/i.test(sec) ? sec : `Section ${sec}`;
                   const followPrompt = isBn
                     ? `${act}-এর ${formatSectionPillLabel(sec, true)} সহজ বাংলায় বাস্তব উদাহরণসহ বুঝিয়ে বলুন।`
@@ -2016,7 +2028,7 @@ export default function CopilotPage() {
               </button>
             </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* ─── History Slide-Over Drawer (Gemini Layout: Brand Logo, Search & Close on Top, New Chat Full Width, then History) ─── */}

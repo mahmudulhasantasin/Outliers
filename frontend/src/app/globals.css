@@ -392,3 +392,40 @@ html, body {
 
 
 
+
+/* ─── Copilot statute viewer: right side panel (desktop) / bottom sheet (mobile) ─── */
+@keyframes statute-panel-mobile-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes statute-panel-desktop-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.statute-panel-in {
+  animation: statute-panel-mobile-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  .statute-panel-in {
+    animation: statute-panel-desktop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statute-panel-in {
+    animation: none;
+  }
+}
