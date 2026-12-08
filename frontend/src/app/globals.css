@@ -406,7 +406,7 @@ html, body {
 @keyframes statute-panel-desktop-in {
   from {
     opacity: 0;
-    transform: translateX(28px);
+    transform: translateX(48px);
   }
   to {
     opacity: 1;
@@ -414,18 +414,50 @@ html, body {
   }
 }
 
+@keyframes drawer-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes panel-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .statute-panel-in {
-  animation: statute-panel-mobile-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: statute-panel-mobile-in 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.drawer-panel-in {
+  animation: drawer-panel-in 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.panel-backdrop-in {
+  animation: panel-backdrop-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (min-width: 768px) {
   .statute-panel-in {
-    animation: statute-panel-desktop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: statute-panel-desktop-in 0.38s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .statute-panel-in {
+  .statute-panel-in,
+  .drawer-panel-in,
+  .panel-backdrop-in {
     animation: none;
   }
 }
