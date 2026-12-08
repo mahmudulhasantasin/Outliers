@@ -950,8 +950,8 @@ function PricingContent() {
                     <div
                       className={`p-4 md:p-7 flex-1 flex flex-col ${cardSurface} ${
                         isExpanded
-                          ? "rounded-t-[1.25rem] ticket-notch-top"
-                          : "rounded-[1.25rem] md:rounded-t-[1.25rem] md:rounded-b-none md-ticket-notch-top"
+                          ? "rounded-t-[1.25rem] ticket-notch-top md:rounded-[1.25rem]"
+                          : "rounded-[1.25rem]"
                       }`}
                     >
                       {/* Mobile Compact Header (Mobile only) */}
@@ -1032,26 +1032,32 @@ function PricingContent() {
                         </div>
                       </div>
 
-                      {/* Desktop Ticket Top Content */}
-                      <div className="hidden md:block space-y-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] ${
-                              isPop
-                                ? "text-amber-400"
-                                : "text-emerald-700 dark:text-emerald-400"
-                            }`}
-                          >
-                            {isPop && <Sparkles className="w-3 h-3" />}
-                            {eyebrowLabel}
-                          </span>
-                          <span
-                            className={`text-[11px] font-semibold ${
-                              isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
-                            }`}
-                          >
-                            {pkg.name}
-                          </span>
+                      {/* Desktop Card Top Content */}
+                      <div className="hidden md:block space-y-5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3
+                              className={`text-base font-bold tracking-tight ${
+                                isPop ? "text-white" : "text-[var(--text-primary)]"
+                              }`}
+                            >
+                              {pkg.name}
+                            </h3>
+                            {pkg.description && (
+                              <p
+                                className={`text-xs mt-1 leading-relaxed ${
+                                  isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
+                                }`}
+                              >
+                                {pkg.description}
+                              </p>
+                            )}
+                          </div>
+                          {isPop && (
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-white/10 text-neutral-200 shrink-0">
+                              {eyebrowLabel}
+                            </span>
+                          )}
                         </div>
 
                         <div>
@@ -1064,68 +1070,52 @@ function PricingContent() {
                               ৳{pkg.price_bdt.toLocaleString()}
                             </span>
                             <span
-                              className={`text-xs font-semibold ${
+                              className={`text-xs font-medium ${
                                 isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
                               }`}
                             >
-                              BDT
+                              / {pkg.total_credits.toLocaleString()} {isBn ? "ক্রেডিট" : "credits"}
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-2 mt-2.5">
-                            <span
-                              className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold ${
-                                isPop
-                                  ? "bg-amber-400 text-[#151816]"
-                                  : "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
-                              }`}
-                            >
-                              {hasBonus
-                                ? `+${bonusCredits.toLocaleString()} ${isBn ? "বোনাস" : "Bonus"}`
-                                : `${pkg.total_credits.toLocaleString()} ${
-                                    isBn ? "ক্রেডিট" : "Credits"
-                                  }`}
-                            </span>
-
-                            {hasBonus ? (
-                              <div className="flex items-baseline gap-1.5 text-xs">
-                                <span
-                                  className={`line-through ${
-                                    isPop ? "text-neutral-500" : "text-[var(--text-muted)]/70"
-                                  }`}
-                                >
-                                  {baseCredits.toLocaleString()}
-                                </span>
-                                <span
-                                  className={`font-bold ${
-                                    isPop ? "text-white" : "text-[var(--text-primary)]"
-                                  }`}
-                                >
-                                  {pkg.total_credits.toLocaleString()}{" "}
-                                  {isBn ? "ক্রেডিট" : "credits"}
-                                </span>
-                              </div>
-                            ) : (
-                              <span
-                                className={`text-xs font-medium ${
-                                  isPop ? "text-neutral-300" : "text-[var(--text-muted)]"
-                                }`}
-                              >
-                                {isBn ? "তাৎক্ষণিক ক্রেডিট" : "Instant credits"}
-                              </span>
-                            )}
-                          </div>
-
-                          {pkg.description && (
+                          {hasBonus && (
                             <p
-                              className={`text-xs mt-3 leading-relaxed ${
-                                isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
+                              className={`text-xs mt-1.5 font-medium ${
+                                isPop ? "text-neutral-300" : "text-[var(--text-muted)]"
                               }`}
                             >
-                              {pkg.description}
+                              {isBn
+                                ? `${baseCredits.toLocaleString()} বেস + ${bonusCredits.toLocaleString()} বোনাস`
+                                : `${baseCredits.toLocaleString()} base + ${bonusCredits.toLocaleString()} bonus`}
                             </p>
                           )}
                         </div>
+
+                        <button
+                          onClick={() => handleSelectPackage(pkg)}
+                          disabled={isLoadingThis || isEnterpriseMember}
+                          className={`w-full py-2.5 px-5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                            isPop
+                              ? "bg-white hover:bg-neutral-200 text-[#151816]"
+                              : "bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-90"
+                          }`}
+                        >
+                          {isLoadingThis ? (
+                            <>
+                              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                              <span>{isBn ? "গেটওয়ে খোলা হচ্ছে..." : "Opening..."}</span>
+                            </>
+                          ) : isEnterpriseMember ? (
+                            <span>
+                              {isBn ? "অ্যাডমিন অনুমোদিত টপ-আপ" : "Enterprise Admin Only"}
+                            </span>
+                          ) : (
+                            <>
+                              <span>{isBn ? "পেমেন্ট করুন" : "Pay Now"}</span>
+                              <ArrowRight className="w-4 h-4 shrink-0" />
+                            </>
+                          )}
+                        </button>
                       </div>
 
                       {/* Feature Rows (Expandable on Mobile / Always visible on Desktop) */}
@@ -1146,59 +1136,48 @@ function PricingContent() {
                           </p>
                         )}
 
-                        <ul
-                          className={`divide-y ${
+                        <div
+                          className={`rounded-2xl p-4 md:p-5 ${
                             isPop
-                              ? "divide-white/10 border-t border-white/10"
-                              : "divide-black/6 dark:divide-white/8 border-t border-black/6 dark:border-white/8"
+                              ? "bg-white/[0.06]"
+                              : "bg-black/[0.03] dark:bg-white/[0.04]"
                           }`}
                         >
-                          {cardFeatures.map((feat, idx) => {
-                            const Icon = feat.icon;
-                            return (
-                              <li key={idx} className="py-2.5 flex items-center gap-3 text-xs">
-                                <span
-                                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
-                                    isPop
-                                      ? "bg-amber-400 text-[#151816]"
-                                      : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                          <ul className="space-y-2.5">
+                            {cardFeatures.map((feat, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5 text-xs">
+                                <Check
+                                  className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
+                                    isPop ? "text-neutral-300" : "text-[var(--text-muted)]"
                                   }`}
-                                >
-                                  <Icon className="w-3 h-3" />
-                                </span>
+                                />
                                 <span
                                   className={`leading-snug ${
-                                    isPop ? "text-neutral-200" : "text-[var(--text-primary)]/85"
+                                    isPop ? "text-neutral-200" : "text-[var(--text-primary)]/80"
                                   }`}
                                 >
                                   {feat.text}
                                 </span>
                               </li>
-                            );
-                          })}
-                        </ul>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Lower Perforated Ticket Stub (Expandable on Mobile / Always visible on Desktop) */}
+                    {/* Mobile CTA Footer */}
                     <div
                       className={`${
                         isExpanded ? "block" : "hidden"
-                      } md:block relative px-4 py-3.5 md:px-7 md:py-5 rounded-b-[1.25rem] ticket-notch-stub ${cardSurface}`}
+                      } md:hidden relative px-4 py-3.5 rounded-b-[1.25rem] ${cardSurface}`}
                     >
-                      {/* Dashed Tear Line stopping inside the side notches */}
-                      <div
-                        className={`absolute top-0 left-3.5 right-3.5 border-t border-dashed ${
-                          isPop ? "border-white/20" : "border-black/15 dark:border-white/15"
-                        }`}
-                      />
 
                       <button
                         onClick={() => handleSelectPackage(pkg)}
                         disabled={isLoadingThis || isEnterpriseMember}
-                        className={`w-full py-2.5 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                        className={`w-full py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                           isPop
-                            ? "bg-emerald-500 hover:bg-emerald-400 text-[#0B1611]"
+                            ? "bg-white hover:bg-neutral-200 text-[#151816]"
                             : "bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-90"
                         }`}
                       >
