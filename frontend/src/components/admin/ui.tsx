@@ -8,12 +8,12 @@ import { X, Search, CheckCheck } from "lucide-react";
 // Ink/paper tokens from globals.css; semantic color ONLY via --status-risk-*.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const HAIRLINE = "border-(--text-primary)/10";
+export const HAIRLINE = "border-(--text-primary)/8";
 
 // ─── Card ────────────────────────────────────────────────────────────────────
 export function AdminCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border ${HAIRLINE} bg-(--bg-card) shadow-sm ${className}`}>
+    <div className={`rounded-2xl border ${HAIRLINE} bg-(--bg-card) shadow-[0_2px_12px_rgba(0,0,0,0.03)] ${className}`}>
       {children}
     </div>
   );
@@ -46,18 +46,19 @@ export function SectionHeading({ title, sub, count }: { title: string; sub?: str
 }
 
 // ─── Stat tile ───────────────────────────────────────────────────────────────
-export function StatTile({ label, value, sub, prefix = "", icon: Icon }: {
+export function StatTile({ label, value, sub, prefix = "", icon: Icon, iconTone = "bg-(--bg-surface) text-(--text-muted)" }: {
   label: string;
   value: number;
   sub?: string;
   prefix?: string;
   icon: React.ElementType;
+  iconTone?: string;
 }) {
   return (
-    <div className={`p-5 rounded-2xl border ${HAIRLINE} bg-(--bg-card) hover:shadow-md transition-shadow duration-300`}>
+    <div className={`p-5 rounded-2xl border ${HAIRLINE} bg-(--bg-card) shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md transition-shadow duration-300`}>
       <div className="flex items-start justify-between mb-3">
         <Eyebrow>{label}</Eyebrow>
-        <div className="p-1.5 rounded-lg bg-(--bg-surface) border border-(--text-primary)/8 text-(--text-muted)">
+        <div className={`p-1.5 rounded-lg border border-(--text-primary)/8 ${iconTone}`}>
           <Icon className="w-3.5 h-3.5" />
         </div>
       </div>
@@ -69,7 +70,7 @@ export function StatTile({ label, value, sub, prefix = "", icon: Icon }: {
   );
 }
 
-// ─── Status pill — monochrome with a single semantic dot ─────────────────────
+// ─── Status pill — light pastel tint with semantic dot ───────────────────────
 type Tone = "neutral" | "good" | "warn" | "bad";
 const toneDot: Record<Tone, string> = {
   neutral: "bg-(--text-muted)",
@@ -77,16 +78,16 @@ const toneDot: Record<Tone, string> = {
   warn:    "bg-(--status-risk-med)",
   bad:     "bg-(--status-risk-high)",
 };
-const toneText: Record<Tone, string> = {
-  neutral: "text-(--text-muted)",
-  good:    "text-(--text-primary)",
-  warn:    "text-(--text-primary)",
-  bad:     "text-(--text-primary)",
+const toneSurface: Record<Tone, string> = {
+  neutral: "bg-(--bg-surface) border-(--text-primary)/10 text-(--text-muted)",
+  good:    "bg-emerald-500/8 border-emerald-500/20 text-emerald-800 dark:text-emerald-300",
+  warn:    "bg-amber-500/10 border-amber-500/25 text-amber-800 dark:text-amber-300",
+  bad:     "bg-rose-500/10 border-rose-500/25 text-rose-800 dark:text-rose-300",
 };
 
 export function StatusPill({ label, tone = "neutral", pulse = false }: { label: string; tone?: Tone; pulse?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold border ${HAIRLINE} bg-(--bg-surface) ${toneText[tone]}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${toneSurface[tone]}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${toneDot[tone]} ${pulse ? "animate-pulse" : ""}`} />
       {label}
     </span>
@@ -113,7 +114,7 @@ export function MonoChip({ children, className = "" }: { children: React.ReactNo
 // ─── Buttons ─────────────────────────────────────────────────────────────────
 type ButtonVariant = "solid" | "outline" | "ghost" | "danger";
 const buttonVariants: Record<ButtonVariant, string> = {
-  solid:   "bg-(--text-primary) text-(--bg-primary) hover:opacity-90 shadow-sm",
+  solid:   "bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90 shadow-sm",
   outline: "border border-(--text-primary)/15 bg-(--bg-card) text-(--text-primary) hover:bg-(--bg-surface)",
   ghost:   "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5",
   danger:  "border border-(--status-risk-high)/30 text-(--status-risk-high) hover:bg-(--status-risk-high)/10",
@@ -294,15 +295,26 @@ export function DetailGrid({ children, cols = 2 }: { children: React.ReactNode; 
   );
 }
 
-// ─── Role badge — monochrome ─────────────────────────────────────────────────
+// ─── Role badge — tonal hierarchy within monochrome legal system ─────────────
 export function RoleBadge({ role }: { role: string }) {
   const r = (role || "").toUpperCase();
   const label =
     r === "ENTERPRISE_ADMIN" ? "ENT. ADMIN" :
     r === "ENTERPRISE_MEMBER" ? "ENT. MEMBER" :
     r || "—";
+
+  const toneClass =
+    r === "ADMIN"
+      ? "bg-(--accent-solid) text-(--accent-contrast) border-transparent"
+      : r === "LAWYER"
+      ? "bg-(--bg-surface) border-(--text-primary)/28 text-(--text-primary)"
+      : r === "ENTERPRISE_ADMIN" || r === "ENTERPRISE_MEMBER"
+      ? "bg-(--bg-surface)/70 border-(--text-primary)/20 text-(--text-primary)"
+      : "border-(--text-primary)/15 text-(--text-muted)";
+
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider border border-(--text-primary)/15 text-(--text-muted) uppercase">
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider border uppercase ${toneClass}`}>
+      {r === "LAWYER" && <span className="w-1.5 h-1.5 rounded-full bg-(--status-risk-low)" />}
       {label}
     </span>
   );

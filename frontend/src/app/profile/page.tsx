@@ -149,7 +149,8 @@ export default function ProfilePage() {
     }
   };
   
-  // [UPDATED] FIX: Separate Admin and Member logic
+  // [UPDATED] FIX: Separate System Admin, Enterprise Admin, and Member logic
+  const isSystemAdmin = String(user.role).toUpperCase() === "ADMIN";
   const isEnterpriseAdmin =
     String(user.role).toLowerCase() === "enterprise_admin" ||
     Boolean(user.enterpriseProfile && !user.enterpriseProfile.isTeamMember);
@@ -433,7 +434,12 @@ export default function ProfilePage() {
               </h2>
               <div className="flex items-center gap-2 flex-wrap text-xs text-(--text-muted) mt-1">
                 {/* Role Pill */}
-                {isLawyer ? (
+                {isSystemAdmin ? (
+                  <span className="inline-flex items-center gap-1 font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5 rounded-full border border-emerald-500/25">
+                    <ShieldCheck className="w-3 h-3" />
+                    <span>{isBn ? "সিস্টেম অ্যাডমিন" : "System Admin"}</span>
+                  </span>
+                ) : isLawyer ? (
                   <span className="inline-flex items-center gap-1 font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2.5 py-0.5 rounded-full border border-indigo-500/20">
                     <Gavel className="w-3 h-3" />
                     <span>{isBn ? (verificationStatus === "verified" ? "নিবন্ধিত আইনজীবী" : "আইনজীবী (ভেরিফিকেশন পেন্ডিং)") : (verificationStatus === "verified" ? "Lawyer" : "Lawyer (Pending Verification)")}</span>
@@ -489,22 +495,30 @@ export default function ProfilePage() {
 
         {/* ── 2. KEY STATS & ACTIVITY HUB (HIGH VALUE UX) ── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Card 1: Balance / Earnings */}
+          {/* Card 1: Balance / Earnings / Admin Portal */}
           <div className="p-5 rounded-2xl border border-(--text-primary)/10 bg-(--bg-card) shadow-xs flex flex-col justify-between space-y-3">
             <div className="flex items-center justify-between text-neutral-500">
               <span className="text-xs font-medium uppercase tracking-wider">
-                {isLawyer
+                {isSystemAdmin
+                  ? isBn ? "সিস্টেম কন্ট্রোল" : "Platform Control"
+                  : isLawyer
                   ? isBn ? "উপার্জন ও পে-আউট" : "Earnings & Payouts"
                   : balanceLabel}
               </span>
-              <Coins className="w-4 h-4 text-amber-500" />
+              {isSystemAdmin ? <ShieldCheck className="w-4 h-4 text-emerald-500" /> : <Coins className="w-4 h-4 text-amber-500" />}
             </div>
             <div>
               <p className="text-2xl font-mono font-bold text-(--text-primary)">
-                {isLawyer ? (isBn ? "সক্রিয় পোর্টাল" : "Active Hub") : displayBalance}
+                {isSystemAdmin
+                  ? (isBn ? "সুপার অ্যাডমিন" : "Super Admin")
+                  : isLawyer
+                  ? (isBn ? "সক্রিয় পোর্টাল" : "Active Hub")
+                  : displayBalance}
               </p>
               <p className="text-[11px] text-(--text-muted) mt-0.5">
-                {isLawyer
+                {isSystemAdmin
+                  ? isBn ? "রাজস্ব, আইনজীবী, ইউজার ও SLA ম্যানেজমেন্ট" : "Revenue, lawyers, users & SLA operations"
+                  : isLawyer
                   ? isBn ? "পেআউট ও আয়ের হিসাব (bKash / Nagad / Bank)" : "Multi-channel payout & earnings ledger"
                   : balanceDesc}
               </p>
@@ -512,7 +526,9 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => {
-                if (isPendingEnterpriseAdmin) {
+                if (isSystemAdmin) {
+                  router.push("/admin");
+                } else if (isPendingEnterpriseAdmin) {
                   router.push("/enterprise/pending");
                 } else if (isLawyer) {
                   router.push(verificationStatus === "verified" ? "/lawyer/archive" : "/lawyer/pending");
@@ -522,16 +538,26 @@ export default function ProfilePage() {
               }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-(--accent-solid) hover:underline cursor-pointer pt-1"
             >
-              <span>{isPendingEnterpriseAdmin ? (isBn ? "ভেরিফিকেশন স্ট্যাটাস" : "View Status") : isLawyer ? (isBn ? "উপার্জন ও উত্তোলন" : "View Earnings") : topUpLabel}</span>
+              <span>
+                {isSystemAdmin
+                  ? (isBn ? "অ্যাডমিন প্যানেল খুলুন" : "Open Control Panel")
+                  : isPendingEnterpriseAdmin
+                  ? (isBn ? "ভেরিফিকেশন স্ট্যাটাস" : "View Status")
+                  : isLawyer
+                  ? (isBn ? "উপার্জন ও উত্তোলন" : "View Earnings")
+                  : topUpLabel}
+              </span>
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
 
-          {/* Card 2: Contract Audits / Sealed Contracts */}
+          {/* Card 2: Contract Audits / Sealed Contracts / System Health */}
           <div className="p-5 rounded-2xl border border-(--text-primary)/10 bg-(--bg-card) shadow-xs flex flex-col justify-between space-y-3">
             <div className="flex items-center justify-between text-neutral-500">
               <span className="text-xs font-medium uppercase tracking-wider">
-                {isPendingEnterpriseAdmin
+                {isSystemAdmin
+                  ? isBn ? "AI ও সিস্টেম হেলথ" : "AI & System Health"
+                  : isPendingEnterpriseAdmin
                   ? isBn ? "এন্টারপ্রাইজ চুক্তি" : "Enterprise Contracts"
                   : isLawyer
                   ? isBn ? "সিলমোহরকৃত চুক্তি" : "Sealed Contracts"
@@ -541,10 +567,16 @@ export default function ProfilePage() {
             </div>
             <div>
               <p className="text-2xl font-mono font-bold text-(--text-primary)">
-                {isPendingEnterpriseAdmin ? "0" : (auditCount !== null ? auditCount : "0")}
+                {isSystemAdmin
+                  ? (isBn ? "লাইভ" : "Telemetry")
+                  : isPendingEnterpriseAdmin
+                  ? "0"
+                  : (auditCount !== null ? auditCount : "0")}
               </p>
               <p className="text-[11px] text-(--text-muted) mt-0.5">
-                {isPendingEnterpriseAdmin
+                {isSystemAdmin
+                  ? isBn ? "DB, Qdrant, LLM ও ক্রন হেলথ চেক" : "DB, Qdrant, LLM latency & cron probes"
+                  : isPendingEnterpriseAdmin
                   ? isBn ? "অনুমোদনের পর টিম অডিট দৃশ্যমান হবে" : "Team audits visible once approved"
                   : isLawyer
                   ? isBn ? "আইনগতভাবে অনুমোদিত চুক্তিপত্র" : "Statutorily sealed memos"
@@ -554,7 +586,9 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => {
-                if (isPendingEnterpriseAdmin) {
+                if (isSystemAdmin) {
+                  router.push("/admin/health");
+                } else if (isPendingEnterpriseAdmin) {
                   router.push("/enterprise/pending");
                 } else if (isLawyer) {
                   router.push(verificationStatus === "verified" ? "/lawyer/archive" : "/lawyer/pending");
@@ -564,22 +598,32 @@ export default function ProfilePage() {
               }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-(--text-primary) hover:underline cursor-pointer pt-1"
             >
-              <span>{isPendingEnterpriseAdmin ? (isBn ? "স্ট্যাটাস দেখুন" : "View Status") : (isBn ? "আর্কাইভ দেখুন" : "View archive")}</span>
+              <span>
+                {isSystemAdmin
+                  ? (isBn ? "সিস্টেম হেলথ দেখুন" : "View System Health")
+                  : isPendingEnterpriseAdmin
+                  ? (isBn ? "স্ট্যাটাস দেখুন" : "View Status")
+                  : (isBn ? "আর্কাইভ দেখুন" : "View archive")}
+              </span>
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
 
-          {/* Card 3: Consultations / Review Queue */}
+          {/* Card 3: Consultations / Review Queue / Audit Logs */}
           <div className="p-5 rounded-2xl border border-(--text-primary)/10 bg-(--bg-card) shadow-xs flex flex-col justify-between space-y-3">
             <div className="flex items-center justify-between text-neutral-500">
               <span className="text-xs font-medium uppercase tracking-wider">
-                {isPendingEnterpriseAdmin
+                {isSystemAdmin
+                  ? isBn ? "অডিট ও নিরাপত্তা" : "Audit & Security"
+                  : isPendingEnterpriseAdmin
                   ? isBn ? "এন্টারপ্রাইজ ওয়ার্কস্পেস" : "Enterprise Workspace"
                   : isLawyer
                   ? isBn ? "রিভিউ কিউ ও কাজ" : "Review Station"
                   : isBn ? "কপাইলট সেশন" : "Legal Sessions"}
               </span>
-              {isLawyer ? (
+              {isSystemAdmin ? (
+                <Lock className="w-4 h-4 text-emerald-500" />
+              ) : isLawyer ? (
                 <Inbox className="w-4 h-4 text-purple-500" />
               ) : isPendingEnterpriseAdmin ? (
                 <Building2 className="w-4 h-4 text-purple-500" />
@@ -589,10 +633,18 @@ export default function ProfilePage() {
             </div>
             <div>
               <p className="text-2xl font-mono font-bold text-(--text-primary)">
-                {isPendingEnterpriseAdmin ? "—" : isLawyer ? (isBn ? "পেন্ডিং তালিকা" : "Review Queue") : (chatCount !== null ? chatCount : "—")}
+                {isSystemAdmin
+                  ? (isBn ? "অডিট ট্রেইল" : "Audit Trail")
+                  : isPendingEnterpriseAdmin
+                  ? "—"
+                  : isLawyer
+                  ? (isBn ? "পেন্ডিং তালিকা" : "Review Queue")
+                  : (chatCount !== null ? chatCount : "—")}
               </p>
               <p className="text-[11px] text-(--text-muted) mt-0.5">
-                {isPendingEnterpriseAdmin
+                {isSystemAdmin
+                  ? isBn ? "অ্যাডমিন ও সিকিউরিটি ইভেন্ট লগ" : "Immutable admin & security logs"
+                  : isPendingEnterpriseAdmin
                   ? isBn ? "অ্যাডমিন অনুমোদন সম্পন্ন হলে আনলক হবে" : "Unlocks once approved by admin"
                   : isLawyer
                   ? isBn ? "নতুন ক্লায়েন্ট চুক্তি পর্যালোচনা" : "Pending client contracts"
@@ -602,7 +654,9 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => {
-                if (isPendingEnterpriseAdmin) {
+                if (isSystemAdmin) {
+                  router.push("/admin/audit-logs");
+                } else if (isPendingEnterpriseAdmin) {
                   router.push("/enterprise/pending");
                 } else if (isLawyer) {
                   router.push("/lawyer/pending");
@@ -612,7 +666,15 @@ export default function ProfilePage() {
               }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-(--text-primary) hover:underline cursor-pointer pt-1"
             >
-              <span>{isPendingEnterpriseAdmin ? (isBn ? "অনুমোদন স্ট্যাটাস দেখুন" : "View Approval Status") : isLawyer ? (isBn ? "রিভিউ স্টেশন খুলুন" : "Open Review Station") : (isBn ? "চ্যাট শুরু করুন" : "Open copilot")}</span>
+              <span>
+                {isSystemAdmin
+                  ? (isBn ? "অডিট লগ দেখুন" : "View Audit Logs")
+                  : isPendingEnterpriseAdmin
+                  ? (isBn ? "অনুমোদন স্ট্যাটাস দেখুন" : "View Approval Status")
+                  : isLawyer
+                  ? (isBn ? "রিভিউ স্টেশন খুলুন" : "Open Review Station")
+                  : (isBn ? "চ্যাট শুরু করুন" : "Open copilot")}
+              </span>
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>

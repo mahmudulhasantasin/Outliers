@@ -23,6 +23,7 @@ export default function ProvenanceFooter({ result, isBn }: ProvenanceFooterProps
     : null;
 
   const meta = result.audit_metadata || {};
+  const docHash = result.document_sha256 || meta.document_sha256;
   const verifiedCitations =
     meta.verified_citations_count ??
     (result.clauses || []).filter((c) => c.is_statute_verified).length;
@@ -93,18 +94,32 @@ export default function ProvenanceFooter({ result, isBn }: ProvenanceFooterProps
           <div className="flex items-center gap-2">
             <Shield className="w-3.5 h-3.5 shrink-0" />
             <span>
-              Advotech Copilot Audit Engine v{meta.engine_version || "3.0.0"}
-              {meta.total_parsed_clauses ? ` · ${meta.total_parsed_clauses} clauses parsed` : ""}
-              {` · ${verifiedCitations} verified statutory citation(s)`}
-              {result.pii_redactions_count ? ` · ${result.pii_redactions_count} PII item(s) masked` : ""}
+              {isBn
+                ? `অ্যাডভোটেক অডিট ইঞ্জিন v${meta.engine_version || "3.0.0"}${
+                    meta.total_parsed_clauses ? ` · ${meta.total_parsed_clauses}টি ধারা বিশ্লেষিত` : ""
+                  } · ${verifiedCitations}টি সংবিধিবদ্ধ উদ্ধৃতি যাচাইকৃত${
+                    result.pii_redactions_count ? ` · ${result.pii_redactions_count}টি PII সুরক্ষিত` : ""
+                  }`
+                : `Advotech Copilot Audit Engine v${meta.engine_version || "3.0.0"}${
+                    meta.total_parsed_clauses ? ` · ${meta.total_parsed_clauses} clauses parsed` : ""
+                  } · ${verifiedCitations} verified statutory citation(s)${
+                    result.pii_redactions_count ? ` · ${result.pii_redactions_count} PII item(s) masked` : ""
+                  }`}
             </span>
           </div>
           {meta.llm_degraded && (
             <span className="text-amber-700 dark:text-amber-400 font-semibold">
-              PARTIAL ENGINE DEGRADATION — VERIFY UNANALYZED CLAUSES
+              {isBn
+                ? "আংশিক ইঞ্জিন অবনমন — অপর্যালোচিত ধারাগুলো যাচাই করুন"
+                : "PARTIAL ENGINE DEGRADATION — VERIFY UNANALYZED CLAUSES"}
             </span>
           )}
         </div>
+        {docHash && (
+          <div className="font-mono text-[10px] text-(--text-muted) break-all">
+            Document SHA-256: {docHash}
+          </div>
+        )}
         <p className="leading-relaxed opacity-85">
           {isBn
             ? "দাবি পরিত্যাগ: এই অডিট রিপোর্টটি বাংলাদেশ সংবিধিবদ্ধ আইন ও প্রচলিত বাণিজ্যিক মানদণ্ডের ভিত্তিতে প্রাথমিক বিশ্লেষণ হিসেবে প্রস্তুত করা হয়েছে। আদালতে উপস্থাপন বা চূড়ান্ত দলিল সম্পাদনের পূর্বে সুপ্রিম কোর্ট বা জেলা বারের নিবন্ধিত আইনজীবীর পরামর্শ গ্রহণ করা উচিত।"

@@ -94,6 +94,10 @@ export default function LawyerArchivePage() {
   const [isLoadingPreviewDetail, setIsLoadingPreviewDetail] = useState(false);
 
   const openSealedPreview = (item: ArchivedVerification) => {
+    if (item.contractId && !isNaN(Number(item.contractId))) {
+      router.push(`/audit/${item.contractId}`);
+      return;
+    }
     setSelectedPreview(item);
     setPreviewDetail(null);
     if (item.contractId && !isNaN(Number(item.contractId))) {

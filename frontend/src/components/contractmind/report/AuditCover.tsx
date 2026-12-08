@@ -11,6 +11,7 @@ interface AuditCoverProps {
 
 export default function AuditCover({ result, isBn }: AuditCoverProps) {
   const deal = result.deal_metadata || {};
+  const supportingDocs = result.supporting_documents || [];
   const auditedFor = String(result.audited_for || "CLIENT").toUpperCase();
   const perspectiveLabel =
     auditedFor === "VENDOR"
@@ -64,6 +65,15 @@ export default function AuditCover({ result, isBn }: AuditCoverProps) {
       : []),
     ...(deal.agreement_reference
       ? [{ icon: FileText, label: isBn ? "দলিল রেফারেন্স" : "Agreement Ref.", value: deal.agreement_reference }]
+      : []),
+    ...(supportingDocs.length > 0
+      ? [
+          {
+            icon: FileText,
+            label: isBn ? "সংযুক্ত নথিসমূহ" : "Supporting Schedules",
+            value: supportingDocs.join(", "),
+          },
+        ]
       : []),
   ];
 

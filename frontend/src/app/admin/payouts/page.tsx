@@ -4,16 +4,22 @@ import React, { useState } from "react";
 import { useAdminData } from "../admin-data";
 import { useNotification } from "@/context/NotificationContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { approveAdminWithdrawal, markAdminWithdrawalPaid, WithdrawalRequest } from "@/lib/apiServices";
-import { WithdrawalPaidModal } from "../_components/modals";
+import {
+  approveAdminWithdrawal,
+  markAdminWithdrawalPaid,
+  rejectAdminWithdrawal,
+  downloadAdminCsv,
+  WithdrawalRequest,
+} from "@/lib/apiServices";
+import { WithdrawalPaidModal, ReasonModal } from "../_components/modals";
 import {
   AdminCard, SectionHeading, StatusPill, MonoChip, AdminButton, EmptyState, SkeletonRows, statusTone,
 } from "@/components/admin/ui";
-import { CheckCheck } from "lucide-react";
+import { CheckCheck, Download, XCircle } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // /admin/payouts — lawyer payout requests (bKash / Nagad / Rocket / Bank).
-// 2-step flow: approve, then mark paid with a transfer reference.
+// 2-step flow: approve + mark paid, or reject with reason, plus CSV export.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function AdminPayoutsPage() {
@@ -23,6 +29,8 @@ export default function AdminPayoutsPage() {
   const { isLoading, withdrawalsList, setWithdrawalsList } = useAdminData();
 
   const [paying, setPaying] = useState<WithdrawalRequest | null>(null);
+  const [rejecting, setRejecting] = useState<WithdrawalRequest | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const openCount = withdrawalsList.filter((w) => w.status === "PENDING" || w.status === "APPROVED").length;
 
@@ -38,15 +46,38 @@ export default function AdminPayoutsPage() {
     }
   };
 
+  const handleReject = async (reason: string) => {
+    if (!rejecting) return;
+    await rejectAdminWithdrawal(rejecting.id, reason);
+    setWithdrawalsList((prev) => prev.filter((w) => w.id !== rejecting.id));
+    toast.success(isBn ? "উইথড্রয়াল প্রত্যাখ্যাত হয়েছে।" : "Withdrawal rejected and wallet refunded if held.");
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await downloadAdminCsv("payouts");
+    } catch {
+      toast.error(isBn ? "CSV ডাউনলোড ব্যর্থ।" : "Failed to export payouts CSV.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   if (isLoading) return <SkeletonRows rows={3} />;
 
   return (
     <div className="space-y-4">
-      <SectionHeading
-        title={isBn ? "আইনজীবী পেআউট রিকোয়েস্ট" : "Lawyer Payout Requests"}
-        sub={isBn ? "bKash, Nagad, Rocket ও ব্যাংক ট্রান্সফার প্রসেস করুন" : "Process multi-channel payouts (bKash, Nagad, Rocket, Bank)"}
-        count={openCount}
-      />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <SectionHeading
+          title={isBn ? "আইনজীবী পেআউট রিকোয়েস্ট" : "Lawyer Payout Requests"}
+          sub={isBn ? "bKash, Nagad, Rocket ও ব্যাংক ট্রান্সফার প্রসেস করুন" : "Process multi-channel payouts (bKash, Nagad, Rocket, Bank)"}
+          count={openCount}
+        />
+        <AdminButton variant="outline" onClick={handleExport} disabled={exporting}>
+          <Download className="w-3.5 h-3.5" /> {exporting ? "Exporting…" : "Export CSV"}
+        </AdminButton>
+      </div>
 
       <div className="space-y-3">
         {withdrawalsList.map((w) => {
@@ -81,9 +112,14 @@ export default function AdminPayoutsPage() {
                 </div>
                 <div className="flex gap-2 shrink-0 items-start">
                   {isOpen && (
-                    <AdminButton variant="solid" onClick={() => setPaying(w)}>
-                      <CheckCheck className="w-3.5 h-3.5" /> {isBn ? "পরিশোধিত" : "Mark Paid"}
-                    </AdminButton>
+                    <>
+                      <AdminButton variant="solid" onClick={() => setPaying(w)}>
+                        <CheckCheck className="w-3.5 h-3.5" /> {isBn ? "পরিশোধিত" : "Mark Paid"}
+                      </AdminButton>
+                      <AdminButton variant="danger" onClick={() => setRejecting(w)}>
+                        <XCircle className="w-3.5 h-3.5" /> {isBn ? "প্রত্যাখ্যান" : "Reject"}
+                      </AdminButton>
+                    </>
                   )}
                 </div>
               </div>
@@ -100,6 +136,16 @@ export default function AdminPayoutsPage() {
         onClose={() => setPaying(null)}
         onPaid={handleMarkPaid}
       />
+
+      {rejecting && (
+        <ReasonModal
+          title={isBn ? "উইথড্রয়াল প্রত্যাখ্যান" : "Reject Withdrawal"}
+          subject={`৳${rejecting.amount_bdt.toLocaleString()} → ${rejecting.account_holder_name}`}
+          confirmLabel={isBn ? "প্রত্যাখ্যান নিশ্চিত" : "Confirm Reject"}
+          onClose={() => setRejecting(null)}
+          onConfirm={handleReject}
+        />
+      )}
     </div>
   );
 }

@@ -234,7 +234,12 @@ export function useCopilotVoice({
         const voices = window.speechSynthesis.getVoices();
         const prefix = hasBengali ? "bn" : "en";
         const match = voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
-        if (match) utterance.voice = match;
+        if (match) {
+          utterance.voice = match;
+        } else if (hasBengali && voices.length > 0) {
+          // Do not let an English browser voice skip all Bengali text and read only English words
+          return false;
+        }
       } catch {
         /* ignore */
       }

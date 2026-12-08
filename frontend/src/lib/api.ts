@@ -135,21 +135,27 @@ async function executeRequest(
 
   if (!res.ok) {
     let detail = `HTTP ${res.status}`;
+    const contentType = res.headers.get("content-type") || "";
     try {
-      const json = await res.json();
-      const rawDetail = json?.detail ?? json?.message;
-      if (typeof rawDetail === "string") {
-        detail = rawDetail;
-      } else if (Array.isArray(rawDetail)) {
-        // Format Pydantic 422 errors: [{ loc: ['body', 'field'], msg: '...' }]
-        detail = rawDetail
-          .map((d: { loc?: (string | number)[]; msg?: string }) => {
-            const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : "";
-            return field ? `${field}: ${d.msg}` : d.msg || JSON.stringify(d);
-          })
-          .join("; ");
-      } else if (rawDetail && typeof rawDetail === "object") {
-        detail = JSON.stringify(rawDetail);
+      const text = await res.text();
+      if (text && (contentType.includes("application/json") || text.trim().startsWith("{") || text.trim().startsWith("["))) {
+        const json = JSON.parse(text);
+        const rawDetail = json?.detail ?? json?.message;
+        if (typeof rawDetail === "string") {
+          detail = rawDetail;
+        } else if (Array.isArray(rawDetail)) {
+          // Format Pydantic 422 errors: [{ loc: ['body', 'field'], msg: '...' }]
+          detail = rawDetail
+            .map((d: { loc?: (string | number)[]; msg?: string }) => {
+              const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : "";
+              return field ? `${field}: ${d.msg}` : d.msg || JSON.stringify(d);
+            })
+            .join("; ");
+        } else if (rawDetail && typeof rawDetail === "object") {
+          detail = JSON.stringify(rawDetail);
+        }
+      } else if (text && !contentType.includes("text/html") && text.trim().length < 240) {
+        detail = `${detail}: ${text.trim()}`;
       }
     } catch {
       /* noop */
@@ -179,14 +185,172 @@ async function request<T>(
     return undefined as T;
   }
 
-  const data = await res.json();
-  
+  const rawText = await res.text();
+  if (!rawText || !rawText.trim()) {
+    throw new ApiError(res.status || 502, "Empty response received from server.");
+  }
+
+  let data: unknown;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    throw new ApiError(
+      res.status || 502,
+      "Unexpected server response format while parsing JSON payload."
+    );
+  }
+
   // [UPDATED] SECURITY: Never log response data in production (contains PII & legal text)
   if (process.env.NODE_ENV === "development") {
     console.log(`[API Success] ${res.status} ${BASE_URL}${path}`);
   }
-  
+
   return data as T;
+}
+
+function parseErrorDetail(status: number, text: string, contentType: string): string {
+  let detail = `HTTP ${status}`;
+  try {
+    if (
+      text &&
+      (contentType.includes("application/json") ||
+        text.trim().startsWith("{") ||
+        text.trim().startsWith("["))
+    ) {
+      const json = JSON.parse(text);
+      const rawDetail = json?.detail ?? json?.message;
+      if (typeof rawDetail === "string") {
+        detail = rawDetail;
+      } else if (Array.isArray(rawDetail)) {
+        detail = rawDetail
+          .map((d: { loc?: (string | number)[]; msg?: string }) => {
+            const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : "";
+            return field ? `${field}: ${d.msg}` : d.msg || JSON.stringify(d);
+          })
+          .join("; ");
+      } else if (rawDetail && typeof rawDetail === "object") {
+        detail = JSON.stringify(rawDetail);
+      }
+    } else if (text && !contentType.includes("text/html") && text.trim().length < 240) {
+      detail = `${detail}: ${text.trim()}`;
+    }
+  } catch {
+    /* noop */
+  }
+  return detail;
+}
+
+function uploadWithProgress<T>(
+  path: string,
+  formData: FormData,
+  signal?: AbortSignal,
+  timeoutMs: number = 180000,
+  onUploadProgress?: (pct: number) => void
+): Promise<T> {
+  if (typeof XMLHttpRequest === "undefined") {
+    return request<T>(path, {
+      method: "POST",
+      body: formData,
+      isFormData: true,
+      signal,
+      timeoutMs,
+    });
+  }
+
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const fullUrl = `${BASE_URL}${path}`;
+    const token = getToken();
+
+    if (signal?.aborted) {
+      const abortErr = new Error("Request stopped by user.");
+      abortErr.name = "AbortError";
+      reject(abortErr);
+      return;
+    }
+
+    const handleAbort = () => {
+      xhr.abort();
+    };
+    signal?.addEventListener("abort", handleAbort, { once: true });
+
+    const cleanup = () => {
+      signal?.removeEventListener("abort", handleAbort);
+    };
+
+    xhr.open("POST", fullUrl, true);
+    xhr.timeout = timeoutMs;
+    if (token) {
+      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    }
+
+    if (onUploadProgress) {
+      xhr.upload.onprogress = (ev: ProgressEvent) => {
+        if (ev.lengthComputable && ev.total > 0) {
+          onUploadProgress(Math.min(100, Math.round((ev.loaded / ev.total) * 100)));
+        }
+      };
+    }
+
+    xhr.onload = () => {
+      cleanup();
+      if (xhr.status === 401) {
+        const isLocalDemo =
+          typeof window !== "undefined" && Boolean(localStorage.getItem("app_auth_v2"));
+        if (!isLocalDemo) {
+          clearAuth();
+          reject(new ApiError(401, "Session expired or unauthorized. Please log in."));
+          return;
+        }
+        reject(new ApiError(401, "Demo mode: Backend authentication pending."));
+        return;
+      }
+
+      const contentType = xhr.getResponseHeader("content-type") || "";
+      const text = xhr.responseText || "";
+
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new ApiError(xhr.status, parseErrorDetail(xhr.status, text, contentType)));
+        return;
+      }
+
+      if (!text.trim()) {
+        reject(new ApiError(xhr.status || 502, "Empty response received from server."));
+        return;
+      }
+
+      try {
+        resolve(JSON.parse(text) as T);
+      } catch {
+        reject(
+          new ApiError(
+            xhr.status || 502,
+            "Unexpected server response format while parsing JSON payload."
+          )
+        );
+      }
+    };
+
+    xhr.onerror = () => {
+      cleanup();
+      reject(new ApiError(0, "Network connection error. Please verify backend connectivity."));
+    };
+
+    xhr.ontimeout = () => {
+      cleanup();
+      const timeoutSec = Math.round(timeoutMs / 1000);
+      reject(new ApiError(408, `Request timed out after ${timeoutSec}s. AI model might be busy.`));
+    };
+
+    xhr.onabort = () => {
+      cleanup();
+      const abortErr = new Error("Request stopped by user.");
+      abortErr.name = "AbortError";
+      reject(abortErr);
+    };
+
+    xhr.send(formData);
+  });
 }
 
 // ─── Convenience wrappers ───────────────────────────────────────────────────
@@ -219,14 +383,22 @@ export const api = {
   delete: <T>(path: string, extraHeaders?: Record<string, string>, signal?: AbortSignal) =>
     request<T>(path, { method: "DELETE", headers: extraHeaders, signal }),
 
-  upload: <T>(path: string, formData: FormData, signal?: AbortSignal, timeoutMs?: number) =>
-    request<T>(path, {
-      method: "POST",
-      body: formData,
-      isFormData: true,
-      signal,
-      timeoutMs: timeoutMs ?? 180000,
-    }),
+  upload: <T>(
+    path: string,
+    formData: FormData,
+    signal?: AbortSignal,
+    timeoutMs?: number,
+    onUploadProgress?: (pct: number) => void
+  ) =>
+    onUploadProgress
+      ? uploadWithProgress<T>(path, formData, signal, timeoutMs ?? 180000, onUploadProgress)
+      : request<T>(path, {
+          method: "POST",
+          body: formData,
+          isFormData: true,
+          signal,
+          timeoutMs: timeoutMs ?? 180000,
+        }),
 
   postBlob: async (
     path: string,

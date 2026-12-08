@@ -351,7 +351,7 @@ export default function EnterpriseMemberPage() {
 
                   <div className="shrink-0 flex items-center gap-2.5">
                     <button
-                      onClick={() => router.push(`/contractmind?id=${cnt.contract_id}`)}
+                      onClick={() => router.push(`/audit/${cnt.contract_id}`)}
                       className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[var(--accent-solid)] text-[var(--accent-contrast)] flex items-center gap-1 cursor-pointer hover:opacity-90 shadow-sm"
                     >
                       <span>{isBn ? "মেমো দেখুন" : "View Memo"}</span>

@@ -51,11 +51,15 @@ export default function DecisionBanner({ result, isBn, onJumpToClause }: Decisio
         };
 
   const Icon = config.icon;
-  const topIssues = exec.top_issues || [];
-  const summaryParagraphs = (result.executive_summary || result.summary || "")
+  const topIssues = (exec.top_issues || [])
+    .map((x) => String(x || "").trim())
+    .filter(Boolean);
+  const rawSummary = (result.executive_summary || result.summary || "").trim();
+  const bottomLineTrim = (exec.bottom_line || "").trim();
+  const summaryParagraphs = rawSummary
     .split(/\n{2,}/)
     .map((p) => p.trim())
-    .filter(Boolean);
+    .filter((p) => p && p !== bottomLineTrim);
 
   return (
     <section className="space-y-4 print:break-inside-avoid">
@@ -86,7 +90,7 @@ export default function DecisionBanner({ result, isBn, onJumpToClause }: Decisio
           </p>
         )}
 
-        {/* Top Deal-Breakers (clickable to scroll) */}
+        {/* Top Deal-Breakers (supports English Clause/Section/Article & Bangla ধারা/অনুচ্ছেদ) */}
         {topIssues.length > 0 && (
           <div className="pt-3 border-t border-(--text-primary)/10">
             <div className="text-[11px] font-mono uppercase tracking-wider text-(--text-muted) mb-2">
@@ -94,13 +98,17 @@ export default function DecisionBanner({ result, isBn, onJumpToClause }: Decisio
             </div>
             <div className="space-y-1.5">
               {topIssues.map((issue, idx) => {
-                const clauseMatch = issue.match(/Clause\s+(\d+)/i);
+                const match = issue.match(/(?:Clause|Section|Article|ধারা|অনুচ্ছেদ|F-)\s*-?\s*(\d+)/i);
+                const clickable = Boolean(match && onJumpToClause);
                 return (
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => clauseMatch && onJumpToClause?.(clauseMatch[1])}
-                    className="w-full text-left flex items-start gap-2 text-xs sm:text-[13px] text-(--text-primary) hover:underline cursor-pointer group"
+                    disabled={!clickable}
+                    onClick={() => clickable && onJumpToClause?.(issue)}
+                    className={`w-full text-left flex items-start gap-2 text-xs sm:text-[13px] text-(--text-primary) group ${
+                      clickable ? "hover:underline cursor-pointer" : "cursor-default"
+                    }`}
                   >
                     <ArrowDownRight className="w-3.5 h-3.5 shrink-0 mt-0.5 text-(--text-muted) group-hover:text-(--text-primary)" />
                     <span>{issue}</span>

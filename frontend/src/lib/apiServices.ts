@@ -2,7 +2,7 @@
  * Typed API hooks for all backend modules.
  * Import these in page components instead of using dummy data.
  */
-import api from "@/lib/api";
+import api, { ApiError } from "@/lib/api";
 import { TokenResponse } from "@/lib/auth";
 import { maskPii } from "@/lib/piiMasker";
 
@@ -151,6 +151,8 @@ export interface DealMetadata {
   governing_law?: string | null;
   has_tax_tds_clause?: boolean;
   worker_classification?: string | null;
+  deadlines_timeline?: DeadlineTimelineItem[];
+  supporting_documents?: string[];
 }
 
 export interface ExecutiveDecision {
@@ -176,6 +178,48 @@ export interface AuditMetadata {
   verified_citations_count?: number;
   llm_degraded?: boolean;
   language?: string;
+  document_sha256?: string;
+}
+
+export interface SourcePageItem {
+  page_number: number;
+  text: string;
+}
+
+export interface DeadlineTimelineItem {
+  window: string;
+  category: string;
+  title: string;
+  party?: string;
+  source_clause?: string;
+  page_number?: number | null;
+}
+
+export interface DealPreferences {
+  payment_days?: number | null;
+  ip_ownership?: "CLIENT_ON_PAYMENT" | "CLIENT_FULL" | "VENDOR_LICENSE" | "";
+  liability_cap?: "FEE_CAPPED" | "";
+  termination_notice_days?: number | null;
+  governing_law?: "BANGLADESH" | "";
+}
+
+export interface ContractJobStatus {
+  job_id: string;
+  status: "PROCESSING" | "COMPLETED" | "FAILED";
+  stage: string;
+  stage_label: string;
+  progress_pct: number;
+  detail?: string;
+  contract_id?: number | null;
+  result?: ContractAuditResult | null;
+  error?: string | null;
+}
+
+export interface ContractShareResponse {
+  contract_id: number;
+  token: string;
+  share_path: string;
+  expires_at: string;
 }
 
 export interface ContractAuditResult {
@@ -233,6 +277,10 @@ export interface ContractAuditResult {
   completed_at?: string | null;
   created_at?: string;
   language?: string;
+  document_sha256?: string | null;
+  source_pages?: SourcePageItem[] | null;
+  deadlines_timeline?: DeadlineTimelineItem[] | null;
+  supporting_documents?: string[] | null;
 }
 
 export interface ContractClause {
@@ -269,6 +317,7 @@ export interface ContractClause {
   statute_verified_label?: string;
   commercial_risk?: string;
   negotiation_guidance?: string;
+  counterparty_pushback?: string;
   is_compliant?: boolean;
   key_obligations?: string[];
 }
@@ -292,41 +341,236 @@ export interface VerificationRequestResponse {
 // CONTRACT AUDIT HOOKS
 // ────────────────────────────────────────────────────────────────────────────
 
+function _buildContractUploadFormData(
+  file: File,
+  title?: string,
+  auditedFor: string = "CLIENT",
+  piiMaskEnabled: boolean = true,
+  language: "en" | "bn" = "en",
+  dealPreferences?: DealPreferences,
+  supportingFiles?: File[]
+): Promise<{ formData: FormData; clientRedactions: number }> {
+  return (async () => {
+    let fileToUpload = file;
+    let clientRedactions = 0;
+
+    if (piiMaskEnabled && file.name.toLowerCase().endsWith(".txt")) {
+      try {
+        const rawText = await file.text();
+        const masked = maskPii(rawText, true);
+        clientRedactions = masked.stats.totalRedactions;
+        fileToUpload = new File([masked.redactedText], file.name, {
+          type: file.type || "text/plain",
+        });
+      } catch (e) {
+        console.warn("Client PII masking failed before contract upload:", e);
+      }
+    }
+
+    const formData = new FormData();
+    const fileTitle = title || file.name.replace(/\.[^/.]+$/, "") || "Contract Document";
+    formData.append("title", fileTitle);
+    formData.append("file", fileToUpload);
+    formData.append("audited_for", auditedFor);
+    formData.append("language", language);
+
+    if (dealPreferences) {
+      const cleanedPrefs: Record<string, any> = {};
+      if (dealPreferences.payment_days) cleanedPrefs.payment_days = dealPreferences.payment_days;
+      if (dealPreferences.ip_ownership) cleanedPrefs.ip_ownership = dealPreferences.ip_ownership;
+      if (dealPreferences.liability_cap) cleanedPrefs.liability_cap = dealPreferences.liability_cap;
+      if (dealPreferences.termination_notice_days) {
+        cleanedPrefs.termination_notice_days = dealPreferences.termination_notice_days;
+      }
+      if (dealPreferences.governing_law) cleanedPrefs.governing_law = dealPreferences.governing_law;
+      if (Object.keys(cleanedPrefs).length > 0) {
+        formData.append("deal_preferences", JSON.stringify(cleanedPrefs));
+      }
+    }
+
+    if (supportingFiles && supportingFiles.length > 0) {
+      for (const sf of supportingFiles.slice(0, 3)) {
+        formData.append("supporting_files", sf);
+      }
+    }
+
+    return { formData, clientRedactions };
+  })();
+}
+
 /** Upload a contract file for AI audit (POST /api/contracts/upload) */
 export async function uploadContract(
   file: File,
   title?: string,
   auditedFor: string = "CLIENT",
   piiMaskEnabled: boolean = true,
-  language: "en" | "bn" = "en"
+  language: "en" | "bn" = "en",
+  dealPreferences?: DealPreferences,
+  supportingFiles?: File[],
+  signal?: AbortSignal,
+  onUploadProgress?: (pct: number) => void
 ): Promise<ContractAuditResult> {
-  let fileToUpload = file;
-  let clientRedactions = 0;
-
-  if (piiMaskEnabled && file.name.toLowerCase().endsWith(".txt")) {
-    try {
-      const rawText = await file.text();
-      const masked = maskPii(rawText, true);
-      clientRedactions = masked.stats.totalRedactions;
-      fileToUpload = new File([masked.redactedText], file.name, {
-        type: file.type || "text/plain",
-      });
-    } catch (e) {
-      console.warn("Client PII masking failed before contract upload:", e);
-    }
-  }
-
-  const formData = new FormData();
-  const fileTitle = title || file.name.replace(/\.[^/.]+$/, "") || "Contract Document";
-  formData.append("title", fileTitle);
-  formData.append("file", fileToUpload);
-  formData.append("audited_for", auditedFor);
-  formData.append("language", language);
-  const result = await api.upload<ContractAuditResult>("/api/contracts/upload", formData, undefined, 180000);
+  const { formData, clientRedactions } = await _buildContractUploadFormData(
+    file,
+    title,
+    auditedFor,
+    piiMaskEnabled,
+    language,
+    dealPreferences,
+    supportingFiles
+  );
+  const result = await api.upload<ContractAuditResult>(
+    "/api/contracts/upload",
+    formData,
+    signal,
+    180000,
+    onUploadProgress
+  );
   if (clientRedactions > 0 && (!result.pii_redactions_count || result.pii_redactions_count === 0)) {
     result.pii_redactions_count = clientRedactions;
   }
   return result;
+}
+
+/** Start an async background contract audit job (POST /api/contracts/upload-async) */
+export async function uploadContractAsync(
+  file: File,
+  title?: string,
+  auditedFor: string = "CLIENT",
+  piiMaskEnabled: boolean = true,
+  language: "en" | "bn" = "en",
+  dealPreferences?: DealPreferences,
+  supportingFiles?: File[],
+  signal?: AbortSignal,
+  onUploadProgress?: (pct: number) => void
+): Promise<ContractJobStatus> {
+  const { formData } = await _buildContractUploadFormData(
+    file,
+    title,
+    auditedFor,
+    piiMaskEnabled,
+    language,
+    dealPreferences,
+    supportingFiles
+  );
+  return await api.upload<ContractJobStatus>(
+    "/api/contracts/upload-async",
+    formData,
+    signal,
+    90000,
+    onUploadProgress
+  );
+}
+
+/** Poll async contract audit job status (GET /api/contracts/jobs/{jobId}) */
+export async function getContractJobStatus(jobId: string): Promise<ContractJobStatus> {
+  return await api.get<ContractJobStatus>(`/api/contracts/jobs/${encodeURIComponent(jobId)}`);
+}
+
+/** Stream live contract audit job progress via SSE with automatic polling fallback */
+export async function monitorContractJob(
+  jobId: string,
+  onProgress: (status: ContractJobStatus) => void,
+  signal?: AbortSignal
+): Promise<ContractAuditResult> {
+  const { getToken } = await import("@/lib/auth");
+  const token = getToken();
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "https://legal-copilot-backend-088i.onrender.com";
+
+  try {
+    const resp = await fetch(`${baseUrl}/api/contracts/jobs/${encodeURIComponent(jobId)}/stream`, {
+      method: "GET",
+      headers: token ? { Authorization: `Bearer ${token}`, Accept: "text/event-stream" } : { Accept: "text/event-stream" },
+      signal,
+    });
+
+    if (resp.ok && resp.body) {
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let currentEvent = "message";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          if (line.startsWith("event:")) {
+            currentEvent = line.slice(6).trim();
+          } else if (line.startsWith("data:")) {
+            const payloadStr = line.slice(5).trim();
+            if (!payloadStr) continue;
+            let parsed: any = null;
+            try {
+              parsed = JSON.parse(payloadStr);
+            } catch {
+              if (currentEvent === "failed") {
+                throw new ApiError(500, payloadStr || "Contract audit failed.");
+              }
+              continue;
+            }
+            if (currentEvent === "progress") {
+              onProgress(parsed as ContractJobStatus);
+            } else if (currentEvent === "completed" && parsed?.result) {
+              return parsed.result as ContractAuditResult;
+            } else if (currentEvent === "failed") {
+              throw new ApiError(500, parsed?.error || parsed?.detail || "Contract audit failed.");
+            }
+          }
+        }
+      }
+    } else if (!resp.ok && resp.status >= 400 && resp.status < 500 && resp.status !== 404) {
+      throw new ApiError(resp.status, `Stream request rejected (HTTP ${resp.status}).`);
+    }
+  } catch (err: any) {
+    if (err?.name === "AbortError") throw err;
+    if (err instanceof ApiError) throw err;
+    if (err?.message && err.message !== "Failed to fetch") {
+      // If server explicitly emitted a failed event, surface it directly
+      if (!/network|stream|body/i.test(err.message)) {
+        throw err;
+      }
+    }
+  }
+
+  // Polling fallback if SSE connection drops or is buffered
+  for (let i = 0; i < 120; i++) {
+    if (signal?.aborted) {
+      const abortErr = new Error("Audit cancelled.");
+      abortErr.name = "AbortError";
+      throw abortErr;
+    }
+    const st = await getContractJobStatus(jobId);
+    onProgress(st);
+    if (st.status === "COMPLETED" && st.result) {
+      return st.result;
+    }
+    if (st.status === "FAILED") {
+      throw new ApiError(500, st.error || "Contract audit failed.");
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  throw new ApiError(408, "Audit timed out while waiting for completion.");
+}
+
+/** Generate an expiring read-only verification link (POST /api/contracts/{id}/share) */
+export async function createContractShareLink(
+  contractId: string | number,
+  expiresHours: number = 168
+): Promise<ContractShareResponse> {
+  return await api.post<ContractShareResponse>(
+    `/api/contracts/${contractId}/share?expires_hours=${expiresHours}`
+  );
+}
+
+/** Fetch a read-only shared contract audit report (GET /api/contracts/shared/{token}) */
+export async function getSharedContractReport(token: string): Promise<ContractAuditResult> {
+  return await api.get<ContractAuditResult>(`/api/contracts/shared/${encodeURIComponent(token)}`);
 }
 
 /** Get user's contract audit history (GET /api/contracts/history) */
@@ -1346,22 +1590,37 @@ export async function updateLawyerSettings(
 // PAYMENT TYPES & HOOKS (SSLCommerz Gateway)
 // ────────────────────────────────────────────────────────────────────────────
 
+export interface ServiceCostItem {
+  cost: number;
+  name: string;
+  name_bn: string;
+}
+
 export interface PaymentGatewayConfig {
   gateway: string;
   sslcommerz_configured: boolean;
   is_sandbox: boolean;
   supported_channels: string[];
+  service_costs?: {
+    chat_query?: ServiceCostItem;
+    contract_audit_personal?: ServiceCostItem;
+    contract_audit_enterprise?: ServiceCostItem;
+    pdf_export?: ServiceCostItem;
+    lawyer_verification?: ServiceCostItem;
+  };
 }
 
 export interface CreditPackage {
   id: number | string;
   name: string;
+  tier?: string | null;
   description: string;
   price_bdt: number;
   base_credits?: number;
   bonus_credits?: number;
   total_credits: number;
   credits: number;
+  applies_to?: string;
   badge_text?: string | null;
   is_popular?: boolean;
   features?: string[];
@@ -1458,12 +1717,14 @@ export async function listPackages(): Promise<CreditPackage[]> {
     return {
       id: pkg.id,
       name: pkg.name || "Credit Package",
+      tier: pkg.tier ?? null,
       description: pkg.description || "",
       price_bdt: pkg.price_bdt ?? 0,
       base_credits: pkg.base_credits,
       bonus_credits: pkg.bonus_credits,
       total_credits: credits,
       credits,
+      applies_to: pkg.applies_to ?? "ALL",
       badge_text: pkg.badge_text ?? (isPop ? "Most Popular" : null),
       is_popular: isPop,
       features: Array.isArray(pkg.features) ? pkg.features : undefined,
@@ -1924,6 +2185,7 @@ export async function approveAdminEnterprise(id: number): Promise<any> {
 }
 
 export interface AdminFinancials {
+  window_days?: number;
   internal_service_costs_bdt: Record<string, number>;
   lawyer_verification_split_bdt: { lawyer_payout: number; platform_fee: number };
   aggregates: {
@@ -1932,13 +2194,22 @@ export interface AdminFinancials {
     pending_payouts_bdt: number;
     paid_payouts_bdt: number;
     net_platform_position_bdt: number;
+    window_revenue_bdt?: number;
+    window_payouts_bdt?: number;
   };
+  credit_liability?: {
+    user_wallets_credits: number;
+    enterprise_pools_credits: number;
+    total_outstanding_credits: number;
+  };
+  checkout_funnel?: Record<string, number>;
+  daily_series?: { date: string; revenue_bdt: number; payouts_bdt: number }[];
 }
 
 /** Get platform financial overview */
-export async function getAdminFinancials(): Promise<AdminFinancials | null> {
+export async function getAdminFinancials(days: number = 30): Promise<AdminFinancials | null> {
   try {
-    const res = await api.get<AdminFinancials>("/api/admin/financials");
+    const res = await api.get<AdminFinancials>(`/api/admin/financials?days=${days}`);
     return res;
   } catch {
     return null;
@@ -2094,4 +2365,381 @@ export async function updateAdminSystemConfig(
 ): Promise<{ status: string; instant_judge_mode: boolean; fixed_judge_lawyer_id: number | null }> {
   return api.patch("/api/admin/system-config", payload as Record<string, unknown>);
 }
+
+// ──────────────────────────────────────────────────────────
+// SYSTEM ADMIN - PRODUCTION OPS, METRICS, HITL, AUDIT, PACKAGES
+// ──────────────────────────────────────────────────────────
+
+export interface AdminUsersPagedResponse {
+  items: AdminUser[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export async function getAdminUsersPaged(params?: {
+  search?: string;
+  role?: string;
+  is_active?: boolean | null;
+  limit?: number;
+  offset?: number;
+}): Promise<AdminUsersPagedResponse> {
+  const qs = new URLSearchParams();
+  if (params?.search?.trim()) qs.set("search", params.search.trim());
+  if (params?.role && params.role !== "ALL") qs.set("role", params.role);
+  if (params?.is_active !== undefined && params.is_active !== null) {
+    qs.set("is_active", String(params.is_active));
+  }
+  qs.set("limit", String(params?.limit ?? 15));
+  qs.set("offset", String(params?.offset ?? 0));
+  return api.get<AdminUsersPagedResponse>(`/api/admin/users/paged?${qs.toString()}`);
+}
+
+export async function suspendAdminUser(userId: number, reason: string): Promise<{ status: string }> {
+  return api.post(`/api/admin/users/${userId}/suspend`, { reason });
+}
+
+export async function activateAdminUser(userId: number): Promise<{ status: string }> {
+  return api.post(`/api/admin/users/${userId}/activate`);
+}
+
+export async function rejectAdminPayment(paymentId: string | number, reason: string): Promise<{ status: string }> {
+  return api.post(`/api/admin/payments/${paymentId}/reject`, { reason });
+}
+
+export interface AdminLawyerDirectoryItem {
+  lawyer_id: number;
+  user_id: number;
+  full_name: string;
+  email: string;
+  phone?: string | null;
+  bar_council_id: string;
+  experience_years: number;
+  specializations: string[];
+  status: string;
+  availability: string;
+  active_task_count: number;
+  max_concurrent_tasks: number;
+  completed_reviews_count: number;
+  disputed_reviews_count: number;
+  rating_average: number;
+  wallet_balance: number;
+  total_earned: number;
+  created_at: string;
+}
+
+export async function getAdminLawyers(params?: {
+  status?: string;
+  search?: string;
+}): Promise<AdminLawyerDirectoryItem[]> {
+  try {
+    const qs = new URLSearchParams();
+    if (params?.status && params.status !== "ALL") qs.set("status", params.status);
+    if (params?.search?.trim()) qs.set("search", params.search.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const res = await api.get<AdminLawyerDirectoryItem[]>(`/api/admin/lawyers${suffix}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function reactivateAdminLawyer(lawyerId: number): Promise<{ status: string }> {
+  return api.post(`/api/admin/lawyers/${lawyerId}/reactivate`);
+}
+
+export interface AdminEnterpriseItem {
+  enterprise_id: number;
+  name: string;
+  domain?: string | null;
+  referral_code: string;
+  status: string;
+  credit_balance: number;
+  member_count: number;
+  member_limit: number;
+  contract_quota_monthly: number;
+  billing_email?: string | null;
+  created_at: string;
+}
+
+export async function getAdminEnterprises(params?: {
+  status?: string;
+  search?: string;
+}): Promise<AdminEnterpriseItem[]> {
+  try {
+    const qs = new URLSearchParams();
+    if (params?.status && params.status !== "ALL") qs.set("status", params.status);
+    if (params?.search?.trim()) qs.set("search", params.search.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const res = await api.get<AdminEnterpriseItem[]>(`/api/admin/enterprises${suffix}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function rejectAdminEnterprise(enterpriseId: number, reason: string): Promise<{ status: string }> {
+  return api.post(`/api/admin/enterprises/${enterpriseId}/reject`, { reason });
+}
+
+export async function reactivateAdminEnterprise(enterpriseId: number): Promise<{ status: string }> {
+  return api.post(`/api/admin/enterprises/${enterpriseId}/reactivate`);
+}
+
+export interface AdminHitlItem {
+  memo_id: number;
+  contract_id: number;
+  contract_title: string;
+  overall_risk: string;
+  risk_score: number;
+  hitl_status: string;
+  client_name: string;
+  client_email: string;
+  assigned_lawyer_id?: number | null;
+  assigned_lawyer_name?: string | null;
+  current_offer_lawyer_id?: number | null;
+  current_offer_lawyer_name?: string | null;
+  hitl_credits_paid: number;
+  hitl_requested_at?: string | null;
+  hitl_offer_expires_at?: string | null;
+  submit_deadline?: string | null;
+  hitl_global_deadline?: string | null;
+  days_until_deadline?: number | null;
+  hours_until_submit?: number | null;
+  dispute_reason?: string | null;
+}
+
+export async function getAdminHitlQueue(status: string = "ACTIVE"): Promise<AdminHitlItem[]> {
+  try {
+    const res = await api.get<AdminHitlItem[]>(`/api/admin/hitl/queue?status=${encodeURIComponent(status)}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function reassignAdminHitl(
+  memoId: number,
+  lawyerId: number | null,
+  reason: string
+): Promise<{ status: string; hitl_status: string; lawyer_id: number | null }> {
+  return api.post(`/api/admin/hitl/${memoId}/reassign`, { lawyer_id: lawyerId, reason });
+}
+
+export async function refundAdminHitl(
+  memoId: number,
+  reason: string
+): Promise<{ status: string; refunded_credits: number }> {
+  return api.post(`/api/admin/hitl/${memoId}/refund`, { reason });
+}
+
+export interface AdminAuditLogEntry {
+  id: number;
+  actor_email?: string | null;
+  actor_role?: string | null;
+  action: string;
+  severity: string;
+  target_entity?: string | null;
+  target_id?: number | null;
+  description?: string | null;
+  before?: Record<string, unknown> | null;
+  after?: Record<string, unknown> | null;
+  timestamp: string;
+}
+
+export async function getAdminAuditLogs(params?: {
+  severity?: string;
+  action?: string;
+  target_entity?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<AdminAuditLogEntry[]> {
+  try {
+    const qs = new URLSearchParams();
+    if (params?.severity && params.severity !== "ALL") qs.set("severity", params.severity);
+    if (params?.action && params.action !== "ALL") qs.set("action", params.action);
+    if (params?.target_entity && params.target_entity !== "ALL") qs.set("target_entity", params.target_entity);
+    if (params?.search?.trim()) qs.set("search", params.search.trim());
+    if (params?.limit) qs.set("limit", String(params.limit));
+    if (params?.offset) qs.set("offset", String(params.offset));
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const res = await api.get<AdminAuditLogEntry[]>(`/api/admin/audit-logs${suffix}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export interface PlatformMetricsSummary {
+  window_days: number;
+  generated_at: string;
+  ai_quality: {
+    citation_verify_rate: number;
+    citation_total: number;
+    citation_verified: number;
+    llm_fallback_rate: number;
+    llm_total_calls: number;
+    audit_accuracy_benchmark?: Record<string, unknown> | null;
+    rag_hit_rate_benchmark?: Record<string, unknown> | null;
+  };
+  performance: {
+    chat_p50_ms?: number | null;
+    chat_p95_ms?: number | null;
+    audit_p50_ms?: number | null;
+    audit_p95_ms?: number | null;
+  };
+  business: {
+    chat_queries: number;
+    audits: number;
+    hitl_requests: number;
+    hitl_completed: number;
+    hitl_completion_rate: number;
+  };
+}
+
+export async function getPlatformMetrics(days: number = 30): Promise<PlatformMetricsSummary | null> {
+  try {
+    return await api.get<PlatformMetricsSummary>(`/api/platform/metrics?days=${days}`);
+  } catch {
+    return null;
+  }
+}
+
+export interface AdminSystemHealth {
+  checked_at: string;
+  environment: string;
+  dependencies: {
+    database: { ok: boolean; latency_ms?: number | null; error?: string | null };
+    qdrant: { ok: boolean; collection: string; error?: string | null };
+    supabase_storage: { configured: boolean };
+    mcp_server: { url: string };
+    sslcommerz: { configured: boolean; sandbox: boolean };
+    llm_providers: {
+      primary: string;
+      gemini_configured: boolean;
+      zai_configured: boolean;
+      groq_configured: boolean;
+    };
+  };
+  upload_security: {
+    sandbox_parser_enabled: boolean;
+    sandbox_timeout_s: number;
+    clamav_enabled: boolean;
+    clamav_required: boolean;
+  };
+  cron: {
+    running: boolean;
+    jobs: { id: string; name: string; next_run_at?: string | null }[];
+    heartbeats: Record<string, { last_run_at?: string | null; last_status: string; last_error?: string | null; run_count: number }>;
+  };
+  security_watchlist: {
+    otp_locked_users: number;
+    suspended_users: number;
+    critical_audit_events_7d: number;
+    recent_alerts: {
+      id: number;
+      action: string;
+      severity: string;
+      actor_email?: string | null;
+      description?: string | null;
+      timestamp?: string | null;
+    }[];
+  };
+}
+
+export async function getAdminSystemHealth(): Promise<AdminSystemHealth | null> {
+  try {
+    return await api.get<AdminSystemHealth>("/api/admin/system-health");
+  } catch {
+    return null;
+  }
+}
+
+export interface AdminCreditPackage {
+  id: number;
+  name: string;
+  tier: string;
+  description?: string | null;
+  price_bdt: number;
+  base_credits: number;
+  bonus_credits: number;
+  applies_to: string;
+  is_active: boolean;
+  display_order: number;
+  badge_text?: string | null;
+}
+
+export async function getAdminPackages(): Promise<AdminCreditPackage[]> {
+  try {
+    const res = await api.get<AdminCreditPackage[]>("/api/admin/packages");
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function updateAdminPackage(
+  packageId: number,
+  payload: Partial<Pick<AdminCreditPackage, "price_bdt" | "base_credits" | "bonus_credits" | "is_active" | "badge_text" | "description">>
+): Promise<Record<string, unknown>> {
+  return api.patch(`/api/admin/packages/${packageId}`, payload as Record<string, unknown>);
+}
+
+export interface AdminFeedbackItem {
+  id: number;
+  name: string;
+  contact: string;
+  suggestion: string;
+  user_id?: number | null;
+  status: string;
+  created_at?: string | null;
+}
+
+export interface AdminSubscriberItem {
+  id: number;
+  email: string;
+  is_active: boolean;
+  source: string;
+  created_at?: string | null;
+}
+
+export async function getAdminFeedback(limit: number = 100): Promise<AdminFeedbackItem[]> {
+  try {
+    const res = await api.get<AdminFeedbackItem[]>(`/api/inquiries/feedback?limit=${limit}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function updateAdminFeedbackStatus(
+  feedbackId: number,
+  status: "NEW" | "REVIEWED" | "RESOLVED" | "ARCHIVED"
+): Promise<{ status: string; message: string }> {
+  return api.patch(`/api/inquiries/feedback/${feedbackId}/status`, { status });
+}
+
+export async function getAdminSubscribers(limit: number = 100): Promise<AdminSubscriberItem[]> {
+  try {
+    const res = await api.get<AdminSubscriberItem[]>(`/api/inquiries/subscribers?limit=${limit}`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function downloadAdminCsv(kind: "payments" | "payouts", status?: string): Promise<void> {
+  const qs = status && status !== "ALL" ? `?status=${encodeURIComponent(status)}` : "";
+  const blob = await api.downloadBlob(`/api/admin/export/${kind}.csv${qs}`);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `contractmind_${kind}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 

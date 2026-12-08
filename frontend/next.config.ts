@@ -3,10 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
 	poweredByHeader: false,
 	allowedDevOrigins: ["outliers.idealtouchtrading.com"],
-	typescript: {
-		// Prevent TypeScript check errors from blocking production builds
-		ignoreBuildErrors: true,
-	},
 	async headers() {
 		return [
 			{
@@ -46,12 +42,14 @@ const nextConfig: NextConfig = {
 			process.env.NEXT_PUBLIC_API_URL ||
 			"https://legal-copilot-backend-088i.onrender.com";
 
-		return [
-			{
-				source: "/api/:path*",
-				destination: `${backendUrl}/api/:path*`,
-			},
-		];
+		return {
+			afterFiles: [
+				{
+					source: "/api/:path((?!gemini-proxy).*)",
+					destination: `${backendUrl}/api/:path*`,
+				},
+			],
+		};
 	},
 };
 

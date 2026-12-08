@@ -78,7 +78,7 @@ export default function EnterpriseVaultPage() {
                     {cnt.risk_score}/100
                   </p>
                 </div>
-                <AdminButtonWrapper onClick={() => router.push(`/contractmind?id=${cnt.contract_id}`)} label={isBn ? "অডিট রিপোর্ট" : "View Audit Memo"} />
+                <AdminButtonWrapper onClick={() => router.push(`/audit/${cnt.contract_id}`)} label={isBn ? "অডিট রিপোর্ট" : "View Audit Memo"} />
               </div>
             </div>
           </AdminCard>

@@ -23,8 +23,11 @@
   - `src/app/dashboard/page.tsx`: Role-based router dispatcher redirecting users to appropriate workspaces based on normalized role (`LAWYER` -> `/lawyer/pending`, `ADMIN` -> `/admin`, `ENTERPRISE` -> `/enterprise/admin`, `GENERAL` -> `/copilot`).
   - `src/app/login/page.tsx`: Auth redirect gateway (routes authenticated users to dashboard and guests to `/?auth=login`).
   - `src/app/copilot/page.tsx`: Conversational legal research copilot with chat sessions, statutory provisions drawer, client-side PII masking, and Markdown viewer.
-  - `src/app/contractmind/page.tsx`: Autonomous contract risk auditor supporting PDF/DOCX/image uploads, clause risk scoring against Bangladesh statutes, redline suggestions, and advocate dispatching.
-  - `src/app/archive/page.tsx`: Stored contract audit repository with risk filters, search, HITL status badges, and Markdown/PDF export.
+  - `src/app/contractmind/page.tsx`: Autonomous contract risk auditor supporting PDF/DOCX/image uploads + supporting bundle docs, 5-rule quick deal preferences, async SSE progress stepper, and interactive guest sample preview.
+  - `src/app/audit/[id]/page.tsx`: Dedicated full-page contract audit memorandum workspace with split-pane `SourceDocumentPane`, audio brief playback, SHA-256 integrity badge, and expiring read-only share links.
+  - `src/app/shared/[token]/page.tsx`: Read-only shared verification view for expiring HMAC contract audit links.
+  - `src/app/lawyer/review/[id]/page.tsx`: Dedicated full-page advocate review workspace with split-pane source inspection, clause editor, and Bar seal sign-off.
+  - `src/app/archive/page.tsx`: Stored contract audit repository routing to dedicated `/audit/[id]` workspaces with risk filters, search, and HITL status badges.
   - `src/app/admin/page.tsx`: Super-admin control panel for approving advocates, managing enterprise tenants, inspecting SSLCommerz gateway payments & reconciliation, adjusting user/enterprise credits, and processing multi-channel payouts.
   - `src/app/enterprise/admin/page.tsx`: Corporate workspace for team credit pools, member invite/quota management, playbook rule enforcement, and audit logs.
   - `src/app/enterprise/member/page.tsx`: Enterprise member workspace for playbook-guided audits and shared contracts.
@@ -92,7 +95,7 @@
 | `VERCEL_OIDC_TOKEN` | Vercel deployment credentials | Managed by Vercel CLI |
 
 ## Technical debt and architectural risks
-1. **Bypassed TypeScript Build Checks**: `next.config.ts` explicitly sets `typescript: { ignoreBuildErrors: true }`. Type errors do not fail production builds, allowing hidden runtime bugs to slip into production.
+1. **Strict TypeScript Build Checks Enabled**: Removed `ignoreBuildErrors: true` from `next.config.ts`; `tsc --noEmit` and `next build` enforce full TypeScript correctness.
 2. **Zero Automated Tests**: No unit, integration, or end-to-end test framework (Jest, Vitest, Playwright) is configured. All test scripts are missing in `package.json`.
 3. **Monolithic Page Components**: `src/app/page.tsx` (157 KB), `src/app/admin/page.tsx` (66 KB), `src/app/enterprise/admin/page.tsx` (66 KB), and `src/app/copilot/page.tsx` (51 KB) contain heavy embedded logic, inline modal states, and large render trees that should be decomposed into feature-sliced components.
 4. **Hybrid Storage & Inconsistent Cache Coherence**: The frontend mixes real backend API calls with localStorage fallbacks (e.g. `contract_audit_{id}`, `pending_lawyer_applications`). If backend state changes out-of-band, localStorage caches can cause stale UI state.

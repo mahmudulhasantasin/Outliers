@@ -5,12 +5,19 @@ import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { useNotification } from "@/context/NotificationContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { adjustAdminUserCredits, adjustAdminEnterpriseCredits, getAdminUserDetail, WithdrawalRequest } from "@/lib/apiServices";
+import {
+  adjustAdminUserCredits,
+  adjustAdminEnterpriseCredits,
+  getAdminUserDetail,
+  suspendAdminUser,
+  activateAdminUser,
+  WithdrawalRequest,
+} from "@/lib/apiServices";
 import {
   Modal, AdminButton, StatusPill, RoleBadge, InitialAvatar, DetailGrid, DetailRow,
   Eyebrow, Skeleton, statusTone,
 } from "@/components/admin/ui";
-import { XCircle, Coins, Wallet, Users, Loader2, CheckCheck, Building2, Gavel } from "lucide-react";
+import { XCircle, Coins, Wallet, Users, Loader2, CheckCheck, Building2, Gavel, ShieldBan, ShieldCheck } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Super-admin modals — unified on the shared Modal primitive + NotificationContext.
@@ -295,17 +302,77 @@ export function WithdrawalPaidModal({ withdrawal, onClose, onPaid }: {
   );
 }
 
+// ─── Generic Reason Confirmation Modal ───────────────────────────────────────
+export function ReasonModal({
+  title,
+  subject,
+  placeholder = "Provide an audit reason (min 3 characters)...",
+  confirmLabel = "Confirm",
+  variant = "danger",
+  onClose,
+  onConfirm,
+}: {
+  title: string;
+  subject?: string;
+  placeholder?: string;
+  confirmLabel?: string;
+  variant?: "danger" | "solid";
+  onClose: () => void;
+  onConfirm: (reason: string) => Promise<void>;
+}) {
+  const { language } = useLanguage();
+  const isBn = language === "bn";
+  const [reason, setReason] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const submit = async () => {
+    if (reason.trim().length < 3) return;
+    setSubmitting(true);
+    try {
+      await onConfirm(reason.trim());
+      onClose();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Modal open onClose={onClose} title={title} icon={XCircle}>
+      <div className="space-y-4">
+        {subject && <p className="text-xs text-(--text-muted)">{subject}</p>}
+        <textarea
+          rows={3}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder={placeholder}
+          className="w-full p-3 rounded-xl text-xs border border-(--text-primary)/10 bg-(--bg-surface) text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:border-(--text-primary)/30 transition-colors resize-none"
+        />
+        <div className="flex justify-end gap-2">
+          <AdminButton variant="ghost" onClick={onClose}>{isBn ? "বাতিল" : "Cancel"}</AdminButton>
+          <AdminButton variant={variant} onClick={submit} disabled={submitting || reason.trim().length < 3}>
+            {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCheck className="w-3.5 h-3.5" />}
+            {confirmLabel}
+          </AdminButton>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 // ─── User Profile detail ─────────────────────────────────────────────────────
-export function UserDetailModal({ userId, onClose, onAdjustCredits }: {
+export function UserDetailModal({ userId, onClose, onAdjustCredits, onStatusChanged }: {
   userId: number | null;
   onClose: () => void;
   onAdjustCredits: (detail: UserDetailData) => void;
+  onStatusChanged?: () => void;
 }) {
   const { toast } = useNotification();
   const { language } = useLanguage();
   const isBn = language === "bn";
   const [detail, setDetail] = useState<UserDetailData | null>(null);
   const [fetching, setFetching] = useState(true);
+  const [suspending, setSuspending] = useState(false);
+  const [activating, setActivating] = useState(false);
 
   React.useEffect(() => {
     if (userId == null) return;
@@ -317,6 +384,30 @@ export function UserDetailModal({ userId, onClose, onAdjustCredits }: {
       .finally(() => setFetching(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
+
+  const handleActivate = async () => {
+    if (!detail) return;
+    setActivating(true);
+    try {
+      await activateAdminUser(detail.id);
+      toast.success(isBn ? "অ্যাকাউন্ট সক্রিয় করা হয়েছে।" : "Account activated.");
+      setDetail({ ...detail, is_active: true });
+      onStatusChanged?.();
+    } catch (e: any) {
+      toast.error(e?.message || (isBn ? "সক্রিয় করা ব্যর্থ।" : "Failed to activate user."));
+    } finally {
+      setActivating(false);
+    }
+  };
+
+  const handleSuspend = async (reason: string) => {
+    if (!detail) return;
+    await suspendAdminUser(detail.id, reason);
+    toast.success(isBn ? "অ্যাকাউন্ট সাসপেন্ড ও সেশন বাতিল হয়েছে।" : "User suspended and sessions revoked.");
+    setDetail({ ...detail, is_active: false });
+    setSuspending(false);
+    onStatusChanged?.();
+  };
 
   return (
     <Modal open={userId != null} onClose={onClose} title={isBn ? "ইউজার প্রোফাইল" : "User Profile"} icon={Users} wide>
@@ -345,7 +436,18 @@ export function UserDetailModal({ userId, onClose, onAdjustCredits }: {
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex flex-wrap justify-end gap-2">
+            {detail.is_active ? (
+              <AdminButton variant="danger" onClick={() => setSuspending(true)}>
+                <ShieldBan className="w-3.5 h-3.5" />
+                {isBn ? "সাসপেন্ড" : "Suspend"}
+              </AdminButton>
+            ) : (
+              <AdminButton variant="solid" onClick={handleActivate} disabled={activating}>
+                {activating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                {isBn ? "সক্রিয় করুন" : "Activate"}
+              </AdminButton>
+            )}
             <AdminButton
               variant="outline"
               onClick={() => {
@@ -411,6 +513,16 @@ export function UserDetailModal({ userId, onClose, onAdjustCredits }: {
           )}
         </div>
       ) : null}
+      {suspending && detail && (
+        <ReasonModal
+          title={isBn ? "অ্যাকাউন্ট সাসপেন্ড করুন" : "Suspend User Account"}
+          subject={`${detail.full_name} (${detail.email}) — all active sessions will be revoked immediately.`}
+          placeholder={isBn ? "সাসপেন্ড করার কারণ লিখুন..." : "Reason for suspension..."}
+          confirmLabel={isBn ? "সাসপেন্ড নিশ্চিত" : "Confirm Suspend"}
+          onClose={() => setSuspending(false)}
+          onConfirm={handleSuspend}
+        />
+      )}
     </Modal>
   );
 }
