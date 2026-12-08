@@ -12,7 +12,7 @@ import React, {
 } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Mic01Icon } from '@hugeicons/core-free-icons';
-import { Loader2, Square, X } from 'lucide-react';
+import { ArrowUp, AudioLines, Loader2, Square, X } from 'lucide-react';
 
 export interface PromptBarCommand {
   key: string;
@@ -37,6 +37,9 @@ export interface PromptBarProps {
   insertedText?: { seq: number; text: string } | null;
   voiceLabel?: string;
   transcribingLabel?: string;
+  voiceModeEnabled?: boolean;
+  onToggleVoiceMode?: () => void;
+  voiceModeTitle?: string;
   background?: string;
   color?: string;
   menuBackground?: string;
@@ -143,11 +146,14 @@ const PromptBar: React.FC<PromptBarProps> = ({
   insertedText = null,
   voiceLabel = 'Listening…',
   transcribingLabel = 'Transcribing voice…',
+  voiceModeEnabled = false,
+  onToggleVoiceMode,
+  voiceModeTitle = 'Voice Mode',
   background = 'var(--bg-card)',
   color = 'var(--text-primary)',
   menuBackground = 'var(--bg-card)',
   width = 640,
-  radius = 20,
+  radius = 28,
   maxRows = 5,
   pressScale = 0.96,
   className = ''
@@ -434,18 +440,18 @@ const PromptBar: React.FC<PromptBarProps> = ({
             onKeyDown={onKeyDown}
           />
 
-          <div className="flex items-center gap-1.5 shrink-0 self-center">
+          <div className="flex items-center gap-1 shrink-0 self-center">
             {isRecording && hasControlledVoice && onVoiceCancel ? (
               <button
                 type="button"
-                className="inline-grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-xl border-0 outline-none transition-colors hover:opacity-85"
-                style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }}
+                className="inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 outline-none transition-colors hover:bg-(--text-primary)/8"
+                style={{ color: "var(--text-muted)" }}
                 aria-label="Cancel voice recording"
                 title="Cancel"
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => latest.current.onVoiceCancel?.()}
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             ) : null}
 
@@ -455,13 +461,8 @@ const PromptBar: React.FC<PromptBarProps> = ({
                 disabled={(busy && !isRecording) || isTranscribing}
                 className={
                   isRecording
-                    ? "inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/12 px-2.5 text-rose-600 dark:text-rose-400 outline-none transition-colors hover:bg-rose-500/20"
-                    : "inline-grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-xl border-0 outline-none transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
-                }
-                style={
-                  isRecording
-                    ? undefined
-                    : { backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" }
+                    ? "inline-flex h-9 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-500/12 px-3 text-rose-600 dark:text-rose-400 outline-none transition-colors hover:bg-rose-500/20"
+                    : "inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/8 outline-none transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                 }
                 aria-label={
                   isTranscribing
@@ -489,26 +490,59 @@ const PromptBar: React.FC<PromptBarProps> = ({
                     <Square className="h-2.5 w-2.5 fill-current" />
                   </>
                 ) : (
-                  <HugeiconsIcon icon={Mic01Icon} size={15} strokeWidth={2} />
+                  <HugeiconsIcon icon={Mic01Icon} size={18} strokeWidth={1.8} />
                 )}
               </button>
             ) : null}
 
-            {/* Send Button */}
-            <button
-              type="button"
-              className="relative inline-grid h-10 w-10 sm:h-11 sm:w-11 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent disabled:opacity-30 transition-all outline-none hover:opacity-85 hover:scale-105 active:scale-95 disabled:hover:opacity-30 disabled:hover:scale-100 drop-shadow-[0_1.5px_3px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_1.5px_4px_rgba(0,0,0,0.45)] disabled:drop-shadow-none"
-              style={{ color: "var(--accent-solid)" }}
-              disabled={!armed}
-              aria-label={busy ? 'Stop' : 'Send'}
-              onMouseDown={e => e.preventDefault()}
-              onClick={() => {
-                if (busy) latest.current.onStop?.();
-                else send();
-              }}
-            >
-              <SendGlyph busy={busy} />
-            </button>
+            {/* Live / Voice Mode Button (when idle & empty) OR Stop / Smart Send Button */}
+            {!busy && draft.trim().length === 0 && onToggleVoiceMode ? (
+              <button
+                type="button"
+                aria-pressed={voiceModeEnabled}
+                aria-label={voiceModeTitle}
+                title={voiceModeTitle}
+                onMouseDown={e => e.preventDefault()}
+                onClick={onToggleVoiceMode}
+                className={`relative inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 outline-none transition-all active:scale-95 ${
+                  voiceModeEnabled
+                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs hover:opacity-90'
+                    : 'bg-(--text-primary)/8 text-(--text-primary) hover:bg-(--text-primary)/14'
+                }`}
+              >
+                <AudioLines className={`h-4.5 w-4.5 ${voiceModeEnabled ? 'animate-pulse' : ''}`} />
+                {voiceModeEnabled && (
+                  <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-(--bg-card)" />
+                  </span>
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`relative inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 transition-all outline-none active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 ${
+                  busy
+                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90'
+                    : armed
+                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:scale-105 shadow-xs'
+                    : 'bg-(--text-primary)/10 text-(--text-muted)'
+                }`}
+                disabled={!armed}
+                aria-label={busy ? 'Stop' : 'Send'}
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => {
+                  if (busy) latest.current.onStop?.();
+                  else send();
+                }}
+              >
+                {busy ? (
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                ) : (
+                  <ArrowUp className="h-4.5 w-4.5" strokeWidth={2.25} />
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>
