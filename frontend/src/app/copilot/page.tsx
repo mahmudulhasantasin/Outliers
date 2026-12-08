@@ -1351,15 +1351,15 @@ export default function CopilotPage() {
 
         {/* Optional Scoped Contract Banner */}
         {activeContractContext && (
-          <div className="shrink-0 mt-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-2 text-xs">
+          <div className="shrink-0 mt-2 px-3.5 py-2 rounded-xl bg-(--bg-surface) flex items-center justify-between gap-2 text-[13px]">
             <div className="flex items-center gap-2 min-w-0">
-              <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-              <span className="font-semibold text-(--text-primary) truncate">
+              <FileText className="w-3.5 h-3.5 text-(--text-muted) shrink-0" />
+              <span className="font-medium text-(--text-primary) truncate">
                 {activeContractContext.title}
               </span>
               {activeContractContext.riskGrade && (
-                <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-(--bg-card) text-[11px] text-(--text-muted) shrink-0">
-                  {activeContractContext.riskGrade}
+                <span className="hidden sm:inline text-xs text-(--text-muted) shrink-0">
+                  · {activeContractContext.riskGrade}
                 </span>
               )}
             </div>
@@ -1369,7 +1369,7 @@ export default function CopilotPage() {
                 setActiveContractContext(null);
                 setActiveMode(defaultMode);
               }}
-              className="p-1 rounded-md hover:bg-(--text-primary)/10 text-(--text-muted) cursor-pointer shrink-0"
+              className="p-1 rounded-lg hover:bg-(--text-primary)/6 text-(--text-muted) hover:text-(--text-primary) transition-colors cursor-pointer shrink-0"
               title={isBn ? "চুক্তি কনটেক্সট সরান" : "Clear contract scope"}
             >
               <X className="w-3.5 h-3.5" />

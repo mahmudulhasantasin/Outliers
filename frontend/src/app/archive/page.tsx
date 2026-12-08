@@ -689,7 +689,7 @@ export default function ArchivePage() {
             filteredRecords.map((record) => (
               <article
                 key={record.id}
-                className="p-5 sm:p-6 rounded-2xl bg-(--bg-card) hover:bg-(--bg-surface)/70 transition-colors duration-200 space-y-4 w-full min-w-0"
+                className="p-5 sm:p-6 rounded-2xl bg-(--bg-card) hover:bg-(--text-primary)/[0.025] transition-colors duration-200 space-y-4 w-full min-w-0"
               >
                 {/* Item Top Metadata */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full min-w-0">
