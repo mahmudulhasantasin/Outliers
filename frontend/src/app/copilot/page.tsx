@@ -32,7 +32,6 @@ import { useCopilotVoice } from "@/lib/useCopilotVoice";
 import { maskPii } from "@/lib/piiMasker";
 import {
   ArrowDown,
-  AudioLines,
   BookOpen,
   Check,
   ChevronDown,
@@ -42,7 +41,6 @@ import {
   ExternalLink,
   FileText,
   History,
-  Languages,
   Loader2,
   MessageSquarePlus,
   MoreVertical,
@@ -515,7 +513,6 @@ export default function CopilotPage() {
     speakingMsgId,
     ttsLoadingMsgId,
     toggleVoiceMode,
-    cycleVoiceLanguage,
     startRecording,
     stopRecording,
     cancelRecording,
@@ -1334,69 +1331,8 @@ export default function CopilotPage() {
         {/* ─── Top Bar: Voice Controls & Turn quota ─── */}
         <header className="shrink-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 pl-24 md:pl-0 pb-1.5 sm:pb-2">
 
-          {/* Right Side: Voice Language, Voice Mode Toggle & Session Turn Quota Badge */}
+          {/* Right Side: Session Turn Quota Badge */}
           <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 ml-auto">
-            <button
-              type="button"
-              onClick={cycleVoiceLanguage}
-              title={
-                voiceLanguage === "bn"
-                  ? isBn
-                    ? "ভয়েস ভাষা: বাংলা ও বাংলিশ (পরিবর্তন করতে ক্লিক করুন)"
-                    : "Voice input: Bangla & Banglish priority (click to switch)"
-                  : voiceLanguage === "en"
-                  ? isBn
-                    ? "ভয়েস ভাষা: ইংরেজি (পরিবর্তন করতে ক্লিক করুন)"
-                    : "Voice input: English priority (click to switch)"
-                  : isBn
-                  ? "ভয়েস ভাষা: অটো — বাংলা, বাংলিশ ও ইংরেজি (পরিবর্তন করতে ক্লিক করুন)"
-                  : "Voice input: Auto — Bangla, Banglish & English (click to switch)"
-              }
-              aria-label="Switch voice input language"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-medium border bg-(--bg-card) border-(--text-primary)/10 text-(--text-muted) hover:text-(--text-primary) transition-all cursor-pointer"
-            >
-              <Languages className="w-3 h-3 shrink-0" />
-              <span>
-                {voiceLanguage === "bn"
-                  ? isBn
-                    ? "বাংলা"
-                    : "Bangla"
-                  : voiceLanguage === "en"
-                  ? "EN"
-                  : isBn
-                  ? "অটো"
-                  : "Auto"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleVoiceMode}
-              aria-pressed={voiceModeEnabled}
-              title={
-                isBn
-                  ? voiceModeEnabled
-                    ? "ভয়েস মোড চালু (ভয়েস সরাসরি পাঠানো হবে ও উত্তর শোনানো হবে)"
-                    : "হ্যান্ডস-ফ্রি ভয়েস মোড চালু করুন"
-                  : voiceModeEnabled
-                  ? "Voice Mode ON (auto-send voice & read replies aloud)"
-                  : "Enable hands-free Voice Mode"
-              }
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all cursor-pointer ${
-                voiceModeEnabled
-                  ? "bg-indigo-500/12 border-indigo-500/35 text-indigo-700 dark:text-indigo-300"
-                  : "bg-(--bg-card) border-(--text-primary)/10 text-(--text-muted) hover:text-(--text-primary)"
-              }`}
-            >
-              <AudioLines className="w-3.5 h-3.5" />
-              <span>{isBn ? "ভয়েস মোড" : "Voice Mode"}</span>
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  voiceModeEnabled ? "bg-indigo-500 animate-pulse" : "bg-(--text-muted)/40"
-                }`}
-              />
-            </button>
-
             {activeSessionId && (
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-(--bg-card) border border-(--text-primary)/10 text-(--text-muted)">
                 {turnLimit === -1 || turnLimit >= 10000
@@ -1451,78 +1387,79 @@ export default function CopilotPage() {
                 <span>{isBn ? "আলোচনা লোড হচ্ছে..." : "Loading conversation..."}</span>
               </div>
             ) : messages.length === 0 ? (
-              /* Clean Empty Onboarding State with Starter Chips */
-              <div className="min-h-full flex flex-col items-center justify-center py-4 px-2 text-center">
-                <div className="mb-3 sm:mb-4">
+              /* Clean Empty Onboarding State (Gemini-style centered layout) */
+              <div className="min-h-full flex flex-col items-center justify-center py-6 px-2 text-center">
+                <div className="mb-3">
                   <Image
                     src="/logo.svg"
                     alt="Advotech Logo"
-                    width={48}
-                    height={48}
-                    className="w-10 h-10 sm:w-12 sm:h-12 object-contain dark:invert"
+                    width={44}
+                    height={44}
+                    className="w-10 h-10 sm:w-11 sm:h-11 object-contain dark:invert"
                     priority
                   />
                 </div>
-                {(activeContractContext || isLawyer) && (
-                  <p className="mb-2 inline-flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-widest text-(--text-muted) not-italic">
-                    <span className="h-px w-6 bg-(--text-primary)/20" aria-hidden />
-                    {isBn
-                      ? activeContractContext
-                        ? "চুক্তি পর্যালোচনা মোড"
-                        : "আইনজীবীদের জন্য প্রস্তুত"
-                      : activeContractContext
-                        ? "Contract review mode"
-                        : "Built for practising lawyers"}
-                    <span className="h-px w-6 bg-(--text-primary)/20" aria-hidden />
-                  </p>
-                )}
-                <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight mb-1.5 text-(--text-primary)">
-                  {isBn
-                    ? isLawyer
-                      ? "আইনি গবেষণা"
-                      : "আইনি কোপাইলট"
-                    : isLawyer
-                      ? "Legal Research"
-                      : "Legal Copilot"}
+                <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-6 text-(--text-primary)">
+                  {isBn ? "আইনি কোপাইলট" : "Legal Copilot"}
                 </h1>
-                <p className="text-xs sm:text-sm text-(--text-muted) max-w-md mx-auto font-normal leading-relaxed mb-4">
-                  {isBn ? (
-                    activeContractContext ? (
-                      "এই চুক্তির ধারা-ভিত্তিক ঝুঁকি, বৈধতা ও সংশোধন পরামর্শ নিন।"
-                    ) : isLawyer ? (
-                      "নজির অনুসন্ধান, যুক্তি খসড়া ও শুনানি প্রস্তুতি — বাংলাদেশের আইন ও ধারার সঠিক উদ্ধৃতিসহ।"
-                    ) : (
-                      "বাংলাদেশি আইন ও আদালতের নজির থেকে নির্ভরযোগ্য আইনি উত্তর পান।"
-                    )
-                  ) : activeContractContext ? (
-                    "Clause-level risk, enforceability, and redline guidance for this contract under Bangladesh law."
-                  ) : isLawyer ? (
-                    "Precedent research, argument drafting, and hearing prep — with statute-precise citations from Bangladesh law."
-                  ) : (
-                    "Ask any legal question grounded in Bangladesh laws and precedents."
-                  )}
-                </p>
 
-                <div className="w-full max-w-2xl flex flex-col sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-left">
-                  {starterPrompts.map((item, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleSendPrompt(item.prompt)}
-                      className="group p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-(--bg-card) border border-(--text-primary)/10 hover:border-(--text-primary)/30 hover:shadow-xs transition-all text-left cursor-pointer flex items-center sm:flex-col sm:items-start justify-between gap-2.5 sm:gap-2"
-                    >
-                      <span className="text-xs sm:text-sm font-normal text-(--text-primary)/90 group-hover:text-(--text-primary) leading-snug">
-                        {item.prompt}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-indigo-600 dark:text-indigo-400 shrink-0 sm:mt-1">
-                        <span className="hidden sm:inline font-mono text-[9px] uppercase tracking-widest font-normal text-(--text-muted) sm:mr-auto">
-                          {item.label}
+                {!turnLimitReached && (
+                  <div className="w-full max-w-[660px] mx-auto mb-5">
+                    <PromptBar
+                      busy={isBusy}
+                      width={660}
+                      onSend={(text) => handleSendPrompt(text)}
+                      onStop={handleStopGeneration}
+                      voiceStatus={voiceStatus}
+                      recordingSeconds={recordingSeconds}
+                      onVoiceStart={startRecording}
+                      onVoiceStop={stopRecording}
+                      onVoiceCancel={cancelRecording}
+                      insertedText={voiceInsert}
+                      voiceLabel={
+                        isBn
+                          ? "শুনছি… শেষ হলে মাইকে ট্যাপ করুন"
+                          : "Listening… tap mic to finish"
+                      }
+                      transcribingLabel={
+                        isBn ? "ভয়েস টেক্সটে রূপান্তর হচ্ছে…" : "Transcribing voice…"
+                      }
+                      voiceModeEnabled={voiceModeEnabled}
+                      onToggleVoiceMode={toggleVoiceMode}
+                      voiceModeTitle={
+                        isBn
+                          ? voiceModeEnabled
+                            ? "লাইভ ভয়েস মোড চালু"
+                            : "লাইভ ভয়েস মোড চালু করুন"
+                          : voiceModeEnabled
+                          ? "Live Voice Mode ON"
+                          : "Enable Live Voice Mode"
+                      }
+                      placeholder={
+                        isBn ? "যেকোনো আইনি প্রশ্ন করুন..." : "Ask Legal Copilot"
+                      }
+                      className="mx-auto"
+                    />
+                  </div>
+                )}
+
+                <div className="w-full max-w-[660px] flex flex-col gap-0.5 text-left">
+                  {starterPrompts.map((item, idx) => {
+                    const StarterIcon = idx === 0 ? Scale : idx === 1 ? FileText : Sparkles;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSendPrompt(item.prompt)}
+                        className="group w-full px-3.5 py-2 rounded-full bg-transparent hover:bg-(--text-primary)/6 transition-colors text-left cursor-pointer flex items-center gap-3"
+                      >
+                        <StarterIcon className="w-3.5 h-3.5 text-(--text-muted)/75 group-hover:text-(--text-primary) shrink-0 transition-colors" strokeWidth={1.75} />
+                        <span className="text-sm font-normal text-(--text-primary)/80 group-hover:text-(--text-primary) truncate">
+                          {item.prompt}
                         </span>
-                        <span>{isBn ? "জিজ্ঞাসা করুন" : "Ask now"}</span>
-                        <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ) : (
@@ -1706,17 +1643,17 @@ export default function CopilotPage() {
 
                           {/* Compact Live RAG Statutory Section Pills (Click to open Full Law Modal) */}
                           {msg.citations && msg.citations.length > 0 && (
-                            <div className="mt-4 pt-3 border-t border-(--text-primary)/8">
+                            <div className="mt-4 pt-1">
                               <div className="flex items-center justify-between gap-2 mb-2">
-                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                                  <Scale className="w-3.5 h-3.5" />
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-(--text-muted)">
+                                  <Scale className="w-3.5 h-3.5" strokeWidth={1.75} />
                                   <span>
                                     {isBn
                                       ? "যাচাইকৃত ধারা (ক্লিক করে পূর্ণ আইন দেখুন)"
                                       : "Statutory Citations (Live RAG)"}
                                   </span>
                                 </span>
-                                <span className="text-[10.5px] text-(--text-muted) hidden sm:inline">
+                                <span className="text-[10.5px] text-(--text-muted)/80 hidden sm:inline">
                                   {isBn ? "ফ্রি প্রিভিউ" : "Click pill to read full law"}
                                 </span>
                               </div>
@@ -1727,10 +1664,10 @@ export default function CopilotPage() {
                                     key={`${cit.act}-${cit.sectionNumber}-${cIdx}`}
                                     type="button"
                                     onClick={() => handleOpenStatuteModal(cit)}
-                                    className="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-(--bg-surface) border border-indigo-500/25 hover:border-indigo-500/60 hover:bg-indigo-500/8 transition-all text-left cursor-pointer max-w-full shadow-2xs"
+                                    className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-(--text-primary)/5 hover:bg-(--text-primary)/10 transition-colors text-left cursor-pointer max-w-full"
                                   >
-                                    <BookOpen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                                    <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+                                    <BookOpen className="w-3.5 h-3.5 text-(--text-muted) group-hover:text-(--text-primary) shrink-0 transition-colors" strokeWidth={1.75} />
+                                    <span className="text-xs font-semibold text-(--text-primary) whitespace-nowrap">
                                       {formatSectionPillLabel(cit.sectionNumber, isBn)}
                                     </span>
                                     <span className="text-[11px] text-(--text-muted) truncate max-w-[140px] sm:max-w-[190px]">
@@ -1761,19 +1698,24 @@ export default function CopilotPage() {
                       msg.followUps &&
                       msg.followUps.length > 0 &&
                       !turnLimitReached && (
-                        <div className="mt-2.5 w-full sm:max-w-[88%] flex flex-wrap gap-1.5">
-                          {msg.followUps.map((fq, fIdx) => (
-                            <button
-                              key={fIdx}
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => handleSendPrompt(fq)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-(--bg-card) border border-(--text-primary)/12 hover:border-indigo-500/45 text-xs font-medium text-(--text-primary)/85 hover:text-(--text-primary) transition-all cursor-pointer disabled:opacity-50 text-left"
-                            >
-                              <MessageSquarePlus className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                              <span className="wrap-break-word">{fq}</span>
-                            </button>
-                          ))}
+                        <div className="mt-2 w-full sm:max-w-[88%] flex flex-col gap-0.5">
+                          {msg.followUps.map((fq, fIdx) => {
+                            const FollowUpIcon = fIdx % 3 === 0 ? Scale : fIdx % 3 === 1 ? FileText : Sparkles;
+                            return (
+                              <button
+                                key={fIdx}
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleSendPrompt(fq)}
+                                className="group w-full px-3.5 py-2 rounded-full bg-transparent hover:bg-(--text-primary)/6 transition-colors text-left cursor-pointer disabled:opacity-50 flex items-center gap-3"
+                              >
+                                <FollowUpIcon className="w-3.5 h-3.5 text-(--text-muted)/75 group-hover:text-(--text-primary) shrink-0 transition-colors" strokeWidth={1.75} />
+                                <span className="text-sm font-normal text-(--text-primary)/80 group-hover:text-(--text-primary) truncate">
+                                  {fq}
+                                </span>
+                              </button>
+                            );
+                          })}
                         </div>
                       )}
                   </div>
@@ -1816,7 +1758,7 @@ export default function CopilotPage() {
                 <span>{isBn ? "নতুন চ্যাট শুরু করুন" : "Start New Chat"}</span>
               </button>
             </div>
-          ) : (
+          ) : messages.length > 0 ? (
             <div className="space-y-1.5 flex flex-col items-center">
               <PromptBar
                 busy={isBusy}
@@ -1837,14 +1779,19 @@ export default function CopilotPage() {
                 transcribingLabel={
                   isBn ? "ভয়েস টেক্সটে রূপান্তর হচ্ছে…" : "Transcribing voice…"
                 }
+                voiceModeEnabled={voiceModeEnabled}
+                onToggleVoiceMode={toggleVoiceMode}
+                voiceModeTitle={
+                  isBn
+                    ? voiceModeEnabled
+                      ? "লাইভ ভয়েস মোড চালু"
+                      : "লাইভ ভয়েস মোড চালু করুন"
+                    : voiceModeEnabled
+                    ? "Live Voice Mode ON"
+                    : "Enable Live Voice Mode"
+                }
                 placeholder={
-                  isMobileViewport
-                    ? isBn
-                      ? "আইনি প্রশ্ন লিখুন বা মাইকে বলুন..."
-                      : "Ask or tap mic for voice..."
-                    : isBn
-                    ? "আইনি প্রশ্ন বা ধারা লিখুন বা মাইকে বলুন... (/audit, /memo, /redline)"
-                    : "Ask about Bangladesh law or tap mic... (type / for commands)"
+                  isBn ? "যেকোনো আইনি প্রশ্ন করুন..." : "Ask Legal Copilot"
                 }
                 className="mx-auto"
               />
@@ -1868,7 +1815,7 @@ export default function CopilotPage() {
                 </p>
               )}
             </div>
-          )}
+          ) : null}
         </footer>
       </div>
 
