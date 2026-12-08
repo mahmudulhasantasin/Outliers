@@ -9,7 +9,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useNotification } from "@/context/NotificationContext";
 import { getContractHistory, getContractDetail, deleteContract, HITL_STATUS_CONFIG, requestLawyerVerification, downloadRedlineDocx, ContractAuditResult } from "@/lib/apiServices";
 import {
-  FolderClock,
   Search,
   ArrowUpRight,
   Bot,
@@ -574,19 +573,18 @@ export default function ArchivePage() {
       </div>
 
       {/* 2. INTERACTIVE SCREEN UI */}
-      <div className="legal-screen-only w-full max-w-4xl mx-auto px-1 sm:px-6 pt-2 sm:pt-8 pb-24 sm:pb-32 font-sans min-w-0">
-        
+      <div className="legal-screen-only w-full max-w-4xl mx-auto px-2 sm:px-6 pt-4 sm:pt-10 pb-24 sm:pb-32 font-sans min-w-0">
+
         {/* Page Header */}
-        <div className="pb-4">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2 text-xs text-neutral-400 uppercase tracking-wider font-semibold">
-              <FolderClock className="w-4 h-4" />
-              <span>{language === "bn" ? "অডিট সংগ্রহশালা ও রেকর্ড" : "Audit Repository"}</span>
-            </div>
+        <div className="mb-8">
+          <div className="flex items-center justify-between gap-4 mb-3">
+            <span className="text-xs font-medium uppercase tracking-widest text-(--text-muted)">
+              {language === "bn" ? "অডিট সংগ্রহশালা ও রেকর্ড" : "Audit Repository"}
+            </span>
             <button
               onClick={fetchHistory}
               disabled={isLoadingApi}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-(--text-primary)/15 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors disabled:opacity-50 cursor-pointer text-(--text-primary)"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-medium text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/6 transition-colors disabled:opacity-50 cursor-pointer"
               title={language === "bn" ? "চুক্তির তালিকা রিফ্রেশ করুন" : "Refresh Contract History"}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoadingApi ? "animate-spin" : ""}`} />
@@ -594,23 +592,25 @@ export default function ArchivePage() {
             </button>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-normal tracking-tight leading-snug mb-2.5 sm:mb-3 text-(--text-primary)">
+          <h1 className="text-3xl sm:text-4xl font-serif font-normal tracking-tight leading-tight mb-2.5 text-(--text-primary)">
             {language === "bn" ? "সংরক্ষিত চুক্তি ও অডিট মেমো" : "Archived Audits & Legal Memos"}
           </h1>
 
-          <p className="text-xs sm:text-sm text-neutral-500 font-sans leading-relaxed max-w-2xl">
+          <p className="text-sm sm:text-[15px] text-(--text-muted) leading-relaxed max-w-2xl">
             {language === "bn"
               ? "পূর্বে বিশ্লেষিত চুক্তিপত্র, বাংলাদেশ আইনের আওতায় চিহ্নিত ঝুঁকি এবং সংবিধিবদ্ধ রেডলাইন প্রতিবেদনের পূর্ণাঙ্গ আর্কাইভ।"
               : "Repository of audited contracts, statutory compliance assessments, and legally protected redlines under Bangladesh statutes."}
           </p>
+        </div>
 
-          {/* Quick Filter Buttons (Transformed from Stats Strip) */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-4 pt-4 mt-4 text-xs select-none">
+        {/* Filters & Search Toolbar */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-wrap items-center gap-1.5 select-none">
             {[
-              { id: "ALL", labelEn: "Total Audits", labelBn: "মোট অডিট", count: records.length },
-              { id: "HIGH", labelEn: "High Risk Contracts", labelBn: "উচ্চ ঝুঁকিপূর্ণ চুক্তি", count: tabCounts.HIGH },
-              { id: "MODERATE", labelEn: "Review Needed", labelBn: "পর্যালোচনা প্রয়োজন", count: tabCounts.MODERATE },
-              { id: "LOW", labelEn: "Compliant Contracts", labelBn: "আইনসম্মত চুক্তি", count: tabCounts.LOW }
+              { id: "ALL", labelEn: "All", labelBn: "সবগুলো", count: records.length },
+              { id: "HIGH", labelEn: "High Risk", labelBn: "উচ্চ ঝুঁকি", count: tabCounts.HIGH },
+              { id: "MODERATE", labelEn: "Review Needed", labelBn: "পর্যালোচনা", count: tabCounts.MODERATE },
+              { id: "LOW", labelEn: "Compliant", labelBn: "আইনসম্মত", count: tabCounts.LOW }
             ].map((f) => {
               const isActive = selectedRisk === f.id;
               return (
@@ -618,25 +618,23 @@ export default function ArchivePage() {
                   key={f.id}
                   type="button"
                   onClick={() => setSelectedRisk(f.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[13px] transition-all cursor-pointer ${
                     isActive
-                      ? "bg-(--text-primary) text-(--bg-primary) font-semibold shadow-xs"
+                      ? "bg-(--text-primary) text-(--bg-primary) font-medium"
                       : "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/6"
                   }`}
                 >
-                  <span className="font-bold text-sm leading-none">{f.count}</span>
-                  <span className="text-xs">{language === "bn" ? f.labelBn : f.labelEn}</span>
+                  <span>{language === "bn" ? f.labelBn : f.labelEn}</span>
+                  <span className={`text-xs tabular-nums ${isActive ? "opacity-80" : "opacity-60"}`}>
+                    {f.count}
+                  </span>
                 </button>
               );
             })}
           </div>
-        </div>
 
-        {/* Search Bar (Clean without border lines or horizontal duplicate filters) */}
-        <div className="py-2 w-full">
-          {/* Search Box */}
-          <div className="relative w-full md:w-80 lg:w-96">
-            <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative w-full md:w-72 lg:w-80 shrink-0">
+            <Search className="w-4 h-4 text-(--text-muted) absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
@@ -649,16 +647,16 @@ export default function ArchivePage() {
               }}
               placeholder={
                 language === "bn"
-                  ? "চুক্তির নাম, স্কোর বা আইন অনুযায়ী খুঁজুন..."
+                  ? "নাম, স্কোর বা আইন দিয়ে খুঁজুন..."
                   : "Search by title, score, or statute..."
               }
-              className="w-full pl-10 pr-9 py-2 rounded-full text-xs outline-none transition-all border border-(--text-primary)/10 focus:border-(--text-primary)/30 focus:ring-1 focus:ring-(--text-primary)/20 bg-(--bg-surface) text-(--text-primary)"
+              className="w-full pl-10 pr-9 py-2 rounded-xl text-sm outline-none transition-colors bg-(--bg-surface) text-(--text-primary) placeholder:text-(--text-muted)/70 focus:bg-(--text-primary)/[0.06]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-(--text-muted) hover:text-(--text-primary) cursor-pointer"
                 title="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -669,42 +667,38 @@ export default function ArchivePage() {
 
         {/* Active Search Results Indicator */}
         {searchQuery.trim().length > 0 && (
-          <div className="my-3.5 sm:my-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 text-xs w-full">
-            <div className="flex items-center gap-2 text-(--text-primary)">
-              <Search className="w-3.5 h-3.5 text-(--text-muted) shrink-0" />
-              <span className="wrap-break-word">
-                {language === "bn"
-                  ? `"${searchQuery.trim()}" অনুসন্ধান ফলাফল: ${filteredRecords.length}টি চুক্তি পাওয়া গেছে`
-                  : `Showing ${filteredRecords.length} contract${filteredRecords.length === 1 ? "" : "s"} matching "${searchQuery.trim()}"`}
-              </span>
-            </div>
+          <div className="mb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-(--bg-surface) text-[13px] w-full">
+            <span className="text-(--text-muted) wrap-break-word">
+              {language === "bn"
+                ? `"${searchQuery.trim()}" অনুসন্ধান ফলাফল: ${filteredRecords.length}টি চুক্তি পাওয়া গেছে`
+                : `Showing ${filteredRecords.length} contract${filteredRecords.length === 1 ? "" : "s"} matching "${searchQuery.trim()}"`}
+            </span>
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="text-xs font-semibold text-(--text-primary) hover:underline cursor-pointer shrink-0"
+              className="text-[13px] font-medium text-(--text-primary) hover:underline cursor-pointer shrink-0"
             >
-              {language === "bn" ? "সার্চ মুছুন (Clear)" : "Clear search"}
+              {language === "bn" ? "সার্চ মুছুন" : "Clear search"}
             </button>
           </div>
         )}
 
         {/* Archived Records List */}
-        <div className="divide-y" style={{ borderColor: "color-mix(in srgb, var(--text-primary) 6%, transparent)" }}>
+        <div className="space-y-4">
           {filteredRecords.length > 0 ? (
             filteredRecords.map((record) => (
-              <div
+              <article
                 key={record.id}
-                className="py-6 sm:py-8 space-y-3.5 sm:space-y-4 group transition-colors w-full min-w-0"
+                className="p-5 sm:p-6 rounded-2xl bg-(--bg-card) hover:bg-(--bg-surface)/70 transition-colors duration-200 space-y-4 w-full min-w-0"
               >
                 {/* Item Top Metadata */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full min-w-0">
-                  <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
-                    <span className="text-xs font-semibold text-neutral-400">
+                  <div className="flex items-center gap-2 flex-wrap text-[13px] text-(--text-muted) min-w-0">
+                    <span className="font-medium">
                       {language === "bn" ? record.auditDateBn : record.auditDateEn}
                     </span>
-                    <span className="text-xs text-neutral-400 font-sans">·</span>
+                    <span aria-hidden="true">·</span>
                     <span
-                      className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-(--text-primary)/6 text-(--text-muted)"
                       title={
                         language === "bn"
                           ? HITL_STATUS_CONFIG[record.hitlStatus]?.descriptionBn
@@ -716,35 +710,32 @@ export default function ArchivePage() {
                         : HITL_STATUS_CONFIG[record.hitlStatus]?.labelEn || record.categoryEn}
                     </span>
                     {record.isLawyerVerified && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-(--text-primary)/6 text-(--text-primary)">
-                        <ShieldCheck className="w-3.5 h-3.5 text-(--text-primary)" />
-                        <span>{language === "bn" ? "আইনজীবী দ্বারা যাচাইকৃত" : "Verified by Lawyer"}</span>
-                      </span>
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1 font-medium text-(--text-primary)">
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          <span>{language === "bn" ? "আইনজীবী যাচাইকৃত" : "Verified by Lawyer"}</span>
+                        </span>
+                      </>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                    <span
-                      className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
-                        record.riskScore >= 70
-                          ? "bg-red-500/10 text-red-700/80 dark:text-red-300/80"
-                          : "bg-(--text-primary)/8 text-(--text-primary)"
-                      }`}
-                    >
+                  <div className="flex items-center gap-2 text-[13px] self-start sm:self-auto shrink-0 tabular-nums">
+                    <span className="font-semibold text-(--text-primary)">
                       {language === "bn" ? record.riskGradeBn : record.riskGradeEn}
                     </span>
-                    <span className="text-xs text-neutral-400">
-                      ({record.riskScore}/100 Risk Score)
+                    <span className="text-(--text-muted)">
+                      {record.riskScore}/100
                     </span>
                   </div>
                 </div>
 
-                {/* Contract Title */}
-                <div className="w-full min-w-0">
-                  <h2 className="text-lg sm:text-xl font-serif font-medium transition-colors leading-snug text-(--text-primary) wrap-break-word">
+                {/* Contract Title & Parties */}
+                <div className="w-full min-w-0 space-y-1">
+                  <h2 className="text-xl sm:text-[22px] font-serif font-medium leading-snug text-(--text-primary) wrap-break-word">
                     {language === "bn" ? record.titleBn : record.titleEn}
                   </h2>
-                  <p className="text-xs text-neutral-500 mt-1 wrap-break-word">
+                  <p className="text-[13px] text-(--text-muted) wrap-break-word">
                     {language === "bn"
                       ? `পক্ষসমূহ: ${record.firstPartyBn} ও ${record.secondPartyBn}`
                       : `Parties: ${record.firstPartyEn} & ${record.secondPartyEn}`}
@@ -754,119 +745,118 @@ export default function ArchivePage() {
                 {/* Statutory Risk Takeaway */}
                 {Boolean(language === "bn" ? record.summaryBn : record.summaryEn) && (
                   <div className="w-full min-w-0 max-w-3xl">
-                    <div className="border-l-2 border-(--text-primary)/15 pl-3 py-0.5">
-                      <p
-                        className={`text-xs sm:text-[13px] text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans wrap-break-word transition-all ${
-                          expandedSummaries[record.id] ? "" : "line-clamp-2"
-                        }`}
-                        style={
-                          expandedSummaries[record.id]
-                            ? undefined
-                            : {
-                                display: "-webkit-box",
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: "vertical",
-                                overflow: "hidden",
-                              }
-                        }
+                    <p
+                      className={`text-sm text-(--text-primary)/80 leading-relaxed wrap-break-word transition-all ${
+                        expandedSummaries[record.id] ? "" : "line-clamp-2"
+                      }`}
+                      style={
+                        expandedSummaries[record.id]
+                          ? undefined
+                          : {
+                              display: "-webkit-box",
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: "vertical",
+                              overflow: "hidden",
+                            }
+                      }
+                    >
+                      {language === "bn" ? record.summaryBn : record.summaryEn}
+                    </p>
+                    {String(language === "bn" ? record.summaryBn : record.summaryEn).length > 130 && (
+                      <button
+                        type="button"
+                        onClick={() => toggleSummaryExpand(record.id)}
+                        className="mt-1.5 text-[13px] font-medium text-(--text-muted) hover:text-(--text-primary) inline-flex items-center gap-1 cursor-pointer transition-colors"
                       >
-                        {language === "bn" ? record.summaryBn : record.summaryEn}
-                      </p>
-                      {String(language === "bn" ? record.summaryBn : record.summaryEn).length > 130 && (
-                        <button
-                          type="button"
-                          onClick={() => toggleSummaryExpand(record.id)}
-                          className="mt-1 text-[11px] font-semibold text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-200 inline-flex items-center gap-1 cursor-pointer transition-colors"
-                        >
-                          <span>
-                            {expandedSummaries[record.id]
-                              ? (language === "bn" ? "সংক্ষেপ করুন" : "Show less")
-                              : (language === "bn" ? "আরও দেখুন" : "Show more")}
-                          </span>
-                          {expandedSummaries[record.id] ? (
-                            <ChevronUp className="w-3 h-3" />
-                          ) : (
-                            <ChevronDown className="w-3 h-3" />
-                          )}
-                        </button>
-                      )}
-                    </div>
+                        <span>
+                          {expandedSummaries[record.id]
+                            ? (language === "bn" ? "সংক্ষেপ করুন" : "Show less")
+                            : (language === "bn" ? "আরও দেখুন" : "Show more")}
+                        </span>
+                        {expandedSummaries[record.id] ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
                   </div>
                 )}
 
                 {/* Breakdown & Action Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 pt-2 w-full min-w-0">
-                  <div className="flex items-center gap-2 sm:gap-3 text-xs text-neutral-400 flex-wrap min-w-0">
+                <div className="pt-2 flex flex-col gap-3.5 w-full min-w-0">
+                  <div className="flex items-center gap-2 text-[13px] text-(--text-muted) flex-wrap tabular-nums">
                     <span>
                       {record.highRiskCount} {language === "bn" ? "উচ্চ ঝুঁকি" : "High Risk"}
                     </span>
-                    <span>·</span>
+                    <span aria-hidden="true">·</span>
                     <span>
                       {record.mediumRiskCount} {language === "bn" ? "পর্যালোচনা প্রয়োজন" : "Review Needed"}
                     </span>
-                    <span>·</span>
+                    <span aria-hidden="true">·</span>
                     <span>
                       {record.compliantCount} {language === "bn" ? "আইনসম্মত ধারা" : "Compliant"}
                     </span>
                   </div>
 
                   {/* Actions */}
-                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
-                    
-                    {record.hitlStatus === "NOT_REQUESTED" && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 w-full min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
-                        onClick={() => handleRequestLawyer(record)}
-                        disabled={isRequestingVerification === record.id}
-                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8 disabled:opacity-50"
-                        title={language === "bn" ? "লইয়ার দ্বারা ভেরিফাই করুন" : "Verify by Lawyer"}
+                        onClick={() => openAuditPreview(record)}
+                        className="px-4 py-2 rounded-xl text-[13px] font-medium inline-flex items-center gap-1.5 transition-opacity cursor-pointer bg-(--text-primary) text-(--bg-primary) hover:opacity-90"
+                        title={language === "bn" ? "সম্পূর্ণ অডিট রিপোর্ট দেখুন" : "View Full Audit Report"}
                       >
-                        {isRequestingVerification === record.id ? (
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <ShieldCheck className="w-3.5 h-3.5" />
-                        )}
-                        <span>{language === "bn" ? "লইয়ার ভেরিফাই" : "Verify by Lawyer"}</span>
+                        <span>{language === "bn" ? "অডিট দেখুন" : "View Audit"}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
-                    )}
 
-                    <button
-                      onClick={() => handleOpenInCopilot(record)}
-                      className="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8"
-                      title={language === "bn" ? "কোপাইলটের সাথে আলোচনা করুন" : "Discuss in Advotech Copilot"}
-                    >
-                      <Bot className="w-3.5 h-3.5" />
-                      <span>{language === "bn" ? "কোপাইলট" : "Copilot"}</span>
-                    </button>
+                      <button
+                        onClick={() => handleOpenInCopilot(record)}
+                        className="px-3.5 py-2 rounded-xl text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8"
+                        title={language === "bn" ? "কোপাইলটের সাথে আলোচনা করুন" : "Discuss in Advotech Copilot"}
+                      >
+                        <Bot className="w-3.5 h-3.5 text-(--text-muted)" />
+                        <span>{language === "bn" ? "কোপাইলট" : "Copilot"}</span>
+                      </button>
 
-                    <button
-                      onClick={() => openAuditPreview(record)}
-                      className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90"
-                      title={language === "bn" ? "সম্পূর্ণ অডিট রিপোর্ট দেখুন" : "View Full Audit Report"}
-                    >
-                      <span>{language === "bn" ? "অডিট দেখুন" : "View Audit"}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadRedlineDocx(record.contractId)}
-                      disabled={isDownloadingRedline === record.contractId}
-                      className="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8 disabled:opacity-50"
-                      title={language === "bn" ? "রেডলাইন (.DOCX) ডাউনলোড করুন" : "Download Redline (.DOCX)"}
-                    >
-                      {isDownloadingRedline === record.contractId ? (
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <FileText className="w-3.5 h-3.5" />
+                      {record.hitlStatus === "NOT_REQUESTED" && (
+                        <button
+                          onClick={() => handleRequestLawyer(record)}
+                          disabled={isRequestingVerification === record.id}
+                          className="px-3.5 py-2 rounded-xl text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8 disabled:opacity-50"
+                          title={language === "bn" ? "লইয়ার দ্বারা ভেরিফাই করুন" : "Verify by Lawyer"}
+                        >
+                          {isRequestingVerification === record.id ? (
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin text-(--text-muted)" />
+                          ) : (
+                            <ShieldCheck className="w-3.5 h-3.5 text-(--text-muted)" />
+                          )}
+                          <span>{language === "bn" ? "লইয়ার ভেরিফাই" : "Verify by Lawyer"}</span>
+                        </button>
                       )}
-                      <span>{language === "bn" ? "রেডলাইন DOCX" : "Redline DOCX"}</span>
-                    </button>
 
-                    <div className="flex items-center gap-1 sm:gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadRedlineDocx(record.contractId)}
+                        disabled={isDownloadingRedline === record.contractId}
+                        className="px-3.5 py-2 rounded-xl text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8 disabled:opacity-50"
+                        title={language === "bn" ? "রেডলাইন (.DOCX) ডাউনলোড করুন" : "Download Redline (.DOCX)"}
+                      >
+                        {isDownloadingRedline === record.contractId ? (
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-(--text-muted)" />
+                        ) : (
+                          <FileText className="w-3.5 h-3.5 text-(--text-muted)" />
+                        )}
+                        <span>{language === "bn" ? "রেডলাইন DOCX" : "Redline DOCX"}</span>
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-1 ml-auto">
                       <button
                         type="button"
                         onClick={() => handlePrintMemo(record)}
-                        className="p-1.5 sm:p-2 rounded-full text-neutral-400 hover:text-black dark:hover:text-white transition-colors cursor-pointer"
+                        className="p-2 rounded-xl text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/6 transition-colors cursor-pointer"
                         title={language === "bn" ? "অডিট মেমো প্রিন্ট / PDF সংরক্ষণ করুন" : "Print / Save Audit Memo as PDF"}
                       >
                         <Printer className="w-4 h-4" />
@@ -875,7 +865,7 @@ export default function ArchivePage() {
                       <button
                         onClick={() => handleDelete(record.id)}
                         disabled={deletingId === record.id}
-                        className="p-1.5 sm:p-2 rounded-full text-neutral-400 hover:text-(--text-primary) transition-colors cursor-pointer disabled:opacity-50"
+                        className="p-2 rounded-xl text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/6 transition-colors cursor-pointer disabled:opacity-50"
                         title="Remove from archive"
                       >
                         {deletingId === record.id ? (
@@ -887,16 +877,15 @@ export default function ArchivePage() {
                     </div>
                   </div>
                 </div>
-
-              </div>
+              </article>
             ))
           ) : (
-            <div className="py-16 sm:py-20 text-center space-y-3 w-full">
-              <FileText className="w-8 h-8 text-neutral-300 dark:text-neutral-700 mx-auto" />
-              <p className="text-sm font-semibold text-(--text-primary)">
+            <div className="py-20 text-center space-y-3 w-full">
+              <FileText className="w-8 h-8 text-(--text-muted)/40 mx-auto" />
+              <p className="text-base font-medium text-(--text-primary)">
                 {language === "bn" ? "কোনো সংরক্ষিত অডিট পাওয়া যায়নি" : "No archived audits found"}
               </p>
-              <p className="text-xs text-neutral-400 max-w-sm mx-auto wrap-break-word">
+              <p className="text-sm text-(--text-muted) max-w-sm mx-auto wrap-break-word">
                 {records.length === 0
                   ? language === "bn"
                     ? "আপনার অ্যাকাউন্টে এখনও কোনো চুক্তি অডিট করা হয়নি। নতুন চুক্তি অডিট করতে নিচের বাটনে ক্লিক করুন।"
@@ -913,16 +902,16 @@ export default function ArchivePage() {
                 <button
                   type="button"
                   onClick={() => router.push("/contractmind")}
-                  className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+                  className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-(--text-primary) text-(--bg-primary) hover:opacity-90 transition-opacity cursor-pointer"
                 >
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-4 h-4" />
                   <span>{language === "bn" ? "চুক্তি অডিট শুরু করুন" : "Start Contract Audit"}</span>
                 </button>
               ) : searchQuery.trim().length > 0 ? (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-medium bg-(--bg-surface) text-(--text-primary) hover:bg-(--text-primary)/8 transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>{language === "bn" ? "সার্চ ক্লিয়ার করুন" : "Clear search"}</span>
@@ -937,18 +926,18 @@ export default function ArchivePage() {
       {previewRecord && (
         <div
           onClick={() => setPreviewRecord(null)}
-          className="legal-screen-only fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
+          className="legal-screen-only fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-black/60 backdrop-blur-sm panel-backdrop-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl h-[92vh] sm:h-auto sm:max-h-[90vh] flex flex-col rounded-2xl sm:rounded-3xl border border-(--text-primary)/10 bg-(--bg-card) shadow-2xl overflow-hidden"
+            className="w-full max-w-4xl h-[92vh] sm:h-auto sm:max-h-[90vh] flex flex-col rounded-2xl sm:rounded-3xl bg-(--bg-card) shadow-2xl overflow-hidden"
           >
-            <div className="p-3.5 sm:p-4 border-b border-(--text-primary)/10 flex items-center justify-between gap-3 bg-(--bg-surface) w-full shrink-0">
+            <div className="px-5 py-4 flex items-center justify-between gap-3 bg-(--bg-surface) w-full shrink-0">
               <div className="min-w-0 flex-1 pr-1">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-(--bg-card) text-(--text-muted) border border-(--text-primary)/10">
+                <span className="text-[11px] font-mono text-(--text-muted)">
                   {previewRecord.id}
                 </span>
-                <h3 className="text-sm sm:text-base font-serif font-bold text-(--text-primary) truncate mt-1">
+                <h3 className="text-base sm:text-lg font-serif font-medium text-(--text-primary) truncate mt-0.5">
                   {language === "bn" ? previewRecord.titleBn : previewRecord.titleEn}
                 </h3>
               </div>
@@ -956,7 +945,7 @@ export default function ArchivePage() {
                 <button
                   type="button"
                   onClick={() => handlePrintMemo(previewRecord)}
-                  className="p-1.5 sm:p-2 rounded-xl text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+                  className="px-3 py-1.5 rounded-xl text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/6 transition-colors cursor-pointer flex items-center gap-1.5 text-[13px] font-medium"
                   title={language === "bn" ? "অডিট মেমো প্রিন্ট / পিডিএফ ডাউনলোড করুন" : "Print / Export Audit Memo as PDF"}
                 >
                   <Printer className="w-4 h-4" />
@@ -965,16 +954,16 @@ export default function ArchivePage() {
                 <button
                   type="button"
                   onClick={() => setPreviewRecord(null)}
-                  className="p-1.5 sm:p-2 rounded-xl text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer"
+                  className="p-2 rounded-xl text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/6 transition-colors cursor-pointer"
                   title={language === "bn" ? "বন্ধ করুন" : "Close"}
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 w-full">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 w-full">
               {isLoadingDetail ? (
-                <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs text-(--text-muted)">
+                <div className="py-20 flex flex-col items-center justify-center gap-3 text-sm text-(--text-muted)">
                   <RefreshCw className="w-5 h-5 animate-spin" />
                   <span>{language === "bn" ? "পূর্ণাঙ্গ অডিট রিপোর্ট লোড হচ্ছে..." : "Loading full audit report..."}</span>
                 </div>
@@ -985,7 +974,7 @@ export default function ArchivePage() {
                   onDiscussInCopilot={() => handleOpenInCopilot(previewRecord)}
                 />
               ) : (
-                <div className="py-16 text-center text-xs text-(--text-muted)">
+                <div className="py-16 text-center text-sm text-(--text-muted)">
                   {language === "bn" ? "রিপোর্টটি পাওয়া যায়নি।" : "Could not load full audit report."}
                 </div>
               )}
