@@ -1225,49 +1225,6 @@ function PricingContent() {
                 </div>
               )}
             </div>
-
-            {/* Credit Usage Transparency Strip */}
-            {packages.length > 0 && (
-              <div className="minimal-surface px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
-                <span className="font-semibold text-[var(--text-primary)]">
-                  {isBn ? "সার্ভিস ক্রেডিট রেট:" : "Credit Usage Guide:"}
-                </span>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-                  <span>
-                    {isBn ? "লিগ্যাল চ্যাট:" : "Copilot Chat:"}{" "}
-                    <strong className="text-[var(--text-primary)]">
-                      {gatewayConfig?.service_costs?.chat_query?.cost ?? 1}{" "}
-                      {isBn ? "ক্রেডিট" : "cr"}
-                    </strong>
-                  </span>
-                  <span>
-                    {isBn ? "চুক্তি অডিট:" : "Contract Audit:"}{" "}
-                    <strong className="text-[var(--text-primary)]">
-                      {isEnterpriseAdmin || isEnterpriseMember
-                        ? gatewayConfig?.service_costs?.contract_audit_enterprise?.cost ?? 50
-                        : gatewayConfig?.service_costs?.contract_audit_personal?.cost ?? 25}{" "}
-                      {isBn ? "ক্রেডিট" : "cr"}
-                    </strong>
-                  </span>
-                  <span>
-                    {isBn ? "PDF এক্সপোর্ট:" : "PDF Export:"}{" "}
-                    <strong className="text-[var(--text-primary)]">
-                      {gatewayConfig?.service_costs?.pdf_export?.cost ?? 5}{" "}
-                      {isBn ? "ক্রেডিট" : "cr"}
-                    </strong>
-                  </span>
-                  <span>
-                    {isBn ? "অ্যাডভোকেট রিভিউ (HITL):" : "Advocate Review:"}{" "}
-                    <strong className="text-[var(--text-primary)]">
-                      {(
-                        gatewayConfig?.service_costs?.lawyer_verification?.cost ?? 1500
-                      ).toLocaleString()}{" "}
-                      {isBn ? "ক্রেডিট" : "cr"}
-                    </strong>
-                  </span>
-                </div>
-              </div>
-            )}
           </div>
         )}
 
