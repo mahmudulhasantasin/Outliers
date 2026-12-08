@@ -38,7 +38,7 @@ export default function RootLayout({
 }) {
   return (
     <div
-      className={`${fraunces.variable} ${karla.variable} bg-[#0e0e0e] text-[#a3a3a3] font-sans antialiased selection:bg-[#1f1f1f] selection:text-[#ffffff]`}
+      className={`${fraunces.variable} ${karla.variable} bg-[#1D1D1B] text-[#a3a3a3] font-sans antialiased selection:bg-[#1f1f1f] selection:text-[#ffffff]`}
       style={{ minHeight: "100vh" }}
     >
       {children}
