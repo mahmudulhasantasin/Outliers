@@ -933,16 +933,16 @@ export async function transcribeVoiceAudio(
   if (language && language !== "auto") {
     formData.append("language", language);
   }
-  return api.upload<VoiceTranscribeResponse>("/api/chat/transcribe", formData, signal, 45000);
+  return api.upload<VoiceTranscribeResponse>("/api/chat/transcribe", formData, signal, 75000);
 }
 
-/** Synthesize spoken MP3 audio via Microsoft Edge Neural TTS (POST /api/chat/tts, 0 credits) */
+/** Synthesize spoken MP3/WAV audio via Edge Neural TTS / Gemini TTS fallback (POST /api/chat/tts, 0 credits) */
 export async function synthesizeVoiceSpeech(req: VoiceTtsRequest): Promise<Blob> {
   const payload: Record<string, unknown> = { text: req.text };
   if (req.language) payload.language = req.language;
   if (req.voice) payload.voice = req.voice;
   if (req.rate) payload.rate = req.rate;
-  return api.postBlob("/api/chat/tts", payload, req.signal, 45000);
+  return api.postBlob("/api/chat/tts", payload, req.signal, 60000);
 }
 
 // ────────────────────────────────────────────────────────────────────────────

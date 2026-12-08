@@ -409,7 +409,7 @@ export const api = {
     const res = await executeRequest(path, {
       method: "POST",
       body,
-      headers: { Accept: "audio/mpeg, application/octet-stream" },
+      headers: { Accept: "audio/mpeg, audio/wav, audio/*, application/octet-stream" },
       signal,
       timeoutMs: timeoutMs ?? 45000,
     });
