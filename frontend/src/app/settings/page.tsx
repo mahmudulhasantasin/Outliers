@@ -283,7 +283,7 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <div className="max-w-2xl mx-auto py-10 px-4 sm:px-8 space-y-8 font-sans">
+      <div className="max-w-3xl mx-auto py-10 px-4 sm:px-8 space-y-8 font-sans">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-[11px] uppercase tracking-wider font-semibold text-(--text-muted) mb-1">
