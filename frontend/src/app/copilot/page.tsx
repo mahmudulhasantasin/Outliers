@@ -29,6 +29,7 @@ import {
   lookupStatuteSection,
 } from "@/lib/apiServices";
 import { useCopilotVoice } from "@/lib/useCopilotVoice";
+import ContextActionButtons, { isEmergencyScenario } from "@/components/copilot/ContextActionButtons";
 import { maskPii } from "@/lib/piiMasker";
 import {
   ArrowDown,
@@ -340,12 +341,17 @@ function groupSessionsByDate(sessions: ChatSession[], isBn: boolean) {
 function ActionStepsDisclosure({
   steps,
   isBn,
+  defaultOpen = false,
 }: {
   steps: string[];
   isBn: boolean;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   if (!steps.length) return null;
+
+  const hasBengaliSteps = steps.some((s) => /[\u0980-\u09FF]/.test(s));
+  const labelBn = hasBengaliSteps || isBn;
 
   return (
     <div className="mt-3 pt-3 border-t border-(--text-primary)/8">
@@ -357,7 +363,7 @@ function ActionStepsDisclosure({
         <span className="inline-flex items-center gap-1.5">
           <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           <span>
-            {isBn
+            {labelBn
               ? `পরবর্তী করণীয় পদক্ষেপ (${steps.length})`
               : `Recommended Action Steps (${steps.length})`}
           </span>
@@ -1528,6 +1534,9 @@ export default function CopilotPage() {
                 }
 
                 // Assistant Turn
+                const prevUserMsg = idx > 0 && messages[idx - 1]?.role === "user" ? messages[idx - 1].content : "";
+                const emergencyTurn = isEmergencyScenario(prevUserMsg, msg.content);
+                const replyHasBn = /[\u0980-\u09FF]/.test(msg.content);
                 const currentSteps = msg.thoughtSteps || getPipelineSteps(isBn, activeMode);
                 const visibleSteps = msg.isThinking
                   ? currentSteps.slice(0, (msg.thinkingStage ?? 0) + 1)
@@ -1712,10 +1721,25 @@ export default function CopilotPage() {
                             <CaseLawPills cases={msg.citedCases} isBn={isBn} />
                           )}
 
-                          {/* Clean Collapsible Action Steps */}
+                          {/* Clean Collapsible Action Steps (auto-expanded on emergency/incident turns) */}
                           {msg.actionSteps && msg.actionSteps.length > 0 && (
-                            <ActionStepsDisclosure steps={msg.actionSteps} isBn={isBn} />
+                            <ActionStepsDisclosure
+                              steps={msg.actionSteps}
+                              isBn={replyHasBn}
+                              defaultOpen={emergencyTurn}
+                            />
                           )}
+
+                          {/* Context-Aware Action Buttons (Draft GD/Notice, Call 999, Thana Map, Lawyer Brief) */}
+                          <ContextActionButtons
+                            userQuery={prevUserMsg}
+                            assistantText={msg.content}
+                            citations={msg.citations}
+                            isBnUi={isBn}
+                            isBusy={isBusy}
+                            onTriggerPrompt={(prompt) => void handleSendPrompt(prompt)}
+                            onNotifyInfo={(message) => toast.info(message)}
+                          />
                         </>
                       )}
                     </div>
