@@ -1034,8 +1034,8 @@ function PricingContent() {
 
                       {/* Desktop Card Top Content */}
                       <div className="hidden md:block space-y-5">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
                             <h3
                               className={`text-base font-bold tracking-tight ${
                                 isPop ? "text-white" : "text-[var(--text-primary)]"
@@ -1043,20 +1043,20 @@ function PricingContent() {
                             >
                               {pkg.name}
                             </h3>
-                            {pkg.description && (
-                              <p
-                                className={`text-xs mt-1 leading-relaxed ${
-                                  isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
-                                }`}
-                              >
-                                {pkg.description}
-                              </p>
+                            {isPop && (
+                              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-white/10 text-neutral-200 shrink-0">
+                                {eyebrowLabel}
+                              </span>
                             )}
                           </div>
-                          {isPop && (
-                            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-white/10 text-neutral-200 shrink-0">
-                              {eyebrowLabel}
-                            </span>
+                          {pkg.description && (
+                            <p
+                              className={`text-xs mt-1 leading-relaxed ${
+                                isPop ? "text-neutral-400" : "text-[var(--text-muted)]"
+                              }`}
+                            >
+                              {pkg.description}
+                            </p>
                           )}
                         </div>
 
