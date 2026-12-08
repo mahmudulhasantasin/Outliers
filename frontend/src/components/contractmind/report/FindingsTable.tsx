@@ -112,10 +112,10 @@ export default function FindingsTable({
   };
 
   return (
-    <section className="rounded-2xl border border-(--text-primary)/10 bg-(--bg-card) p-5 sm:p-6 shadow-xs print:border-neutral-300 print:shadow-none">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-(--text-primary)/10">
+    <section className="rounded-2xl bg-(--bg-card) p-5 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-2">
         <div>
-          <h2 className="text-base font-serif font-bold text-(--text-primary)">
+          <h2 className="text-base sm:text-lg font-serif font-medium text-(--text-primary)">
             {isBn ? "০৩ · ঝুঁকি রেজিস্টার" : "03 · Findings Register"}
           </h2>
           <p className="text-xs text-(--text-muted) mt-0.5">
@@ -132,7 +132,7 @@ export default function FindingsTable({
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
             placeholder={isBn ? "ক্লজ, আইন বা শিরোনাম খুঁজুন..." : "Filter by clause, statute..."}
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-(--bg-surface) border border-(--text-primary)/10 text-(--text-primary) outline-none focus:border-(--text-primary)/30"
+            className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-(--bg-surface) text-(--text-primary) outline-none focus:bg-(--text-primary)/[0.06] transition-colors"
           />
         </div>
       </div>
@@ -183,33 +183,34 @@ export default function FindingsTable({
       ) : (
         <>
           {/* Mobile Compact Selectable List (no horizontal overflow) */}
-          <div className="md:hidden divide-y divide-(--text-primary)/10 rounded-xl border border-(--text-primary)/10 overflow-hidden print:hidden">
+          <div className="md:hidden space-y-2 print:hidden">
             {findings.map((f, idx) => {
               const fid = f.finding_id || `F-${idx + 1}`;
               const sev = normalizeFindingSeverity(f.risk_level, f.is_compliant);
               const anchorId = `finding-${fid}-${idx}`;
-              const sevBadge =
+              const sevDot =
                 sev === "CRITICAL" || sev === "HIGH"
-                  ? "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25"
+                  ? "bg-rose-500"
                   : sev === "MODERATE"
-                  ? "bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/25"
-                  : "bg-neutral-500/10 text-(--text-muted) border-(--text-primary)/15";
+                  ? "bg-amber-500"
+                  : "bg-neutral-400";
 
               return (
                 <div
                   key={anchorId}
                   onClick={() => onSelectFinding(anchorId)}
-                  className="p-3.5 bg-(--bg-card) active:bg-(--bg-surface) space-y-1.5 cursor-pointer"
+                  className="p-3.5 rounded-xl bg-(--bg-surface)/70 active:bg-(--bg-surface) space-y-1.5 cursor-pointer transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-[11px] font-mono">
-                      <span className="font-bold text-(--text-primary)">{fid}</span>
+                      <span className="font-semibold text-(--text-primary)">{fid}</span>
                       <span className="text-(--text-muted)">·</span>
-                      <span className="font-semibold text-(--text-primary)">{f.clause_number}</span>
+                      <span className="font-medium text-(--text-primary)">{f.clause_number}</span>
                       {renderTriageBadge(reviewMap[fid])}
                     </div>
-                    <span className={`px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${sevBadge}`}>
-                      {localizedSev(sev, isBn)}
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-(--text-primary)">
+                      <span className={`w-1.5 h-1.5 rounded-full ${sevDot}`} />
+                      <span>{localizedSev(sev, isBn)}</span>
                     </span>
                   </div>
                   <div className="text-xs font-medium text-(--text-primary) leading-snug">
@@ -236,35 +237,35 @@ export default function FindingsTable({
           </div>
 
           {/* Desktop & Print Register Table */}
-          <div className="hidden md:block print:block overflow-x-auto print:overflow-visible rounded-xl border border-(--text-primary)/10 print:border-neutral-300">
+          <div className="hidden md:block print:block overflow-x-auto print:overflow-visible rounded-xl">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-(--bg-surface) border-b border-(--text-primary)/12 text-[10px] font-mono uppercase tracking-wider text-(--text-muted) print:bg-neutral-100">
-                  <th className="py-2.5 px-3">ID</th>
-                  <th className="py-2.5 px-3">{isBn ? "ক্লজ" : "Clause"}</th>
-                  <th className="py-2.5 px-3">{isBn ? "মূল বিষয়" : "Issue"}</th>
-                  <th className="py-2.5 px-3">{isBn ? "ধরন" : "Category"}</th>
-                  <th className="py-2.5 px-3">{isBn ? "মাত্রা" : "Severity"}</th>
-                  <th className="py-2.5 px-3">{isBn ? "আইনি ভিত্তি" : "Authority"}</th>
+                <tr className="bg-(--bg-surface)/80 text-[11px] font-medium uppercase tracking-wider text-(--text-muted) print:bg-neutral-100">
+                  <th className="py-3 px-3 rounded-l-lg">ID</th>
+                  <th className="py-3 px-3">{isBn ? "ক্লজ" : "Clause"}</th>
+                  <th className="py-3 px-3">{isBn ? "মূল বিষয়" : "Issue"}</th>
+                  <th className="py-3 px-3">{isBn ? "ধরন" : "Category"}</th>
+                  <th className="py-3 px-3">{isBn ? "মাত্রা" : "Severity"}</th>
+                  <th className="py-3 px-3 rounded-r-lg">{isBn ? "আইনি ভিত্তি" : "Authority"}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-(--text-primary)/8 print:divide-neutral-200">
+              <tbody>
                 {findings.map((f, idx) => {
                   const fid = f.finding_id || `F-${idx + 1}`;
                   const sev = normalizeFindingSeverity(f.risk_level, f.is_compliant);
                   const anchorId = `finding-${fid}-${idx}`;
-                  const sevBadge =
+                  const sevDot =
                     sev === "CRITICAL" || sev === "HIGH"
-                      ? "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25 print:bg-rose-50 print:text-rose-900 print:border-rose-400"
+                      ? "bg-rose-500"
                       : sev === "MODERATE"
-                      ? "bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/25 print:bg-amber-50 print:text-amber-900 print:border-amber-400"
-                      : "bg-neutral-500/10 text-(--text-muted) border-(--text-primary)/15 print:bg-neutral-100 print:text-neutral-800 print:border-neutral-300";
+                      ? "bg-amber-500"
+                      : "bg-neutral-400";
 
                   return (
                     <tr
                       key={anchorId}
                       onClick={() => onSelectFinding(anchorId)}
-                      className="hover:bg-(--bg-surface)/70 transition-colors cursor-pointer"
+                      className="hover:bg-(--text-primary)/[0.03] transition-colors cursor-pointer"
                     >
                       <td className="py-2.5 px-3 font-mono font-bold text-(--text-primary) whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
@@ -307,11 +308,10 @@ export default function FindingsTable({
                           isBn
                         )}
                       </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded-md border font-mono text-[10px] font-bold ${sevBadge}`}
-                        >
-                          {localizedSev(sev, isBn)}
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-(--text-primary)">
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${sevDot}`} />
+                          <span>{localizedSev(sev, isBn)}</span>
                         </span>
                       </td>
                       <td className="py-2.5 px-3 text-[11px] text-(--text-primary)/85 max-w-[180px] truncate">

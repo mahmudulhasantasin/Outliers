@@ -8,6 +8,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { useNotification } from "@/context/NotificationContext";
 import { getContractHistory, getContractDetail, deleteContract, HITL_STATUS_CONFIG, requestLawyerVerification, downloadRedlineDocx, ContractAuditResult } from "@/lib/apiServices";
+import { printAuditMemo } from "@/lib/printAuditMemo";
 import {
   Search,
   ArrowUpRight,
@@ -298,16 +299,17 @@ export default function ArchivePage() {
   };
 
   const handlePrintMemo = async (record: ArchivedRecord) => {
-    if (!previewDetail || String(previewDetail.contract_id) !== String(record.contractId)) {
+    let detail = previewDetail;
+    if (!detail || String(detail.contract_id) !== String(record.contractId)) {
       try {
-        const detail = await getContractDetail(record.contractId);
+        detail = await getContractDetail(record.contractId);
         setPreviewDetail(detail);
       } catch {
         toast.error(language === "bn" ? "প্রিন্টের জন্য অডিট ডেটা লোড করা যায়নি।" : "Could not load audit report for printing.");
         return;
       }
     }
-    setPrintRecord(record);
+    printAuditMemo(detail, language === "bn");
   };
 
   useEffect(() => {
