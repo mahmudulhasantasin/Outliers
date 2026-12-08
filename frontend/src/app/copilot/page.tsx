@@ -1730,16 +1730,18 @@ export default function CopilotPage() {
                             />
                           )}
 
-                          {/* Context-Aware Action Buttons (Draft GD/Notice, Call 999, Thana Map, Lawyer Brief) */}
-                          <ContextActionButtons
-                            userQuery={prevUserMsg}
-                            assistantText={msg.content}
-                            citations={msg.citations}
-                            isBnUi={isBn}
-                            isBusy={isBusy}
-                            onTriggerPrompt={(prompt) => void handleSendPrompt(prompt)}
-                            onNotifyInfo={(message) => toast.info(message)}
-                          />
+                          {/* Context-Aware Action Buttons (skip during clarification questions) */}
+                          {!msg.needsClarification && (
+                            <ContextActionButtons
+                              userQuery={prevUserMsg}
+                              assistantText={msg.content}
+                              citations={msg.citations}
+                              isBnUi={isBn}
+                              isBusy={isBusy}
+                              onTriggerPrompt={(prompt) => void handleSendPrompt(prompt)}
+                              onNotifyInfo={(message) => toast.info(message)}
+                            />
+                          )}
                         </>
                       )}
                     </div>

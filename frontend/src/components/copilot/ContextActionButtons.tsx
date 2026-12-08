@@ -25,7 +25,7 @@ const PROPERTY_RE =
   /\b(land|property|plot|tree(?:s)?|fruit|crop(?:s)?|fence|boundary|orchard|garden|tenant|landlord|evict(?:ion)?|possession)\b|জমি|ভূমি|বাগান|গাছ|ফসল|সীমানা|দখল|ভাড়াটিয়া|উচ্ছেদ/i;
 
 const NOTICE_DISPUTE_RE =
-  /\b(cheque|dishonou?r|bounce|terminat(?:ed|ion)|fired|dismiss(?:ed)?|salary|wages|unpaid|breach|refund|fraud|scam|defam|notice)\b|চেক|ডিজঅনার|চাকরি|বরখাস্ত|বেতন|বকেয়া|চুক্তি ভঙ্গ|প্রতারণা|নোটিশ|পাওনা/i;
+  /\b(cheque\s*(?:bounce|dishonou?r)|dishonou?r(?:ed)?|bounced|terminat(?:ed|ion)\s+without|wrongful(?:ly)?\s+terminat|fired\b|dismiss(?:ed)?\s+without|unpaid\s+(?:salary|wages|dues)|hasn['’]t\s+paid|not\s+paid\s+(?:my|the)\s+(?:salary|wages)|withheld\s+(?:salary|wages)|salary\s+due|breach\s+of\s+contract|scam(?:med)?|defraud(?:ed)?|serve\s+a?\s*legal\s+notice)\b|চেক\s*ডিজঅনার|বিনা\s*নোটিশে\s*(?:বরখাস্ত|ছাঁটাই|চাকরি)|চাকরি\s*থেকে\s*(?:বাদ|বরখাস্ত)|বেতন\s*(?:দেয়নি|আটকে|বকেয়া)|মজুরি\s*বকেয়া|চুক্তি\s*ভঙ্গ|লিগ্যাল\s*নোটিশ\s*(?:পাঠা|দিতে)/i;
 
 const CONTRACT_RE =
   /\b(contract|agreement|clause|nda|lease|offer letter|service agreement|memorandum)\b|চুক্তি|অ্যাগ্রিমেন্ট|ধারা|চুক্তিপত্র/i;
@@ -63,10 +63,11 @@ export default function ContextActionButtons({
   }
 
   const combined = `${userQuery}\n${assistantText}`;
+  const userOnly = userQuery.trim();
   const isEmergency = EMERGENCY_RE.test(combined);
   const isProperty = PROPERTY_RE.test(combined);
-  const isNoticeDispute = NOTICE_DISPUTE_RE.test(combined);
-  const isContract = CONTRACT_RE.test(combined);
+  const isNoticeDispute = NOTICE_DISPUTE_RE.test(userOnly) || NOTICE_DISPUTE_RE.test(combined);
+  const isContract = CONTRACT_RE.test(userOnly);
 
   // Skip action clutter on pure academic/definition lookups without a real dispute or emergency
   if (!isEmergency && !isNoticeDispute) {
