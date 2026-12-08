@@ -1076,7 +1076,6 @@ const STYLES = `
 
   /* Topbar */
   .topbar { padding: 0.6rem 4vw; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; background: #1D1D1B; position: sticky; top: 0; z-index: 80; }
-  .topbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 36px; background: linear-gradient(to bottom, rgba(14, 14, 14, 0.5), transparent); pointer-events: none; }
   .topbar-left { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
   .topbar-brand { display: inline-flex; align-items: center; gap: 0.65rem; line-height: 1; }
   .topbar-brand img { display: block; flex-shrink: 0; transform: translateY(-1.5px); filter: brightness(0) invert(1); }
