@@ -709,18 +709,18 @@ export default function AdminDocsPage() {
             {/* Schedule + duration */}
             <div className={`space-y-4 pt-4 border-t ${HAIRLINE} ${config.visibility !== "SCHEDULED" ? "opacity-60" : ""}`}>
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-bold text-(--text-primary) uppercase tracking-wider flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-blue-500" />
+                <span className="text-sm font-semibold text-(--text-primary) flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-(--text-muted)" />
                   Scheduled Availability Window
                 </span>
-                <span className="text-[11px] font-mono text-(--text-muted)">
+                <span className="text-xs font-mono text-(--text-muted)">
                   Default: June 10 &ndash; June 14
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-medium text-(--text-muted)">Start Date &amp; Time</label>
+                  <label className="text-xs font-medium text-(--text-muted)">Start Date &amp; Time</label>
                   <input
                     type="datetime-local"
                     value={config.schedule_start}
@@ -729,7 +729,7 @@ export default function AdminDocsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-medium text-(--text-muted)">End Date &amp; Time</label>
+                  <label className="text-xs font-medium text-(--text-muted)">End Date &amp; Time</label>
                   <input
                     type="datetime-local"
                     value={config.schedule_end}
@@ -738,7 +738,7 @@ export default function AdminDocsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-medium text-(--text-muted)">
+                  <label className="text-xs font-medium text-(--text-muted)">
                     or Duration (hours)
                   </label>
                   <input
@@ -753,7 +753,7 @@ export default function AdminDocsPage() {
                 </div>
               </div>
 
-              <p className="text-[11px] text-(--text-muted) leading-relaxed">
+              <p className="text-xs text-(--text-muted) leading-relaxed">
                 When set to <strong>Scheduled</strong>, visitors outside this window see a restricted
                 notice. Duration (if set) overrides the end time: end = start + duration. Admins can
                 always preview anytime.
@@ -761,7 +761,7 @@ export default function AdminDocsPage() {
             </div>
 
             <div className="pt-2 flex items-center justify-between">
-              <span className="text-[10px] text-(--text-muted)">
+              <span className="text-xs text-(--text-muted)">
                 {config.updated_at ? `Last saved: ${new Date(config.updated_at).toLocaleTimeString()}` : ""}
               </span>
               <AdminButton variant="solid" onClick={handleSaveConfig} disabled={savingConfig} className="gap-2">
@@ -774,45 +774,41 @@ export default function AdminDocsPage() {
 
         {/* Status card */}
         <div className="lg:col-span-5 space-y-6">
-          <AdminCard className="p-6 space-y-4">
+          <AdminCard className="p-6 space-y-5">
             <SectionHeading title="Live Endpoint Status" sub="Telemetry for the public /docs route" />
-            <div className="space-y-3 text-xs">
-              <div className="p-3 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 flex items-center justify-between">
-                <span className="text-(--text-muted)">Current Mode:</span>
-                <span className="font-mono font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-600">
+            <div className="divide-y divide-(--text-primary)/6 text-sm">
+              <div className="py-3 flex items-center justify-between">
+                <span className="text-(--text-muted)">Current Mode</span>
+                <span className="font-mono font-semibold text-(--text-primary)">
                   {config.visibility}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 flex items-center justify-between">
-                <span className="text-(--text-muted)">Public URL:</span>
+              <div className="py-3 flex items-center justify-between">
+                <span className="text-(--text-muted)">Public URL</span>
                 <Link
                   href="/docs"
                   target="_blank"
-                  className="font-mono font-bold text-blue-600 hover:underline flex items-center gap-1"
+                  className="font-mono font-medium text-(--text-primary) hover:underline flex items-center gap-1.5"
                 >
                   <span>/docs</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ExternalLink className="w-3.5 h-3.5 text-(--text-muted)" />
                 </Link>
               </div>
-              <div className="p-3 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 flex items-center justify-between">
-                <span className="text-(--text-muted)">Team Roster Count:</span>
-                <span className="font-mono font-bold text-(--text-primary)">{teamMembers.length} Members</span>
+              <div className="py-3 flex items-center justify-between">
+                <span className="text-(--text-muted)">Team Roster Count</span>
+                <span className="font-mono font-semibold text-(--text-primary)">{teamMembers.length} Members</span>
               </div>
-              <div className="p-3 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 flex items-center justify-between">
-                <span className="text-(--text-muted)">Saved Versions:</span>
-                <span className="font-mono font-bold text-(--text-primary)">{versions.length}</span>
+              <div className="py-3 flex items-center justify-between">
+                <span className="text-(--text-muted)">Saved Versions</span>
+                <span className="font-mono font-semibold text-(--text-primary)">{versions.length}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-300 space-y-1">
-              <div className="font-bold flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5" />
-                <span>Judging &amp; Evaluation Tip</span>
-              </div>
+            <div className="pt-2 flex items-start gap-2.5 text-xs text-(--text-muted)">
+              <Shield className="w-4 h-4 shrink-0 mt-0.5" />
               <p className="leading-relaxed">
-                During competition judging, leave mode set to <strong>ON</strong> or ensure the
-                schedule covers the evaluation date. Content edits go live only when you press
-                Publish.
+                During competition judging, leave mode set to <strong className="text-(--text-primary)">ON</strong> or ensure the
+                schedule covers the evaluation date. Content edits go live only when you press Publish.
               </p>
             </div>
           </AdminCard>
@@ -885,7 +881,7 @@ export default function AdminDocsPage() {
           <>
             {/* Pitch basics */}
             <div className="space-y-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-(--text-muted)">
+              <p className="text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
                 Pitch Deck Basics
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -899,7 +895,7 @@ export default function AdminDocsPage() {
                   ] as const
                 ).map(([field, label]) => (
                   <div key={field} className="space-y-1">
-                    <label className="text-[11px] font-semibold text-(--text-primary)">{label}</label>
+                    <label className="text-xs font-medium text-(--text-primary)">{label}</label>
                     <input
                       className={inputCls}
                       value={String((work.pitch_deck as Record<string, unknown>)[field] ?? "")}
@@ -913,23 +909,23 @@ export default function AdminDocsPage() {
             {/* Pitch sections & section reordering */}
             <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-(--text-muted)">
+                <p className="text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
                   Pitch Sections &amp; Display Order
                 </p>
                 <button
                   type="button"
                   onClick={() => setPitchField("section_order", PITCH_KEYS.map((k) => k.key as string))}
-                  className="text-[11px] font-semibold text-blue-600 hover:underline"
+                  className="text-xs font-medium text-(--text-muted) hover:text-(--text-primary) hover:underline cursor-pointer"
                 >
                   Reset order to default
                 </button>
               </div>
 
               {/* Drag/Drop & Click Reorder Bar */}
-              <div className="p-3.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-(--text-muted)">
-                  <GripVertical className="w-3.5 h-3.5 text-blue-500" />
-                  <span>Drag chips or use arrow buttons to reorder sections on /docs:</span>
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs text-(--text-muted)">
+                  <GripVertical className="w-3.5 h-3.5" />
+                  <span>Drag or use arrows to reorder sections on /docs:</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {currentPitchOrder.map((key, i) => {
@@ -955,16 +951,16 @@ export default function AdminDocsPage() {
                             setPitchField("section_order", order);
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-(--bg-card) border border-(--text-primary)/15 cursor-grab active:cursor-grabbing hover:border-blue-500/50 transition-all select-none"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-(--bg-surface) border border-(--text-primary)/10 cursor-grab active:cursor-grabbing hover:border-(--text-primary)/30 transition-colors select-none"
                       >
-                        <span className="font-mono text-[10px] opacity-60">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="font-mono text-xs text-(--text-muted)">{String(i + 1).padStart(2, "0")}</span>
                         <span>{item.label}</span>
                         <div className="flex items-center gap-0.5 ml-1">
                           <button
                             type="button"
                             disabled={i === 0}
                             onClick={() => moveSection(key, "up")}
-                            className="p-0.5 hover:text-blue-500 disabled:opacity-20 cursor-pointer"
+                            className="p-0.5 hover:text-(--text-primary) disabled:opacity-20 cursor-pointer"
                             title="Move section up"
                           >
                             <ChevronUp className="w-3 h-3" />
@@ -973,7 +969,7 @@ export default function AdminDocsPage() {
                             type="button"
                             disabled={i === currentPitchOrder.length - 1}
                             onClick={() => moveSection(key, "down")}
-                            className="p-0.5 hover:text-blue-500 disabled:opacity-20 cursor-pointer"
+                            className="p-0.5 hover:text-(--text-primary) disabled:opacity-20 cursor-pointer"
                             title="Move section down"
                           >
                             <ChevronDown className="w-3 h-3" />
@@ -996,14 +992,14 @@ export default function AdminDocsPage() {
                   return (
                     <div
                       key={key}
-                      className="p-4 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 space-y-2"
+                      className="p-4 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8 space-y-2.5"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-(--text-primary)/10 text-(--text-primary)">
+                          <span className="font-mono text-xs text-(--text-muted)">
                             {String(i + 1).padStart(2, "0")}
                           </span>
-                          <span className="text-xs font-bold text-(--text-primary)">{item.label}</span>
+                          <span className="text-sm font-semibold text-(--text-primary)">{item.label}</span>
                         </div>
                         <div className="flex items-center gap-1">
                           <button
