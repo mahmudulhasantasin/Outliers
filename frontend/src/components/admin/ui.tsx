@@ -33,11 +33,11 @@ export function SectionHeading({ title, sub, count }: { title: string; sub?: str
   return (
     <div className="flex items-end justify-between gap-4 pb-2">
       <div>
-        <h2 className="text-base font-sans font-semibold text-(--text-primary)">{title}</h2>
-        {sub && <p className="text-xs text-(--text-muted) mt-0.5">{sub}</p>}
+        <h2 className="text-xl font-sans font-semibold tracking-tight text-(--text-primary)">{title}</h2>
+        {sub && <p className="text-sm text-(--text-muted) mt-1">{sub}</p>}
       </div>
       {count !== undefined && (
-        <span className="font-mono text-xs font-medium text-(--text-muted) tabular-nums shrink-0">
+        <span className="font-mono text-sm font-medium text-(--text-muted) tabular-nums shrink-0">
           {String(count).padStart(2, "0")}
         </span>
       )}
