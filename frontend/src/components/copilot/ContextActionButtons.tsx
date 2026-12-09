@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FileText, MapPin, PhoneCall, Scale, ShieldAlert } from "lucide-react";
+import { FileText, MapPin, PhoneCall, Scale, ShieldAlert, UserCheck } from "lucide-react";
 
 export interface ContextCitationRef {
   act: string;
@@ -260,6 +260,32 @@ export default function ContextActionButtons({
               : "আইনজীবীর জন্য ব্রিফ তৈরি করুন"}
           </span>
         </button>
+
+        <Link
+          href="/contractmind?from=copilot"
+          onClick={() => {
+            if (typeof window !== "undefined") {
+              try {
+                window.localStorage.setItem(
+                  "advotech_lawyer_handoff_context",
+                  JSON.stringify({
+                    summary: cleanContextSnippet,
+                    citations: citationSummary,
+                    timestamp: Date.now(),
+                  })
+                );
+              } catch {
+                // Ignore storage errors
+              }
+            }
+          }}
+          className="inline-flex min-h-9 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/8 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/15 text-xs font-medium transition-colors cursor-pointer"
+        >
+          <UserCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span className="whitespace-nowrap">
+            {useEnglish ? "Verified Lawyer Review" : "ভেরিফায়েড আইনজীবী রিভিউ"}
+          </span>
+        </Link>
 
         {isContract && (
           <Link

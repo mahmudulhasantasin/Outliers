@@ -21,7 +21,7 @@ import {
   DetailedChatResponse,
   StatuteLookupResult,
   createChatSession,
-  sendChatQuery,
+  sendChatQueryStream,
   listChatSessions,
   getChatSessionHistory,
   renameChatSession,
@@ -30,6 +30,13 @@ import {
 } from "@/lib/apiServices";
 import { useCopilotVoice } from "@/lib/useCopilotVoice";
 import ContextActionButtons, { isEmergencyScenario } from "@/components/copilot/ContextActionButtons";
+import {
+  InteractiveActionSteps,
+  EvidenceReadinessChecklist,
+} from "@/components/copilot/InteractiveChecklists";
+import InlineDraftBuilder from "@/components/copilot/InlineDraftBuilder";
+import InlineLegalCalculators from "@/components/copilot/InlineLegalCalculators";
+import ClarificationChips from "@/components/copilot/ClarificationChips";
 import { maskPii } from "@/lib/piiMasker";
 import {
   ArrowDown,
@@ -966,12 +973,23 @@ export default function CopilotPage() {
           fetchSessions();
         }
 
-        const res = await sendChatQuery({
-          session_id: sid,
-          query: finalQueryText,
-          contract_id: activeContractContext?.contractId ?? null,
-          signal: controller.signal,
-        });
+        const res = await sendChatQueryStream(
+          {
+            session_id: sid,
+            query: finalQueryText,
+            contract_id: activeContractContext?.contractId ?? null,
+            signal: controller.signal,
+          },
+          (stage) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId && m.isThinking
+                  ? { ...m, thinkingStage: Math.max(m.thinkingStage ?? 0, stage) }
+                  : m
+              )
+            );
+          }
+        );
 
         const elapsed = Number(((Date.now() - nowMs) / 1000).toFixed(1));
 
@@ -1721,12 +1739,45 @@ export default function CopilotPage() {
                             <CaseLawPills cases={msg.citedCases} isBn={isBn} />
                           )}
 
-                          {/* Clean Collapsible Action Steps (auto-expanded on emergency/incident turns) */}
+                          {/* Interactive Action Checklist (auto-expanded on emergency/incident turns) */}
                           {msg.actionSteps && msg.actionSteps.length > 0 && (
-                            <ActionStepsDisclosure
+                            <InteractiveActionSteps
                               steps={msg.actionSteps}
                               isBn={replyHasBn}
                               defaultOpen={emergencyTurn}
+                              storageKey={`${activeSessionId || "local"}-${msg.id}`}
+                            />
+                          )}
+
+                          {/* Domain-Aware Evidence & Document Readiness Checklist */}
+                          <EvidenceReadinessChecklist
+                            userQuery={prevUserMsg}
+                            assistantText={msg.content}
+                            isBn={replyHasBn}
+                            storageKey={`${activeSessionId || "local"}-${msg.id}`}
+                          />
+
+                          {/* Inline Draft Filler & Word/Print Export (when reply is a template) */}
+                          <InlineDraftBuilder
+                            assistantText={msg.content}
+                            isBn={replyHasBn}
+                            onNotifyInfo={(message) => toast.info(message)}
+                          />
+
+                          {/* Context-Aware Legal Calculators (NI Act s.138, Labour Act, Stamp/Court Fee) */}
+                          <InlineLegalCalculators
+                            userQuery={prevUserMsg}
+                            assistantText={msg.content}
+                            isBn={replyHasBn}
+                          />
+
+                          {/* 1-Tap Clarification Quick Replies */}
+                          {msg.needsClarification && isLastAssistant && (
+                            <ClarificationChips
+                              assistantText={msg.content}
+                              isBn={replyHasBn}
+                              isBusy={isBusy}
+                              onSelect={(reply) => void handleSendPrompt(reply)}
                             />
                           )}
 

@@ -2,8 +2,8 @@
  * Typed API hooks for all backend modules.
  * Import these in page components instead of using dummy data.
  */
-import api, { ApiError } from "@/lib/api";
-import { TokenResponse } from "@/lib/auth";
+import api, { ApiError, BASE_URL } from "@/lib/api";
+import { TokenResponse, getToken } from "@/lib/auth";
 import { maskPii } from "@/lib/piiMasker";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -871,6 +871,103 @@ export async function sendChatQuery(req: ChatQueryRequest): Promise<ChatQueryRes
   }
   const data = await api.post<ChatQueryResponse>("/api/chat/query", payload, undefined, req.signal);
   return data;
+}
+
+/** Stream real-time pipeline stages + final ChatQueryResponse via SSE (falls back to POST /api/chat/query) */
+export async function sendChatQueryStream(
+  req: ChatQueryRequest,
+  onStage?: (stage: number, node: string) => void
+): Promise<ChatQueryResponse> {
+  const sid = typeof req.session_id === "string" ? parseInt(req.session_id, 10) || req.session_id : req.session_id;
+  const payload: Record<string, unknown> = {
+    session_id: sid,
+    query: req.query,
+  };
+  if (req.contract_id != null) {
+    payload.contract_id = typeof req.contract_id === "string" ? parseInt(req.contract_id, 10) || req.contract_id : req.contract_id;
+  }
+
+  const token = getToken();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "text/event-stream",
+  };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${BASE_URL}/api/chat/query-stream`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+    signal: req.signal,
+  });
+
+  if (res.status === 404 || res.status === 405) {
+    return sendChatQuery(req);
+  }
+
+  if (!res.ok) {
+    let detail = `Request failed with status ${res.status}`;
+    try {
+      const errJson = (await res.json()) as { detail?: string };
+      if (errJson?.detail) detail = errJson.detail;
+    } catch {
+      // Ignore JSON parse error
+    }
+    throw new ApiError(res.status, detail);
+  }
+
+  const reader = res.body?.getReader();
+  if (!reader) {
+    return sendChatQuery(req);
+  }
+
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalResponse: ChatQueryResponse | null = null;
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    let sepIdx = buffer.indexOf("\n\n");
+    while (sepIdx !== -1) {
+      const rawEvent = buffer.slice(0, sepIdx);
+      buffer = buffer.slice(sepIdx + 2);
+      sepIdx = buffer.indexOf("\n\n");
+
+      let eventType = "message";
+      let dataStr = "";
+      for (const line of rawEvent.split("\n")) {
+        if (line.startsWith("event:")) {
+          eventType = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          dataStr += line.slice(5).trim();
+        }
+      }
+      if (!dataStr) continue;
+
+      try {
+        const parsed = JSON.parse(dataStr) as Record<string, any>;
+        if (eventType === "stage" && typeof parsed.stage === "number") {
+          onStage?.(parsed.stage, String(parsed.node || ""));
+        } else if (eventType === "done") {
+          finalResponse = parsed as ChatQueryResponse;
+        } else if (eventType === "error") {
+          throw new ApiError(500, String(parsed.detail || "Streaming error"));
+        }
+      } catch (err) {
+        if (err instanceof ApiError) throw err;
+      }
+    }
+  }
+
+  if (!finalResponse) {
+    throw new ApiError(500, "Stream ended without a final response.");
+  }
+  return finalResponse;
 }
 
 /** Rename a chat session (PATCH /api/chat/sessions/{session_id}) */
