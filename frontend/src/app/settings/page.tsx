@@ -452,8 +452,8 @@ export default function SettingsPage() {
                   >
                     <span className="sr-only">Toggle availability</span>
                     <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                        isLawyerAvailable ? "translate-x-5" : "translate-x-0"
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full shadow-sm ring-0 transition duration-200 ease-in-out ${
+                        isLawyerAvailable ? "translate-x-5 bg-(--accent-contrast)" : "translate-x-0 bg-white"
                       }`}
                     />
                   </button>
@@ -521,8 +521,8 @@ export default function SettingsPage() {
                   >
                     <span className="sr-only">Toggle auto accept</span>
                     <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                        autoAcceptOffers ? "translate-x-5" : "translate-x-0"
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full shadow-sm ring-0 transition duration-200 ease-in-out ${
+                        autoAcceptOffers ? "translate-x-5 bg-(--accent-contrast)" : "translate-x-0 bg-white"
                       }`}
                     />
                   </button>
