@@ -188,9 +188,9 @@ export default function AdminOperationsPage() {
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 tab === t
-                  ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
+                  ? "bg-(--accent-solid) text-(--accent-contrast)"
                   : "text-(--text-muted) hover:text-(--text-primary)"
               }`}
             >
@@ -210,21 +210,21 @@ export default function AdminOperationsPage() {
                 <AdminCard key={pkg.id} className="p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-bold text-sm text-(--text-primary)">{pkg.name}</h3>
-                        <StatusPill label={pkg.is_active ? "ACTIVE" : "HIDDEN"} tone={pkg.is_active ? "good" : "neutral"} />
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <h3 className="font-semibold text-sm text-(--text-primary)">{pkg.name}</h3>
+                        <StatusPill label={pkg.is_active ? "Active" : "Hidden"} tone={pkg.is_active ? "good" : "neutral"} />
                         {pkg.badge_text && <MonoChip>{pkg.badge_text}</MonoChip>}
                       </div>
                       <p className="text-xs text-(--text-muted) mt-1">{pkg.description || "—"}</p>
                     </div>
                     <span className="font-mono font-bold text-lg text-(--text-primary)">৳{pkg.price_bdt.toLocaleString()}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <MonoChip><Coins className="w-3 h-3" /> {pkg.base_credits} + {pkg.bonus_credits} BONUS</MonoChip>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <MonoChip><Coins className="w-3.5 h-3.5" /> {pkg.base_credits} + {pkg.bonus_credits} bonus</MonoChip>
                     <MonoChip>{pkg.tier}</MonoChip>
-                    <MonoChip>FOR: {pkg.applies_to}</MonoChip>
+                    <MonoChip>For: {pkg.applies_to}</MonoChip>
                   </div>
-                  <div className="flex justify-end gap-2 pt-2 border-t border-(--text-primary)/8">
+                  <div className="flex justify-end gap-2 pt-2">
                     <AdminButton variant="outline" onClick={() => openEditPkg(pkg)}>
                       <Pencil className="w-3 h-3" /> Edit
                     </AdminButton>
@@ -238,18 +238,18 @@ export default function AdminOperationsPage() {
           )}
 
           {financials?.internal_service_costs_bdt && (
-            <AdminCard className="p-5 space-y-3">
+            <AdminCard className="p-5 space-y-4">
               <Eyebrow>INTERNAL SERVICE PRICING & LAWYER SPLIT</Eyebrow>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                 {Object.entries(financials.internal_service_costs_bdt).map(([k, v]) => (
-                  <div key={k} className="p-2.5 rounded-xl bg-(--bg-surface)">
-                    <span className="block text-[9px] font-mono uppercase text-(--text-muted)">{k}</span>
-                    <span className="font-mono font-bold text-(--text-primary)">৳{v}</span>
+                  <div key={k} className="space-y-0.5">
+                    <span className="block text-xs text-(--text-muted)">{k}</span>
+                    <span className="font-mono font-semibold text-sm text-(--text-primary)">৳{v}</span>
                   </div>
                 ))}
-                <div className="p-2.5 rounded-xl bg-(--bg-surface)">
-                  <span className="block text-[9px] font-mono uppercase text-(--text-muted)">HITL Lawyer / Fee</span>
-                  <span className="font-mono font-bold text-(--text-primary)">
+                <div className="space-y-0.5">
+                  <span className="block text-xs text-(--text-muted)">HITL Lawyer / Fee</span>
+                  <span className="font-mono font-semibold text-sm text-(--text-primary)">
                     ৳{financials.lawyer_verification_split_bdt.lawyer_payout} / ৳{financials.lawyer_verification_split_bdt.platform_fee}
                   </span>
                 </div>
@@ -310,23 +310,19 @@ export default function AdminOperationsPage() {
       )}
 
       {tab === "flags" && (
-        <AdminCard className="p-6 border-amber-500/30 bg-gradient-to-br from-amber-500/[0.04] via-(--bg-card) to-(--bg-card)">
+        <AdminCard className="p-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5 max-w-xl">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
-                  <Zap className="w-4 h-4 fill-current" />
-                </div>
-                <div>
-                  <Eyebrow>HACKATHON & EVALUATOR ROUTING</Eyebrow>
-                  <h2 className="text-base font-serif font-bold text-(--text-primary) flex items-center gap-2">
+              <div>
+                <Eyebrow>HACKATHON & EVALUATOR ROUTING</Eyebrow>
+                <div className="flex items-center gap-3 mt-1">
+                  <h2 className="text-base font-sans font-semibold text-(--text-primary)">
                     Instant Judge Mode
-                    <StatusPill
-                      label={sysConfig?.instant_judge_mode ? "ACTIVE (ON)" : "OFF (Algorithm)"}
-                      tone={sysConfig?.instant_judge_mode ? "good" : "neutral"}
-                      pulse={Boolean(sysConfig?.instant_judge_mode)}
-                    />
                   </h2>
+                  <StatusPill
+                    label={sysConfig?.instant_judge_mode ? "Active (ON)" : "OFF (Algorithm)"}
+                    tone={sysConfig?.instant_judge_mode ? "good" : "neutral"}
+                  />
                 </div>
               </div>
               <p className="text-xs text-(--text-muted) leading-relaxed">
@@ -334,9 +330,9 @@ export default function AdminOperationsPage() {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 shrink-0">
               <div className="flex flex-col gap-1 min-w-[220px]">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-(--text-muted)">
+                <label className="text-xs font-medium text-(--text-muted)">
                   Designated Advocate
                 </label>
                 <select
@@ -376,7 +372,7 @@ export default function AdminOperationsPage() {
               { key: "badge_text", label: "Badge Text", type: "text" },
             ].map((f) => (
               <div key={f.key} className="space-y-1">
-                <label className="block text-[10px] font-mono uppercase text-(--text-muted)">{f.label}</label>
+                <label className="block text-xs font-medium text-(--text-muted)">{f.label}</label>
                 <input
                   type={f.type}
                   value={(pkgForm as any)[f.key]}

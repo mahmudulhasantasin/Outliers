@@ -98,18 +98,18 @@ export default function AdminAuditLogsPage() {
               <AdminCard key={l.id} className="p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-3 flex-wrap">
                       <StatusPill
                         label={l.severity}
                         tone={l.severity === "CRITICAL" ? "bad" : l.severity === "WARNING" ? "warn" : "neutral"}
                       />
-                      <span className="font-mono text-xs font-bold text-(--text-primary)">{l.action}</span>
+                      <span className="font-mono text-xs font-semibold text-(--text-primary)">{l.action}</span>
                       {l.target_entity && (
                         <MonoChip>{l.target_entity}{l.target_id != null ? ` #${l.target_id}` : ""}</MonoChip>
                       )}
                     </div>
                     <p className="text-xs text-(--text-primary)">{l.description || "—"}</p>
-                    <p className="text-[10px] font-mono text-(--text-muted)">
+                    <p className="text-xs font-mono text-(--text-muted)">
                       Actor: {l.actor_email || "system"} ({l.actor_role || "—"}) ·{" "}
                       {new Date(l.timestamp).toLocaleString("en-GB")}
                     </p>
@@ -126,15 +126,15 @@ export default function AdminAuditLogsPage() {
                   )}
                 </div>
                 {isOpen && hasDiff && (
-                  <div className="mt-3 pt-3 border-t border-(--text-primary)/8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] font-mono">
-                    <div className="p-2.5 rounded-xl bg-(--bg-surface)">
-                      <span className="block text-[9px] uppercase text-(--text-muted) mb-1">Before</span>
+                  <div className="mt-3 pt-3 border-t border-(--text-primary)/8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+                    <div className="space-y-1">
+                      <span className="block text-xs font-sans font-medium text-(--text-muted)">Before</span>
                       <pre className="whitespace-pre-wrap break-all text-(--text-primary)">
                         {JSON.stringify(l.before || {}, null, 2)}
                       </pre>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-(--bg-surface)">
-                      <span className="block text-[9px] uppercase text-(--text-muted) mb-1">After</span>
+                    <div className="space-y-1">
+                      <span className="block text-xs font-sans font-medium text-(--text-muted)">After</span>
                       <pre className="whitespace-pre-wrap break-all text-(--text-primary)">
                         {JSON.stringify(l.after || {}, null, 2)}
                       </pre>

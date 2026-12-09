@@ -661,33 +661,26 @@ export default function AdminDocsPage() {
               sub="Control public availability for hackathon evaluators, investors, and general audience."
             />
 
-            {/* Visibility */}
             <div className="space-y-3">
-              <label className="text-xs font-bold text-(--text-primary) uppercase tracking-wider">
+              <label className="text-xs font-semibold text-(--text-primary)">
                 Visibility Mode
               </label>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {[
                   {
                     value: "ON",
                     label: "Public (ON)",
                     desc: "Accessible to anyone at /docs",
-                    tone: "border-emerald-500/40 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400",
-                    activeTone: "ring-2 ring-emerald-500 bg-emerald-500/10 font-bold",
                   },
                   {
                     value: "SCHEDULED",
                     label: "Scheduled",
                     desc: "Accessible only in window",
-                    tone: "border-blue-500/40 bg-blue-500/5 text-blue-700 dark:text-blue-400",
-                    activeTone: "ring-2 ring-blue-500 bg-blue-500/10 font-bold",
                   },
                   {
                     value: "OFF",
                     label: "Private (OFF)",
                     desc: "Returns 403 Unavailable",
-                    tone: "border-rose-500/40 bg-rose-500/5 text-rose-700 dark:text-rose-400",
-                    activeTone: "ring-2 ring-rose-500 bg-rose-500/10 font-bold",
                   },
                 ].map((mode) => {
                   const isSelected = config.visibility === mode.value;
@@ -696,15 +689,17 @@ export default function AdminDocsPage() {
                       key={mode.value}
                       type="button"
                       onClick={() => setConfig((prev) => ({ ...prev, visibility: mode.value as DocsConfigState["visibility"] }))}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${mode.tone} ${
-                        isSelected ? mode.activeTone : "opacity-75 hover:opacity-100"
+                      className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? "border-(--text-primary) bg-(--bg-surface) text-(--text-primary)"
+                          : "border-(--text-primary)/10 bg-(--bg-card) text-(--text-muted) hover:text-(--text-primary) hover:border-(--text-primary)/25"
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold">{mode.label}</span>
+                        <span className="text-xs font-semibold">{mode.label}</span>
                         {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
                       </div>
-                      <p className="text-[10px] mt-1 opacity-80 leading-tight">{mode.desc}</p>
+                      <p className="text-xs mt-1 opacity-80 leading-snug">{mode.desc}</p>
                     </button>
                   );
                 })}
@@ -828,22 +823,22 @@ export default function AdminDocsPage() {
       <AdminCard className="p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-(--text-primary)/10">
           <div>
-            <h2 className="text-sm font-serif font-bold text-(--text-primary) flex items-center gap-2">
-              <FileEdit className="w-4 h-4" />
+            <h2 className="text-base font-sans font-semibold text-(--text-primary) flex items-center gap-2">
+              <FileEdit className="w-4 h-4 text-(--text-muted)" />
               Content Studio — Draft &amp; Publish
             </h2>
-            <p className="text-[11px] text-(--text-muted) mt-0.5">
+            <p className="text-xs text-(--text-muted) mt-0.5">
               Edit the pitch deck, feature matrix, roadmap and changelog. Save as draft first;
               publish to make it live on /docs.
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {draftInfo?.saved_at ? (
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+              <span className="text-xs font-medium text-(--text-primary)">
                 Draft saved {new Date(draftInfo.saved_at).toLocaleString()}
               </span>
             ) : (
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-(--bg-surface) text-(--text-muted) border border-(--text-primary)/10">
+              <span className="text-xs text-(--text-muted)">
                 No draft
               </span>
             )}
@@ -852,9 +847,9 @@ export default function AdminDocsPage() {
 
         {/* Informative banner explaining draft vs live */}
         {draftInfo?.saved_at && (
-          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-3.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 text-(--text-primary) text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-(--text-muted)" />
               <span>
                 <strong>Unpublished Draft Active:</strong> You have an active draft saved on{" "}
                 {new Date(draftInfo.saved_at).toLocaleTimeString()}. These changes are <strong>saved privately</strong> and are <em>not live on /docs yet</em>. Click <strong>Publish Live</strong> to make them visible on the public /docs page.
@@ -1365,7 +1360,7 @@ export default function AdminDocsPage() {
 
                 <div className="text-center space-y-0.5">
                   <div className="font-bold text-xs text-(--text-primary) truncate">{member.full_name}</div>
-                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold truncate">
+                  <div className="text-xs text-(--text-muted) font-medium truncate">
                     {member.role}
                   </div>
                   {member.email && (
