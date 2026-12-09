@@ -21,7 +21,7 @@ import {
   DetailedChatResponse,
   StatuteLookupResult,
   createChatSession,
-  sendChatQuery,
+  sendChatQueryStream,
   listChatSessions,
   getChatSessionHistory,
   renameChatSession,
@@ -29,6 +29,14 @@ import {
   lookupStatuteSection,
 } from "@/lib/apiServices";
 import { useCopilotVoice } from "@/lib/useCopilotVoice";
+import ContextActionButtons, { isEmergencyScenario } from "@/components/copilot/ContextActionButtons";
+import {
+  InteractiveActionSteps,
+  EvidenceReadinessChecklist,
+} from "@/components/copilot/InteractiveChecklists";
+import InlineDraftBuilder from "@/components/copilot/InlineDraftBuilder";
+import InlineLegalCalculators from "@/components/copilot/InlineLegalCalculators";
+import ClarificationChips from "@/components/copilot/ClarificationChips";
 import { maskPii } from "@/lib/piiMasker";
 import {
   ArrowDown,
@@ -340,12 +348,17 @@ function groupSessionsByDate(sessions: ChatSession[], isBn: boolean) {
 function ActionStepsDisclosure({
   steps,
   isBn,
+  defaultOpen = false,
 }: {
   steps: string[];
   isBn: boolean;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   if (!steps.length) return null;
+
+  const hasBengaliSteps = steps.some((s) => /[\u0980-\u09FF]/.test(s));
+  const labelBn = hasBengaliSteps || isBn;
 
   return (
     <div className="mt-3 pt-3 border-t border-(--text-primary)/8">
@@ -357,7 +370,7 @@ function ActionStepsDisclosure({
         <span className="inline-flex items-center gap-1.5">
           <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           <span>
-            {isBn
+            {labelBn
               ? `পরবর্তী করণীয় পদক্ষেপ (${steps.length})`
               : `Recommended Action Steps (${steps.length})`}
           </span>
@@ -507,12 +520,17 @@ export default function CopilotPage() {
 
   const {
     voiceModeEnabled,
+    liveVoiceActive,
     voiceLanguage,
     voiceStatus,
     recordingSeconds,
+    voiceLevel,
     speakingMsgId,
     ttsLoadingMsgId,
-    toggleVoiceMode,
+    toggleLiveVoice,
+    stopLiveVoice,
+    interruptAndListen,
+    cycleVoiceLanguage,
     startRecording,
     stopRecording,
     cancelRecording,
@@ -522,6 +540,7 @@ export default function CopilotPage() {
   } = useCopilotVoice({
     isBn,
     isBusy,
+    turnLimitReached: turnLimit !== -1 && turnCount >= turnLimit,
     onTranscriptReady: (text, { autoSend }) => {
       if (autoSend) {
         sendPromptRef.current(text);
@@ -646,7 +665,7 @@ export default function CopilotPage() {
   const handleSelectSession = useCallback(
     async (session: ChatSession | { session_id: string | number; mode?: string }) => {
       const sid = session.session_id;
-      stopTtsPlayback();
+      stopLiveVoice();
       setIsLoadingHistory(true);
       setIsDrawerOpen(false);
       setConfirmDeleteId(null);
@@ -686,7 +705,7 @@ export default function CopilotPage() {
         setIsLoadingHistory(false);
       }
     },
-    [defaultMode, isBn, isLawyer, stopTtsPlayback, toast]
+    [defaultMode, isBn, isLawyer, stopLiveVoice, toast]
   );
 
   // Initial load: fetch sessions & consume any handoff from ContractMind / Archive / Lawyer Pending
@@ -787,7 +806,7 @@ export default function CopilotPage() {
 
   // Start fresh chat
   const handleNewChat = useCallback(() => {
-    stopTtsPlayback();
+    stopLiveVoice();
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
     setIsBusy(false);
@@ -798,7 +817,7 @@ export default function CopilotPage() {
     setTurnLimit(isLawyer ? 20 : 5);
     setShowJumpToBottom(false);
     setIsDrawerOpen(false);
-  }, [activeContractContext, defaultMode, isLawyer, stopTtsPlayback]);
+  }, [activeContractContext, defaultMode, isLawyer, stopLiveVoice]);
 
   // Stop active generation
   const handleStopGeneration = useCallback(() => {
@@ -806,7 +825,10 @@ export default function CopilotPage() {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
     }
-  }, []);
+    if (liveVoiceActive) {
+      stopLiveVoice();
+    }
+  }, [liveVoiceActive, stopLiveVoice]);
 
   // Open Live RAG Statute Modal/Drawer (0 credits + memory cache)
   const handleOpenStatuteModal = useCallback(
@@ -951,12 +973,23 @@ export default function CopilotPage() {
           fetchSessions();
         }
 
-        const res = await sendChatQuery({
-          session_id: sid,
-          query: finalQueryText,
-          contract_id: activeContractContext?.contractId ?? null,
-          signal: controller.signal,
-        });
+        const res = await sendChatQueryStream(
+          {
+            session_id: sid,
+            query: finalQueryText,
+            contract_id: activeContractContext?.contractId ?? null,
+            signal: controller.signal,
+          },
+          (stage) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId && m.isThinking
+                  ? { ...m, thinkingStage: Math.max(m.thinkingStage ?? 0, stage) }
+                  : m
+              )
+            );
+          }
+        );
 
         const elapsed = Number(((Date.now() - nowMs) / 1000).toFixed(1));
 
@@ -1054,6 +1087,9 @@ export default function CopilotPage() {
           );
         } else {
           const status = err instanceof ApiError ? err.status : 500;
+          if (liveVoiceActive) {
+            stopLiveVoice();
+          }
           const detail =
             err instanceof Error
               ? err.message
@@ -1100,6 +1136,8 @@ export default function CopilotPage() {
       updateUser,
       refreshUser,
       stopTtsPlayback,
+      stopLiveVoice,
+      liveVoiceActive,
       autoSpeakReply,
     ]
   );
@@ -1418,9 +1456,15 @@ export default function CopilotPage() {
                       onStop={handleStopGeneration}
                       voiceStatus={voiceStatus}
                       recordingSeconds={recordingSeconds}
-                      onVoiceStart={startRecording}
+                      voiceLevel={voiceLevel}
+                      liveVoiceActive={liveVoiceActive}
+                      voiceSpeaking={Boolean(speakingMsgId)}
+                      voiceTtsLoading={Boolean(ttsLoadingMsgId)}
+                      onVoiceStart={() => void startRecording()}
                       onVoiceStop={stopRecording}
                       onVoiceCancel={cancelRecording}
+                      onLiveVoiceToggle={toggleLiveVoice}
+                      onLiveInterrupt={interruptAndListen}
                       insertedText={voiceInsert}
                       voiceLabel={
                         isBn
@@ -1430,15 +1474,26 @@ export default function CopilotPage() {
                       transcribingLabel={
                         isBn ? "ভয়েস টেক্সটে রূপান্তর হচ্ছে…" : "Transcribing voice…"
                       }
-                      voiceModeEnabled={voiceModeEnabled}
-                      onToggleVoiceMode={toggleVoiceMode}
+                      liveVoiceLabel={
+                        isBn
+                          ? "লাইভ ভয়েস চালু — বলুন, থামলে আপনাআপনি পাঠানো হবে…"
+                          : "Live Voice — speak naturally, pauses auto-send…"
+                      }
+                      liveSpeakingLabel={
+                        isBn ? "উত্তর শোনানো হচ্ছে…" : "Speaking response…"
+                      }
+                      liveThinkingLabel={
+                        isBn ? "আইনি উত্তর তৈরি হচ্ছে…" : "Preparing legal response…"
+                      }
+                      voiceModeEnabled={liveVoiceActive || voiceModeEnabled}
+                      onToggleVoiceMode={toggleLiveVoice}
                       voiceModeTitle={
                         isBn
-                          ? voiceModeEnabled
-                            ? "লাইভ ভয়েস মোড চালু"
+                          ? liveVoiceActive
+                            ? "লাইভ ভয়েস মোড চালু (বন্ধ করতে ক্লিক করুন)"
                             : "লাইভ ভয়েস মোড চালু করুন"
-                          : voiceModeEnabled
-                          ? "Live Voice Mode ON"
+                          : liveVoiceActive
+                          ? "Live Voice Mode ON (click to end)"
                           : "Enable Live Voice Mode"
                       }
                       placeholder={
@@ -1497,6 +1552,9 @@ export default function CopilotPage() {
                 }
 
                 // Assistant Turn
+                const prevUserMsg = idx > 0 && messages[idx - 1]?.role === "user" ? messages[idx - 1].content : "";
+                const emergencyTurn = isEmergencyScenario(prevUserMsg, msg.content);
+                const replyHasBn = /[\u0980-\u09FF]/.test(msg.content);
                 const currentSteps = msg.thoughtSteps || getPipelineSteps(isBn, activeMode);
                 const visibleSteps = msg.isThinking
                   ? currentSteps.slice(0, (msg.thinkingStage ?? 0) + 1)
@@ -1681,9 +1739,59 @@ export default function CopilotPage() {
                             <CaseLawPills cases={msg.citedCases} isBn={isBn} />
                           )}
 
-                          {/* Clean Collapsible Action Steps */}
+                          {/* Interactive Action Checklist (auto-expanded on emergency/incident turns) */}
                           {msg.actionSteps && msg.actionSteps.length > 0 && (
-                            <ActionStepsDisclosure steps={msg.actionSteps} isBn={isBn} />
+                            <InteractiveActionSteps
+                              steps={msg.actionSteps}
+                              isBn={replyHasBn}
+                              defaultOpen={emergencyTurn}
+                              storageKey={`${activeSessionId || "local"}-${msg.id}`}
+                            />
+                          )}
+
+                          {/* Domain-Aware Evidence & Document Readiness Checklist */}
+                          <EvidenceReadinessChecklist
+                            userQuery={prevUserMsg}
+                            assistantText={msg.content}
+                            isBn={replyHasBn}
+                            storageKey={`${activeSessionId || "local"}-${msg.id}`}
+                          />
+
+                          {/* Inline Draft Filler & Word/Print Export (when reply is a template) */}
+                          <InlineDraftBuilder
+                            assistantText={msg.content}
+                            isBn={replyHasBn}
+                            onNotifyInfo={(message) => toast.info(message)}
+                          />
+
+                          {/* Context-Aware Legal Calculators (NI Act s.138, Labour Act, Stamp/Court Fee) */}
+                          <InlineLegalCalculators
+                            userQuery={prevUserMsg}
+                            assistantText={msg.content}
+                            isBn={replyHasBn}
+                          />
+
+                          {/* 1-Tap Clarification Quick Replies */}
+                          {msg.needsClarification && isLastAssistant && (
+                            <ClarificationChips
+                              assistantText={msg.content}
+                              isBn={replyHasBn}
+                              isBusy={isBusy}
+                              onSelect={(reply) => void handleSendPrompt(reply)}
+                            />
+                          )}
+
+                          {/* Context-Aware Action Buttons (skip during clarification questions) */}
+                          {!msg.needsClarification && (
+                            <ContextActionButtons
+                              userQuery={prevUserMsg}
+                              assistantText={msg.content}
+                              citations={msg.citations}
+                              isBnUi={isBn}
+                              isBusy={isBusy}
+                              onTriggerPrompt={(prompt) => void handleSendPrompt(prompt)}
+                              onNotifyInfo={(message) => toast.info(message)}
+                            />
                           )}
                         </>
                       )}
@@ -1764,9 +1872,15 @@ export default function CopilotPage() {
                 onStop={handleStopGeneration}
                 voiceStatus={voiceStatus}
                 recordingSeconds={recordingSeconds}
-                onVoiceStart={startRecording}
+                voiceLevel={voiceLevel}
+                liveVoiceActive={liveVoiceActive}
+                voiceSpeaking={Boolean(speakingMsgId)}
+                voiceTtsLoading={Boolean(ttsLoadingMsgId)}
+                onVoiceStart={() => void startRecording()}
                 onVoiceStop={stopRecording}
                 onVoiceCancel={cancelRecording}
+                onLiveVoiceToggle={toggleLiveVoice}
+                onLiveInterrupt={interruptAndListen}
                 insertedText={voiceInsert}
                 voiceLabel={
                   isBn
@@ -1776,40 +1890,61 @@ export default function CopilotPage() {
                 transcribingLabel={
                   isBn ? "ভয়েস টেক্সটে রূপান্তর হচ্ছে…" : "Transcribing voice…"
                 }
-                voiceModeEnabled={voiceModeEnabled}
-                onToggleVoiceMode={toggleVoiceMode}
+                voiceModeEnabled={liveVoiceActive || voiceModeEnabled}
+                onToggleVoiceMode={toggleLiveVoice}
                 voiceModeTitle={
                   isBn
-                    ? voiceModeEnabled
-                      ? "লাইভ ভয়েস মোড চালু"
+                    ? liveVoiceActive
+                      ? "লাইভ ভয়েস মোড চালু (বন্ধ করতে ক্লিক করুন)"
                       : "লাইভ ভয়েস মোড চালু করুন"
-                    : voiceModeEnabled
-                    ? "Live Voice Mode ON"
+                    : liveVoiceActive
+                    ? "Live Voice Mode ON (click to end)"
                     : "Enable Live Voice Mode"
+                }
+                liveVoiceLabel={
+                  isBn
+                    ? "লাইভ ভয়েস চালু — বলুন, থামলে আপনাআপনি পাঠানো হবে…"
+                    : "Live Voice — speak naturally, pauses auto-send…"
+                }
+                liveSpeakingLabel={
+                  isBn ? "উত্তর শোনানো হচ্ছে…" : "Speaking response…"
+                }
+                liveThinkingLabel={
+                  isBn ? "আইনি উত্তর তৈরি হচ্ছে…" : "Preparing legal response…"
                 }
                 placeholder={
                   isBn ? "যেকোনো আইনি প্রশ্ন করুন..." : "Ask Legal Copilot"
                 }
                 className="mx-auto"
               />
-              {voiceModeEnabled && (
-                <p className="text-[11px] text-(--text-muted) text-center px-2">
-                  {isBn
-                    ? `ভয়েস মোড চালু (${
-                        voiceLanguage === "bn"
-                          ? "বাংলা ও বাংলিশ"
-                          : voiceLanguage === "en"
-                          ? "ইংরেজি"
-                          : "অটো: বাংলা, বাংলিশ ও ইংরেজি"
-                      }): বললেই প্রশ্ন পাঠানো হবে ও উত্তর শোনানো হবে।`
-                    : `Voice Mode active (${
-                        voiceLanguage === "bn"
-                          ? "Bangla & Banglish"
-                          : voiceLanguage === "en"
-                          ? "English"
-                          : "Auto: Bangla, Banglish & English"
-                      }): recordings auto-send and replies read aloud.`}
-                </p>
+              {(liveVoiceActive || voiceModeEnabled) && (
+                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-(--text-muted) px-2">
+                  <span>
+                    {liveVoiceActive
+                      ? isBn
+                        ? "লাইভ ভয়েস মোড চালু: কথা শেষ হলেই পাঠানো হবে ও উত্তর শোনানো হবে।"
+                        : "Live Voice active: pauses auto-send and replies continue hands-free."
+                      : isBn
+                      ? "অটো রিড-অ্যালাউড চালু: মাইকে টেক্সট করুন অথবা ওয়েভফর্ম আইকনে লাইভ ভয়েস শুরু করুন।"
+                      : "Auto read-aloud ON: use mic for dictation or waveform button for Live Voice."}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={cycleVoiceLanguage}
+                    className="px-1.5 py-0.5 rounded-full bg-(--text-primary)/6 hover:bg-(--text-primary)/12 text-(--text-primary) font-medium transition-colors cursor-pointer"
+                    title={isBn ? "ভয়েস ভাষা পরিবর্তন করুন" : "Switch voice language"}
+                  >
+                    {voiceLanguage === "bn"
+                      ? isBn
+                        ? "ভাষা: বাংলা"
+                        : "Lang: Bangla"
+                      : voiceLanguage === "en"
+                      ? "Lang: EN"
+                      : isBn
+                      ? "ভাষা: অটো"
+                      : "Lang: Auto"}
+                  </button>
+                </div>
               )}
             </div>
           ) : null}

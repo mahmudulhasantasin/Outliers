@@ -10,7 +10,7 @@ const LIVE_BACKEND_URL = "https://legal-copilot-backend-088i.onrender.com";
 
 // [UPDATED] FIX: Always fall back to the live backend URL if env var is missing.
 // This prevents the frontend from accidentally hitting its own Vercel domain.
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || LIVE_BACKEND_URL;
+export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || LIVE_BACKEND_URL;
 
 type RequestMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -409,7 +409,7 @@ export const api = {
     const res = await executeRequest(path, {
       method: "POST",
       body,
-      headers: { Accept: "audio/mpeg, application/octet-stream" },
+      headers: { Accept: "audio/mpeg, audio/wav, audio/*, application/octet-stream" },
       signal,
       timeoutMs: timeoutMs ?? 45000,
     });

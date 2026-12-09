@@ -12,7 +12,7 @@ import React, {
 } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Mic01Icon } from '@hugeicons/core-free-icons';
-import { ArrowUp, AudioLines, Loader2, Square, X } from 'lucide-react';
+import { ArrowUp, AudioLines, Loader2, Mic, Square, X } from 'lucide-react';
 
 export interface PromptBarCommand {
   key: string;
@@ -31,15 +31,24 @@ export interface PromptBarProps {
   onDictate?: () => string | void | Promise<string | void>;
   voiceStatus?: PromptVoiceStatus;
   recordingSeconds?: number;
+  voiceLevel?: number;
+  liveVoiceActive?: boolean;
+  voiceSpeaking?: boolean;
+  voiceTtsLoading?: boolean;
   onVoiceStart?: () => void;
   onVoiceStop?: () => void;
   onVoiceCancel?: () => void;
+  onLiveVoiceToggle?: () => void;
+  onLiveInterrupt?: () => void;
   insertedText?: { seq: number; text: string } | null;
   voiceLabel?: string;
   transcribingLabel?: string;
   voiceModeEnabled?: boolean;
   onToggleVoiceMode?: () => void;
   voiceModeTitle?: string;
+  liveVoiceLabel?: string;
+  liveSpeakingLabel?: string;
+  liveThinkingLabel?: string;
   background?: string;
   color?: string;
   menuBackground?: string;
@@ -56,7 +65,14 @@ export interface PromptBarProps {
 type Token = { kind: 'slash'; query: string; start: number };
 type Latest = Pick<
   PromptBarProps,
-  'onSend' | 'onStop' | 'onDictate' | 'onVoiceStart' | 'onVoiceStop' | 'onVoiceCancel'
+  | 'onSend'
+  | 'onStop'
+  | 'onDictate'
+  | 'onVoiceStart'
+  | 'onVoiceStop'
+  | 'onVoiceCancel'
+  | 'onLiveVoiceToggle'
+  | 'onLiveInterrupt'
 >;
 
 const LINE = 22;
@@ -140,15 +156,24 @@ const PromptBar: React.FC<PromptBarProps> = ({
   onDictate,
   voiceStatus = 'idle',
   recordingSeconds = 0,
+  voiceLevel = 0,
+  liveVoiceActive = false,
+  voiceSpeaking = false,
+  voiceTtsLoading = false,
   onVoiceStart,
   onVoiceStop,
   onVoiceCancel,
+  onLiveVoiceToggle,
+  onLiveInterrupt,
   insertedText = null,
   voiceLabel = 'Listening…',
   transcribingLabel = 'Transcribing voice…',
   voiceModeEnabled = false,
   onToggleVoiceMode,
   voiceModeTitle = 'Voice Mode',
+  liveVoiceLabel = 'Live Voice Mode — listening…',
+  liveSpeakingLabel = 'Speaking reply…',
+  liveThinkingLabel = 'Thinking…',
   background = 'var(--bg-card)',
   color = 'var(--text-primary)',
   menuBackground = 'var(--bg-card)',
@@ -166,7 +191,16 @@ const PromptBar: React.FC<PromptBarProps> = ({
   const dictation = useRef(0);
   const lastInsertedSeq = useRef<number | null>(null);
   const latest = useRef<Latest>({});
-  latest.current = { onSend, onStop, onDictate, onVoiceStart, onVoiceStop, onVoiceCancel };
+  latest.current = {
+    onSend,
+    onStop,
+    onDictate,
+    onVoiceStart,
+    onVoiceStop,
+    onVoiceCancel,
+    onLiveVoiceToggle,
+    onLiveInterrupt,
+  };
 
   const [draft, setDraft] = useState('');
   const [dismissed, setDismissed] = useState(false);
@@ -399,12 +433,14 @@ const PromptBar: React.FC<PromptBarProps> = ({
         {/* ১. রোটেটিং কনিক গ্রেডিয়েন্ট বর্ডার (busy হলে দেখাবে) */}
         <div
           className={`pointer-events-none absolute inset-[-200%] animate-[prompt-bar-spin_4s_linear_infinite] transition-opacity duration-500 ${
-            busy || isRecording || isTranscribing ? 'opacity-100' : 'opacity-0'
+            busy || isRecording || isTranscribing || liveVoiceActive ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
             background:
               isRecording
                 ? 'conic-gradient(from 0deg, #f43f5e, #fb7185, #f97316, #f43f5e)'
+                : liveVoiceActive
+                ? 'conic-gradient(from 0deg, #6366f1, #38bdf8, #a855f7, #6366f1)'
                 : 'conic-gradient(from 0deg, #38bdf8, #818cf8, #c084fc, #f472b6, #fb923c, #38bdf8)'
           }}
         />
@@ -415,135 +451,248 @@ const PromptBar: React.FC<PromptBarProps> = ({
           style={{ borderRadius: 'var(--pb-radius)' }}
           role="presentation"
           onPointerDown={e => {
-            if (e.target === e.currentTarget || e.target === inputRef.current) closeMenus();
-          }}
-          onClick={focusInput}
-        >
-          <textarea
-            ref={inputRef}
-            className="prompt-bar-input block w-full resize-none border-0 bg-transparent py-1 sm:py-1.5 text-[16px] sm:text-[15px] leading-5 sm:leading-5.5 outline-none font-sans flex-1 self-center"
-            style={{
-              color: "var(--text-primary)",
-              caretColor: "var(--text-primary)"
-            }}
-            rows={1}
-            value={draft}
-            placeholder={activePlaceholder}
-            aria-label="Prompt"
-            onChange={e => {
-              setDraft(e.target.value);
-              setDismissed(false);
+            if (!liveVoiceActive && (e.target === e.currentTarget || e.target === inputRef.current)) {
               closeMenus();
-              setActive(0);
-            }}
-            onFocus={closeMenus}
-            onKeyDown={onKeyDown}
-          />
-
-          <div className="flex items-center gap-1 shrink-0 self-center">
-            {isRecording && hasControlledVoice && onVoiceCancel ? (
-              <button
-                type="button"
-                className="inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 outline-none transition-colors hover:bg-(--text-primary)/8"
-                style={{ color: "var(--text-muted)" }}
-                aria-label="Cancel voice recording"
-                title="Cancel"
-                onMouseDown={e => e.preventDefault()}
-                onClick={() => latest.current.onVoiceCancel?.()}
-              >
-                <X className="h-4 w-4" />
-              </button>
-            ) : null}
-
-            {showMicButton ? (
-              <button
-                type="button"
-                disabled={(busy && !isRecording) || isTranscribing}
-                className={
-                  isRecording
-                    ? "inline-flex h-9 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-500/12 px-3 text-rose-600 dark:text-rose-400 outline-none transition-colors hover:bg-rose-500/20"
-                    : "inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/8 outline-none transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
-                }
-                aria-label={
-                  isTranscribing
-                    ? 'Transcribing voice'
-                    : isRecording
-                    ? 'Stop voice recording'
-                    : 'Start voice input'
-                }
-                aria-pressed={isRecording}
-                onMouseDown={e => e.preventDefault()}
-                onClick={toggleListen}
-              >
-                {isTranscribing ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : isRecording ? (
-                  <>
-                    <span className="flex h-3 items-center gap-[2px] [&>i]:block [&>i]:h-full [&>i]:w-[2px] [&>i]:rounded-full [&>i]:bg-rose-500">
-                      <i className="animate-[prompt-bar-eq_0.8s_ease-in-out_infinite]" />
-                      <i className="animate-[prompt-bar-eq_0.8s_ease-in-out_0.2s_infinite]" />
-                      <i className="animate-[prompt-bar-eq_0.8s_ease-in-out_0.4s_infinite]" />
+            }
+          }}
+          onClick={() => {
+            if (!liveVoiceActive) focusInput();
+          }}
+        >
+          {liveVoiceActive ? (
+            <div className="flex w-full items-center justify-between gap-2 py-0.5 cursor-default">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-indigo-500">
+                  {isTranscribing || busy || voiceTtsLoading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <span className="flex h-3.5 items-center gap-[2px]">
+                      {[0.65, 1.0, 0.75, 0.9].map((factor, idx) => {
+                        const scale = isRecording
+                          ? Math.max(0.28, Math.min(1, 0.28 + voiceLevel * factor))
+                          : voiceSpeaking
+                          ? 0.75
+                          : 0.35;
+                        return (
+                          <i
+                            key={idx}
+                            className={`block h-full w-[2.5px] rounded-full bg-indigo-500 transition-transform duration-75 ${
+                              voiceSpeaking ? 'animate-[prompt-bar-eq_0.75s_ease-in-out_infinite]' : ''
+                            }`}
+                            style={
+                              voiceSpeaking
+                                ? { animationDelay: `${idx * 0.14}s` }
+                                : { transform: `scaleY(${scale})` }
+                            }
+                          />
+                        );
+                      })}
                     </span>
-                    <span className="text-[11px] font-mono font-semibold tabular-nums">
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-xs sm:text-[13px] font-medium text-(--text-primary)">
+                    {isTranscribing
+                      ? transcribingLabel
+                      : busy
+                      ? liveThinkingLabel
+                      : voiceSpeaking || voiceTtsLoading
+                      ? liveSpeakingLabel
+                      : liveVoiceLabel}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {isRecording ? (
+                  <>
+                    <span className="text-[11px] font-mono font-semibold tabular-nums text-rose-500 px-1">
                       {formatDuration(recordingSeconds)}
                     </span>
-                    <Square className="h-2.5 w-2.5 fill-current" />
+                    <button
+                      type="button"
+                      onMouseDown={e => e.preventDefault()}
+                      onClick={() => latest.current.onVoiceStop?.()}
+                      aria-label="Send recorded voice turn"
+                      title="Send now"
+                      className="inline-flex h-8 items-center gap-1 rounded-full bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 px-3 text-xs font-semibold cursor-pointer hover:opacity-90 transition-opacity"
+                    >
+                      <Square className="h-2.5 w-2.5 fill-current" />
+                      <span>Send</span>
+                    </button>
                   </>
-                ) : (
-                  <HugeiconsIcon icon={Mic01Icon} size={18} strokeWidth={1.8} />
-                )}
-              </button>
-            ) : null}
+                ) : (voiceSpeaking || voiceTtsLoading) && onLiveInterrupt ? (
+                  <button
+                    type="button"
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() => latest.current.onLiveInterrupt?.()}
+                    aria-label="Interrupt and speak"
+                    className="inline-flex h-8 items-center gap-1 rounded-full bg-indigo-600 text-white px-3 text-xs font-semibold cursor-pointer hover:bg-indigo-500 transition-colors"
+                  >
+                    <Mic className="h-3.5 w-3.5" />
+                    <span>Speak</span>
+                  </button>
+                ) : busy ? (
+                  <button
+                    type="button"
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() => latest.current.onStop?.()}
+                    aria-label="Stop response"
+                    className="inline-flex h-8 items-center gap-1 rounded-full bg-(--bg-surface) text-(--text-primary) px-3 text-xs font-semibold cursor-pointer hover:opacity-85"
+                  >
+                    <Square className="h-2.5 w-2.5 fill-current" />
+                  </button>
+                ) : null}
 
-            {/* Live / Voice Mode Button (when idle & empty) OR Stop / Smart Send Button */}
-            {!busy && draft.trim().length === 0 && onToggleVoiceMode ? (
-              <button
-                type="button"
-                aria-pressed={voiceModeEnabled}
-                aria-label={voiceModeTitle}
-                title={voiceModeTitle}
-                onMouseDown={e => e.preventDefault()}
-                onClick={onToggleVoiceMode}
-                className={`relative inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 outline-none transition-all active:scale-95 ${
-                  voiceModeEnabled
-                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs hover:opacity-90'
-                    : 'bg-(--text-primary)/8 text-(--text-primary) hover:bg-(--text-primary)/14'
-                }`}
-              >
-                <AudioLines className={`h-4.5 w-4.5 ${voiceModeEnabled ? 'animate-pulse' : ''}`} />
-                {voiceModeEnabled && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-(--bg-card)" />
-                  </span>
-                )}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className={`relative inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 transition-all outline-none active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 ${
-                  busy
-                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90'
-                    : armed
-                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:scale-105 shadow-xs'
-                    : 'bg-(--text-primary)/10 text-(--text-muted)'
-                }`}
-                disabled={!armed}
-                aria-label={busy ? 'Stop' : 'Send'}
-                onMouseDown={e => e.preventDefault()}
-                onClick={() => {
-                  if (busy) latest.current.onStop?.();
-                  else send();
+                <button
+                  type="button"
+                  onMouseDown={e => e.preventDefault()}
+                  onClick={() => (latest.current.onLiveVoiceToggle || onToggleVoiceMode)?.()}
+                  aria-label="End live voice mode"
+                  title="End Live Voice Mode"
+                  className="inline-grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-full border-0 bg-(--bg-surface) text-(--text-muted) hover:text-(--text-primary) transition-colors outline-none"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <textarea
+                ref={inputRef}
+                className="prompt-bar-input block w-full resize-none border-0 bg-transparent py-1 sm:py-1.5 text-[16px] sm:text-[15px] leading-5 sm:leading-5.5 outline-none font-sans flex-1 self-center"
+                style={{
+                  color: "var(--text-primary)",
+                  caretColor: "var(--text-primary)"
                 }}
-              >
-                {busy ? (
-                  <Square className="h-3.5 w-3.5 fill-current" />
+                rows={1}
+                value={draft}
+                placeholder={activePlaceholder}
+                aria-label="Prompt"
+                onChange={e => {
+                  setDraft(e.target.value);
+                  setDismissed(false);
+                  closeMenus();
+                  setActive(0);
+                }}
+                onFocus={closeMenus}
+                onKeyDown={onKeyDown}
+              />
+
+              <div className="flex items-center gap-1 shrink-0 self-center">
+                {isRecording && hasControlledVoice && onVoiceCancel ? (
+                  <button
+                    type="button"
+                    className="inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 outline-none transition-colors hover:bg-(--text-primary)/8"
+                    style={{ color: "var(--text-muted)" }}
+                    aria-label="Cancel voice recording"
+                    title="Cancel"
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() => latest.current.onVoiceCancel?.()}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : null}
+
+                {showMicButton ? (
+                  <button
+                    type="button"
+                    disabled={(busy && !isRecording) || isTranscribing}
+                    className={
+                      isRecording
+                        ? "inline-flex h-9 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-500/12 px-3 text-rose-600 dark:text-rose-400 outline-none transition-colors hover:bg-rose-500/20"
+                        : "inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/8 outline-none transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                    }
+                    aria-label={
+                      isTranscribing
+                        ? 'Transcribing voice'
+                        : isRecording
+                        ? 'Stop voice recording'
+                        : 'Voice to text'
+                    }
+                    title={
+                      isTranscribing
+                        ? transcribingLabel
+                        : isRecording
+                        ? 'Stop recording'
+                        : 'Voice to text'
+                    }
+                    aria-pressed={isRecording}
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={toggleListen}
+                  >
+                    {isTranscribing ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : isRecording ? (
+                      <>
+                        <span className="flex h-3 items-center gap-[2px] [&>i]:block [&>i]:h-full [&>i]:w-[2px] [&>i]:rounded-full [&>i]:bg-rose-500">
+                          <i className="animate-[prompt-bar-eq_0.8s_ease-in-out_infinite]" />
+                          <i className="animate-[prompt-bar-eq_0.8s_ease-in-out_0.2s_infinite]" />
+                          <i className="animate-[prompt-bar-eq_0.8s_ease-in-out_0.4s_infinite]" />
+                        </span>
+                        <span className="text-[11px] font-mono font-semibold tabular-nums">
+                          {formatDuration(recordingSeconds)}
+                        </span>
+                        <Square className="h-2.5 w-2.5 fill-current" />
+                      </>
+                    ) : (
+                      <HugeiconsIcon icon={Mic01Icon} size={18} strokeWidth={1.8} />
+                    )}
+                  </button>
+                ) : null}
+
+                {/* Live / Voice Mode Button (when idle & empty) OR Stop / Smart Send Button */}
+                {!busy && draft.trim().length === 0 && (onLiveVoiceToggle || onToggleVoiceMode) ? (
+                  <button
+                    type="button"
+                    disabled={isRecording || isTranscribing}
+                    aria-pressed={voiceModeEnabled}
+                    aria-label={voiceModeTitle}
+                    title={voiceModeTitle}
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() => (latest.current.onLiveVoiceToggle || onToggleVoiceMode)?.()}
+                    className={`relative inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 outline-none transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
+                      voiceModeEnabled
+                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs hover:opacity-90'
+                        : 'bg-(--text-primary)/8 text-(--text-primary) hover:bg-(--text-primary)/14'
+                    }`}
+                  >
+                    <AudioLines className={`h-4.5 w-4.5 ${voiceModeEnabled ? 'animate-pulse' : ''}`} />
+                    {voiceModeEnabled && (
+                      <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-(--bg-card)" />
+                      </span>
+                    )}
+                  </button>
                 ) : (
-                  <ArrowUp className="h-4.5 w-4.5" strokeWidth={2.25} />
+                  <button
+                    type="button"
+                    className={`relative inline-grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-full border-0 transition-all outline-none active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 ${
+                      busy
+                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90'
+                        : armed
+                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:scale-105 shadow-xs'
+                        : 'bg-(--text-primary)/10 text-(--text-muted)'
+                    }`}
+                    disabled={!armed}
+                    aria-label={busy ? 'Stop' : 'Send'}
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() => {
+                      if (busy) latest.current.onStop?.();
+                      else send();
+                    }}
+                  >
+                    {busy ? (
+                      <Square className="h-3.5 w-3.5 fill-current" />
+                    ) : (
+                      <ArrowUp className="h-4.5 w-4.5" strokeWidth={2.25} />
+                    )}
+                  </button>
                 )}
-              </button>
-            )}
-          </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
