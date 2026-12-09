@@ -99,9 +99,9 @@ export default function AdminEnterprisesPage() {
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 tab === t
-                  ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
+                  ? "bg-(--accent-solid) text-(--accent-contrast)"
                   : "text-(--text-muted) hover:text-(--text-primary)"
               }`}
             >
@@ -120,13 +120,13 @@ export default function AdminEnterprisesPage() {
                   <div className="flex items-center gap-2.5">
                     <InitialAvatar name={e.name} size={36} />
                     <div className="min-w-0">
-                      <h3 className="font-bold text-sm text-(--text-primary) truncate">{e.name}</h3>
-                      <p className="text-[10px] text-(--text-muted) font-mono">REF: {e.referral_code}</p>
+                      <h3 className="font-semibold text-sm text-(--text-primary) truncate">{e.name}</h3>
+                      <p className="text-xs text-(--text-muted) font-mono">Ref: {e.referral_code}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 flex-wrap mt-1">
-                    <MonoChip>{e.member_limit} {isBn ? "সদস্য" : "MEMBERS"}</MonoChip>
-                    <span className="text-[11px] text-(--text-muted)">
+                  <div className="flex items-center gap-3 flex-wrap mt-1">
+                    <MonoChip>{e.member_limit} {isBn ? "সদস্য" : "members"}</MonoChip>
+                    <span className="text-xs text-(--text-muted)">
                       {isBn ? "প্রশাসক" : "Admin"}:{" "}
                       <span className="font-semibold text-(--text-primary)">{e.requested_admin?.full_name}</span>
                       <span className="ml-1 opacity-60">({e.requested_admin?.email})</span>
@@ -178,15 +178,15 @@ export default function AdminEnterprisesPage() {
                     <div className="flex items-start gap-3 min-w-0">
                       <InitialAvatar name={ent.name} size={38} />
                       <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-bold text-sm text-(--text-primary)">{ent.name}</h3>
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <h3 className="font-semibold text-sm text-(--text-primary)">{ent.name}</h3>
                           <StatusPill label={ent.status} tone={statusTone(ent.status)} />
-                          <MonoChip>REF: {ent.referral_code}</MonoChip>
+                          <MonoChip>Ref: {ent.referral_code}</MonoChip>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <MonoChip>POOL: {ent.credit_balance.toLocaleString()} CR</MonoChip>
-                          <MonoChip>MEMBERS: {ent.member_count}/{ent.member_limit}</MonoChip>
-                          <MonoChip>QUOTA/MO: {ent.contract_quota_monthly}</MonoChip>
+                        <div className="flex flex-wrap items-center gap-4">
+                          <MonoChip>Pool: {ent.credit_balance.toLocaleString()} cr</MonoChip>
+                          <MonoChip>Members: {ent.member_count}/{ent.member_limit}</MonoChip>
+                          <MonoChip>Quota/mo: {ent.contract_quota_monthly}</MonoChip>
                           {ent.domain && <MonoChip>{ent.domain}</MonoChip>}
                         </div>
                       </div>

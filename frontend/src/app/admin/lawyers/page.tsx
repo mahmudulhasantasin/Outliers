@@ -100,9 +100,9 @@ export default function AdminLawyersPage() {
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 tab === t
-                  ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
+                  ? "bg-(--accent-solid) text-(--accent-contrast)"
                   : "text-(--text-muted) hover:text-(--text-primary)"
               }`}
             >
@@ -122,9 +122,9 @@ export default function AdminLawyersPage() {
                   <div className="space-y-1.5 min-w-0">
                     <h3 className="font-bold text-sm text-(--text-primary)">{lawyer.full_name}</h3>
                     <p className="text-xs text-(--text-muted)">{lawyer.email}</p>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <MonoChip>BAR ID: {lawyer.bar_council_id}</MonoChip>
-                      <MonoChip>{lawyer.experience_years}Y EXP.</MonoChip>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <MonoChip>Bar ID: {lawyer.bar_council_id}</MonoChip>
+                      <MonoChip>{lawyer.experience_years}y exp</MonoChip>
                     </div>
                   </div>
                 </div>
@@ -174,18 +174,18 @@ export default function AdminLawyersPage() {
                     <div className="flex items-start gap-3 min-w-0">
                       <InitialAvatar name={l.full_name} size={40} />
                       <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-bold text-sm text-(--text-primary)">{l.full_name}</h3>
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <h3 className="font-semibold text-sm text-(--text-primary)">{l.full_name}</h3>
                           <StatusPill label={l.status} tone={statusTone(l.status)} />
                           <MonoChip>{l.availability}</MonoChip>
                         </div>
                         <p className="text-xs text-(--text-muted)">{l.email} · Bar ID: <span className="font-mono">{l.bar_council_id}</span></p>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <MonoChip><Star className="w-3 h-3" /> {l.rating_average.toFixed(1)}</MonoChip>
-                          <MonoChip>{l.completed_reviews_count} COMPLETED</MonoChip>
-                          <MonoChip>{l.disputed_reviews_count} DISPUTED</MonoChip>
-                          <MonoChip>{l.active_task_count}/{l.max_concurrent_tasks} ACTIVE</MonoChip>
-                          <MonoChip>WALLET: ৳{l.wallet_balance.toLocaleString()}</MonoChip>
+                        <div className="flex flex-wrap items-center gap-4">
+                          <MonoChip><Star className="w-3.5 h-3.5" /> {l.rating_average.toFixed(1)}</MonoChip>
+                          <MonoChip>{l.completed_reviews_count} completed</MonoChip>
+                          <MonoChip>{l.disputed_reviews_count} disputed</MonoChip>
+                          <MonoChip>{l.active_task_count}/{l.max_concurrent_tasks} active</MonoChip>
+                          <MonoChip>Wallet: ৳{l.wallet_balance.toLocaleString()}</MonoChip>
                         </div>
                       </div>
                     </div>

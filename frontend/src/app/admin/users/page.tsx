@@ -93,7 +93,7 @@ export default function AdminUsersPage() {
 
   const paginationControls = total > 0 ? (
     <div className="flex items-center justify-between">
-      <span className="text-[10px] font-mono text-(--text-muted) tabular-nums">
+      <span className="text-xs font-mono text-(--text-muted) tabular-nums">
         {((safePage - 1) * PAGE_SIZE) + 1}–{Math.min(safePage * PAGE_SIZE, total)} / {total}
       </span>
       <div className="flex items-center gap-1">
@@ -104,9 +104,9 @@ export default function AdminUsersPage() {
           aria-label="Previous page"
           className="p-1.5 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/10 disabled:opacity-30 cursor-pointer transition-colors"
         >
-          <ChevronLeft className="w-3.5 h-3.5" />
+          <ChevronLeft className="w-4 h-4" />
         </button>
-        <span className="text-[10px] font-mono text-(--text-muted) tabular-nums px-2">
+        <span className="text-xs font-mono text-(--text-muted) tabular-nums px-2">
           {safePage} / {totalPages}
         </span>
         <button
@@ -116,7 +116,7 @@ export default function AdminUsersPage() {
           aria-label="Next page"
           className="p-1.5 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/10 disabled:opacity-30 cursor-pointer transition-colors"
         >
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-4 h-4" />
         </button>
       </div>
     </div>
@@ -144,9 +144,9 @@ export default function AdminUsersPage() {
                   setStatusFilter(chip.status);
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
+                    ? "bg-(--accent-solid) text-(--accent-contrast)"
                     : "text-(--text-muted) hover:text-(--text-primary)"
                 }`}
               >
@@ -241,7 +241,7 @@ export default function AdminUsersPage() {
                 <div
                   key={u.id}
                   onClick={() => setViewingId(u.id)}
-                  className="rounded-2xl border border-(--text-primary)/8 bg-(--bg-card) shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-(--text-primary)/18 transition-all cursor-pointer flex flex-col justify-between overflow-hidden"
+                  className="rounded-2xl border border-(--text-primary)/8 bg-(--bg-card) hover:border-(--text-primary)/18 transition-colors cursor-pointer flex flex-col justify-between overflow-hidden"
                 >
                   <div className="p-4 space-y-3">
                     {/* Card Header: Avatar, Name, ID, Status */}
@@ -253,20 +253,20 @@ export default function AdminUsersPage() {
                             alt={u.full_name || "User"}
                             width={40}
                             height={40}
-                            className="w-10 h-10 rounded-xl object-cover ring-1 ring-(--text-primary)/12 shrink-0"
+                            className="w-10 h-10 rounded-xl object-cover ring-1 ring-(--text-primary)/10 shrink-0"
                             unoptimized
                           />
                         ) : (
-                          <span className="w-10 h-10 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 flex items-center justify-center text-sm font-serif font-bold text-(--text-primary) shrink-0">
+                          <span className="w-10 h-10 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8 flex items-center justify-center text-sm font-sans font-semibold text-(--text-primary) shrink-0">
                             {u.full_name?.charAt(0)?.toUpperCase() || "—"}
                           </span>
                         )}
                         <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-(--text-primary) truncate" title={u.full_name || ""}>
+                          <h3 className="text-sm font-semibold text-(--text-primary) truncate" title={u.full_name || ""}>
                             {u.full_name || "—"}
                           </h3>
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-[10px] font-mono text-(--text-muted)">#{u.id}</span>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-xs font-mono text-(--text-muted)">#{u.id}</span>
                             <RoleBadge role={u.role} />
                           </div>
                         </div>
@@ -274,7 +274,6 @@ export default function AdminUsersPage() {
                       <StatusPill
                         label={u.is_active ? "Active" : "Suspended"}
                         tone={statusTone(u.is_active ? "ACTIVE" : "SUSPENDED")}
-                        pulse={u.is_active}
                       />
                     </div>
 
@@ -286,10 +285,10 @@ export default function AdminUsersPage() {
                           {u.email}
                         </span>
                         {u.is_verified && (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-(--status-risk-low) shrink-0" aria-label="Verified" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-(--text-muted) shrink-0" aria-label="Verified" />
                         )}
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                      <div className="flex items-center justify-between gap-2 text-xs font-mono">
                         <span className="inline-flex items-center gap-1.5 truncate">
                           <Phone className="w-3 h-3 shrink-0 opacity-70" />
                           {u.phone || "—"}
@@ -302,28 +301,28 @@ export default function AdminUsersPage() {
                     </div>
                   </div>
 
-                  {/* Card Footer Strip: Credits + Quick Actions */}
+                  {/* Card Footer: Credits + Quick Actions */}
                   <div
-                    className="px-4 py-2.5 bg-(--bg-surface) border-t border-(--text-primary)/8 flex items-center justify-between gap-2"
+                    className="px-4 pb-4 pt-1 flex items-center justify-between gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div>
-                      <span className={`font-mono font-bold text-xs tabular-nums ${u.credit_balance === 0 ? "text-(--text-muted)" : "text-(--text-primary)"}`}>
+                      <span className={`font-mono font-semibold text-xs tabular-nums ${u.credit_balance === 0 ? "text-(--text-muted)" : "text-(--text-primary)"}`}>
                         {u.credit_balance.toLocaleString()}
                       </span>
-                      <span className="text-[10px] text-(--text-muted)"> cr</span>
+                      <span className="text-xs text-(--text-muted)"> cr</span>
                       {u.enterprise_id && (
-                        <span className="ml-1.5 text-[9px] text-(--text-muted) italic">
+                        <span className="ml-1.5 text-xs text-(--text-muted)">
                           ({isBn ? "ব্যক্তিগত" : "Personal"})
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5">
                       <AdminButton variant="ghost" onClick={() => openAdjust(u)}>
-                        <Coins className="w-3 h-3" /> {isBn ? "সমন্বয়" : "Adjust"}
+                        <Coins className="w-3.5 h-3.5" /> {isBn ? "সমন্বয়" : "Adjust"}
                       </AdminButton>
                       <AdminButton variant="outline" onClick={() => setViewingId(u.id)}>
-                        <Eye className="w-3 h-3" /> {isBn ? "দেখুন" : "View"}
+                        <Eye className="w-3.5 h-3.5" /> {isBn ? "দেখুন" : "View"}
                       </AdminButton>
                     </div>
                   </div>
@@ -345,17 +344,17 @@ export default function AdminUsersPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-(--bg-surface) border-b border-(--text-primary)/10">
-                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">User</th>
-                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">Contact</th>
-                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">Role</th>
-                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest text-right">Credits</th>
-                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">Joined</th>
-                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest">Status</th>
-                  <th className="px-5 py-3.5 font-mono font-bold text-(--text-muted) text-[10px] uppercase tracking-widest text-right">Actions</th>
+                <tr className="bg-(--bg-surface)/60 border-b border-(--text-primary)/8">
+                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">User</th>
+                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">Contact</th>
+                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">Role</th>
+                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs text-right">Credits</th>
+                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">Joined</th>
+                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">Status</th>
+                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-(--text-primary)/5">
+              <tbody className="divide-y divide-(--text-primary)/6">
                 {rows.map((u) => (
                   <tr
                     key={u.id}
@@ -365,15 +364,15 @@ export default function AdminUsersPage() {
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3 min-w-0">
                         {u.profile_photo_url ? (
-                          <Image src={u.profile_photo_url} alt={u.full_name || "User"} width={36} height={36} className="w-9 h-9 rounded-xl object-cover ring-1 ring-(--text-primary)/12 shrink-0" unoptimized />
+                          <Image src={u.profile_photo_url} alt={u.full_name || "User"} width={36} height={36} className="w-9 h-9 rounded-xl object-cover ring-1 ring-(--text-primary)/10 shrink-0" unoptimized />
                         ) : (
-                          <span className="w-9 h-9 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 flex items-center justify-center text-sm font-serif font-bold text-(--text-primary) shrink-0">
+                          <span className="w-9 h-9 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8 flex items-center justify-center text-sm font-sans font-semibold text-(--text-primary) shrink-0">
                             {u.full_name?.charAt(0)?.toUpperCase() || "—"}
                           </span>
                         )}
                         <div className="min-w-0">
-                          <p className="font-bold text-(--text-primary) truncate max-w-[210px]">{u.full_name || "—"}</p>
-                          <p className="text-[10px] text-(--text-muted) font-mono">#{u.id}</p>
+                          <p className="font-semibold text-(--text-primary) truncate max-w-[210px]">{u.full_name || "—"}</p>
+                          <p className="text-xs text-(--text-muted) font-mono">#{u.id}</p>
                         </div>
                       </div>
                     </td>
@@ -381,29 +380,28 @@ export default function AdminUsersPage() {
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className="text-(--text-primary) font-medium truncate max-w-[240px]">{u.email}</span>
                         {u.is_verified && (
-                          <CheckCircle2 className="w-3 h-3 text-(--status-risk-low) shrink-0" aria-label="Verified" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-(--text-muted) shrink-0" aria-label="Verified" />
                         )}
                       </div>
-                      <p className="text-[10px] font-mono text-(--text-muted) mt-0.5">{u.phone || "—"}</p>
+                      <p className="text-xs font-mono text-(--text-muted) mt-0.5">{u.phone || "—"}</p>
                     </td>
                     <td className="px-5 py-3.5"><RoleBadge role={u.role} /></td>
                     <td className="px-5 py-3.5 text-right">
-                      <span className={`font-mono font-bold tabular-nums ${u.credit_balance === 0 ? "text-(--text-muted)" : "text-(--text-primary)"}`}>
+                      <span className={`font-mono font-semibold tabular-nums ${u.credit_balance === 0 ? "text-(--text-muted)" : "text-(--text-primary)"}`}>
                         {u.credit_balance.toLocaleString()}
                       </span>
-                      <span className="text-[10px] text-(--text-muted)"> cr</span>
+                      <span className="text-xs text-(--text-muted)"> cr</span>
                       {u.enterprise_id && (
-                        <p className="text-[9px] text-(--text-muted) italic">{isBn ? "ব্যক্তিগত ওয়ালেট" : "Personal wallet"}</p>
+                        <p className="text-xs text-(--text-muted)">{isBn ? "ব্যক্তিগত ওয়ালেট" : "Personal wallet"}</p>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-[11px] font-mono text-(--text-muted) whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-xs font-mono text-(--text-muted) whitespace-nowrap">
                       {formatJoined(u.created_at)}
                     </td>
                     <td className="px-5 py-3.5">
                       <StatusPill
                         label={u.is_active ? "Active" : "Suspended"}
                         tone={statusTone(u.is_active ? "ACTIVE" : "SUSPENDED")}
-                        pulse={u.is_active}
                       />
                     </td>
                     <td className="px-5 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
