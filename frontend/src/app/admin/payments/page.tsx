@@ -132,11 +132,11 @@ export default function AdminPaymentsPage() {
       {/* Legacy manual verification queue */}
       {paymentsList.length > 0 && (
         <InfoBanner icon={ShieldCheck} title={isBn ? "লিগ্যাসি ম্যানুয়াল যাচাই কিউ" : `Legacy Pending Verification Queue (${paymentsList.length})`}>
-          <div className="space-y-2 mt-2">
+          <div className="space-y-3 mt-2">
             {paymentsList.map((p) => (
-              <div key={p.payment_id} className="flex flex-col sm:flex-row justify-between gap-3 p-3 rounded-xl bg-(--bg-card) border border-(--text-primary)/8">
+              <div key={p.payment_id} className="flex flex-col sm:flex-row justify-between gap-3 pt-2 border-t border-(--text-primary)/6 first:border-0 first:pt-0">
                 <div className="space-y-1 text-xs">
-                  <p className="font-bold text-(--text-primary)">
+                  <p className="font-semibold text-(--text-primary)">
                     ৳{p.amount_bdt} · {p.total_credits} cr · <span className="font-mono">{p.reference_code}</span>
                   </p>
                   <p className="text-(--text-muted) font-mono">
@@ -166,9 +166,9 @@ export default function AdminPaymentsPage() {
             <AdminCard key={p.payment_id} className="p-5">
               <div className="flex flex-col lg:flex-row justify-between gap-4">
                 <div className="space-y-2.5 flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-3 flex-wrap">
                     <span className="font-mono font-bold text-lg text-(--text-primary) tabular-nums">৳{p.amount_bdt.toLocaleString()}</span>
-                    <MonoChip>+{p.total_credits.toLocaleString()} CR</MonoChip>
+                    <MonoChip>+{p.total_credits.toLocaleString()} cr</MonoChip>
                     <StatusPill label={st} tone={statusTone(st)} />
                     <MonoChip>{p.method}</MonoChip>
                     {p.card_type && <MonoChip>{p.card_type}{p.card_issuer ? ` · ${p.card_issuer}` : ""}</MonoChip>}
@@ -176,36 +176,36 @@ export default function AdminPaymentsPage() {
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-(--text-muted)">
                     <span>
-                      Ref: <span className="font-mono font-bold text-(--text-primary)">{p.reference_code}</span>
+                      Ref: <span className="font-mono font-semibold text-(--text-primary)">{p.reference_code}</span>
                     </span>
                     <span>
                       {isBn ? "ক্রেতা" : "Payer"}:{" "}
-                      <span className="font-semibold text-(--text-primary)">
+                      <span className="font-medium text-(--text-primary)">
                         {p.enterprise_name ? `${p.enterprise_name} (${p.user_name || "Admin"})` : p.user_name || p.user_email || `User #${p.user_id}`}
                       </span>
                     </span>
-                    {p.user_email && <span className="font-mono text-[11px]">{p.user_email}</span>}
+                    {p.user_email && <span className="font-mono text-xs">{p.user_email}</span>}
                     {p.package_name && (
                       <span>{isBn ? "প্যাকেজ" : "Pack"}: <strong className="text-(--text-primary)">{p.package_name}</strong></span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-(--text-primary)/8">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
                     {[
                       { k: "val_id", v: p.val_id || "—" },
                       { k: "bank_tran_id", v: p.bank_tran_id || p.trx_id || "—" },
                       { k: isBn ? "স্টোর নিট (BDT)" : "Store Net (BDT)", v: p.store_amount_bdt != null ? `৳${p.store_amount_bdt.toLocaleString()}` : "—" },
                       { k: isBn ? "গেটওয়ে স্ট্যাটাস" : "Gateway Status", v: p.gateway_status || "—" },
                     ].map((cell) => (
-                      <div key={cell.k} className="p-2 rounded-lg bg-(--bg-surface)">
-                        <span className="block text-[9px] font-mono uppercase tracking-widest font-bold text-(--text-muted)">{cell.k}</span>
-                        <span className="font-mono font-semibold text-xs text-(--text-primary) break-all">{cell.v}</span>
+                      <div key={cell.k} className="space-y-0.5">
+                        <span className="block text-xs text-(--text-muted)">{cell.k}</span>
+                        <span className="font-mono font-medium text-xs text-(--text-primary) break-all">{cell.v}</span>
                       </div>
                     ))}
                   </div>
 
                   {p.admin_note && (
-                    <p className="text-[11px] text-(--text-muted) italic">{isBn ? "নোট:" : "Note:"} {p.admin_note}</p>
+                    <p className="text-xs text-(--text-muted)">{isBn ? "নোট:" : "Note:"} {p.admin_note}</p>
                   )}
                 </div>
 

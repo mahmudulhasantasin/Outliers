@@ -87,13 +87,12 @@ export default function AdminPayoutsPage() {
             <AdminCard key={w.id} className="p-5">
               <div className="flex flex-col sm:flex-row justify-between gap-4">
                 <div className="space-y-2 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-3 flex-wrap">
                     <span className="font-mono font-bold text-xl text-(--text-primary) tabular-nums">৳{w.amount_bdt.toLocaleString()}</span>
                     <MonoChip>{w.payout_method || "BKASH"}</MonoChip>
                     <StatusPill
                       label={w.status === "PENDING" ? (isBn ? "অপেক্ষমান" : "Pending") : w.status === "APPROVED" ? (isBn ? "অনুমোদিত" : "Ready to Pay") : (isBn ? "পরিশোধিত" : "Paid")}
                       tone={statusTone(w.status)}
-                      pulse={w.status === "PENDING"}
                     />
                   </div>
                   <div className="space-y-0.5 text-xs text-(--text-muted)">
