@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import AppShell from "@/components/layout/AppShell";
+import AdminShell, { ADMIN_BASE_NAV } from "@/components/admin/AdminShell";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -333,8 +334,22 @@ export default function ProfilePage() {
         .toUpperCase()
     : "U";
 
+  const Shell = ({ children: content }: { children: React.ReactNode }) =>
+    isSystemAdmin ? (
+      <AdminShell
+        nav={ADMIN_BASE_NAV}
+        eyebrow="SYSTEM ADMINISTRATION"
+        title={isBn ? "প্রোফাইল" : "Profile"}
+        footerEmail={user?.email || "admin@contractmind"}
+      >
+        {content}
+      </AdminShell>
+    ) : (
+      <AppShell>{content}</AppShell>
+    );
+
   return (
-    <AppShell>
+    <Shell>
       <div className="max-w-3xl mx-auto py-10 px-4 sm:px-8 space-y-8 font-sans">
         {/* Top Header */}
         <div className="flex items-center justify-between gap-4">
@@ -1158,6 +1173,6 @@ export default function ProfilePage() {
           </div>
         </div>
       )}
-    </AppShell>
+    </Shell>
   );
 }

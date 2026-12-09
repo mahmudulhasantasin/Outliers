@@ -3,7 +3,25 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, RefreshCw, Search, Settings, User, X } from "lucide-react";
+import {
+  Activity,
+  Building,
+  CircleDollarSign,
+  CreditCard,
+  FileText,
+  Gavel,
+  LayoutDashboard,
+  Menu,
+  RefreshCw,
+  Scale,
+  ScrollText,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  User,
+  Users,
+  X,
+} from "lucide-react";
 import { Eyebrow } from "./ui";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -19,6 +37,20 @@ export interface AdminNavItem {
   count?: number;
   section?: string;
 }
+
+export const ADMIN_BASE_NAV: AdminNavItem[] = [
+  { section: "Operations", href: "/admin", icon: LayoutDashboard, labelEn: "Overview", labelBn: "ওভারভিউ" },
+  { section: "Operations", href: "/admin/hitl", icon: Scale, labelEn: "HITL & SLA", labelBn: "HITL ও SLA" },
+  { section: "Operations", href: "/admin/health", icon: Activity, labelEn: "AI & Health", labelBn: "AI ও হেলথ" },
+  { section: "Finance", href: "/admin/payments", icon: CreditCard, labelEn: "Payments", labelBn: "পেমেন্টস" },
+  { section: "Finance", href: "/admin/payouts", icon: CircleDollarSign, labelEn: "Payouts", labelBn: "পে-আউট" },
+  { section: "Directory", href: "/admin/lawyers", icon: Gavel, labelEn: "Lawyers", labelBn: "আইনজীবী" },
+  { section: "Directory", href: "/admin/enterprises", icon: Building, labelEn: "Enterprises", labelBn: "এন্টারপ্রাইজ" },
+  { section: "Directory", href: "/admin/users", icon: Users, labelEn: "All Users", labelBn: "সব ইউজার" },
+  { section: "Governance", href: "/admin/audit-logs", icon: ScrollText, labelEn: "Audit Logs", labelBn: "অডিট লগ" },
+  { section: "Governance", href: "/admin/operations", icon: SlidersHorizontal, labelEn: "Packages & Flags", labelBn: "প্যাকেজ ও ফ্ল্যাগ" },
+  { section: "Governance", href: "/admin/docs", icon: FileText, labelEn: "Live Docs", labelBn: "লাইভ ডক্স" },
+];
 
 interface AdminShellProps {
   nav: AdminNavItem[];

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import AppShell from "@/components/layout/AppShell";
+import AdminShell, { ADMIN_BASE_NAV } from "@/components/admin/AdminShell";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -281,8 +282,23 @@ export default function SettingsPage() {
     </div>
   );
 
+  const isSystemAdmin = String(user?.role).toUpperCase() === "ADMIN";
+  const Shell = ({ children: content }: { children: React.ReactNode }) =>
+    isSystemAdmin ? (
+      <AdminShell
+        nav={ADMIN_BASE_NAV}
+        eyebrow="SYSTEM ADMINISTRATION"
+        title={isBn ? "সেটিংস" : "Settings"}
+        footerEmail={user?.email || "admin@contractmind"}
+      >
+        {content}
+      </AdminShell>
+    ) : (
+      <AppShell>{content}</AppShell>
+    );
+
   return (
-    <AppShell>
+    <Shell>
       <div className="max-w-3xl mx-auto py-10 px-4 sm:px-8 space-y-8 font-sans">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -794,6 +810,6 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
-    </AppShell>
+    </Shell>
   );
 }
