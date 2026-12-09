@@ -14,10 +14,10 @@ import {
 } from "@/lib/apiServices";
 import { ReasonModal } from "../_components/modals";
 import {
-  AdminCard, SectionHeading, StatusPill, MonoChip, AdminButton, SelectInput,
-  EmptyState, SkeletonRows, Modal, statusTone,
+  AdminCard, SectionHeading, StatusPill, AdminButton, SelectInput,
+  EmptyState, SkeletonRows, Modal, DetailGrid, DetailRow,
 } from "@/components/admin/ui";
-import { RefreshCw, RotateCcw, ArrowRightLeft, Clock, Loader2 } from "lucide-react";
+import { RefreshCw, RotateCcw, ArrowRightLeft, Loader2, Eye } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // /admin/hitl — Live HITL Marketplace & SLA Command Center.
@@ -40,6 +40,7 @@ export default function AdminHitlPage() {
   const [submittingReassign, setSubmittingReassign] = useState(false);
 
   const [refunding, setRefunding] = useState<AdminHitlItem | null>(null);
+  const [selectedItem, setSelectedItem] = useState<AdminHitlItem | null>(null);
 
   const fetchQueue = useCallback(async () => {
     setLoading(true);
@@ -84,109 +85,193 @@ export default function AdminHitlPage() {
     load(true);
   };
 
+  const formatSla = (item: AdminHitlItem) => {
+    if (["COMPLETED", "REFUNDED"].includes(item.hitl_status)) return "Closed";
+    if (item.hours_until_submit != null) {
+      return item.hours_until_submit < 0
+        ? `Overdue ${Math.abs(item.hours_until_submit).toFixed(1)}h`
+        : `${item.hours_until_submit.toFixed(1)}h left`;
+    }
+    if (item.days_until_deadline != null) {
+      return item.days_until_deadline < 0
+        ? `Overdue ${Math.abs(item.days_until_deadline).toFixed(1)}d`
+        : `${item.days_until_deadline}d left`;
+    }
+    return "—";
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <SectionHeading
-          title={isBn ? "HITL মার্কেটপ্লেস ও SLA মনিটর" : "HITL Marketplace & SLA Monitor"}
-          sub={isBn ? "আটকে থাকা রিভিউ রি-অ্যাসাইন বা রিফান্ড করুন" : "Monitor lawyer SLAs, reassign stuck offers, or force-refund disputes"}
-          count={items.length}
+    <div className="space-y-5">
+      <SectionHeading
+        title={isBn ? "HITL মার্কেটপ্লেস ও SLA মনিটর" : "HITL Marketplace & SLA Monitor"}
+        sub={isBn ? "আটকে থাকা রিভিউ রি-অ্যাসাইন বা রিফান্ড করুন" : "Monitor lawyer SLAs, reassign stuck offers, or force-refund disputes"}
+        count={items.length}
+      />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <SelectInput
+          value={statusFilter}
+          onChange={setStatusFilter}
+          options={[
+            { value: "ACTIVE", label: "Active & Disputed" },
+            { value: "ALL", label: "All HITL Tasks" },
+            { value: "QUEUED_FOR_LAWYER", label: "Queued" },
+            { value: "OFFERED", label: "Offered (3h)" },
+            { value: "ASSIGNED", label: "Assigned" },
+            { value: "IN_REVIEW", label: "In Review" },
+            { value: "DISPUTED", label: "Disputed" },
+            { value: "EXPIRED", label: "SLA Expired" },
+            { value: "COMPLETED", label: "Completed" },
+            { value: "REFUNDED", label: "Refunded" },
+          ]}
         />
-        <div className="flex items-center gap-2">
-          <SelectInput
-            value={statusFilter}
-            onChange={setStatusFilter}
-            options={[
-              { value: "ACTIVE", label: "Active & Disputed" },
-              { value: "ALL", label: "All HITL Tasks" },
-              { value: "QUEUED_FOR_LAWYER", label: "Queued" },
-              { value: "OFFERED", label: "Offered (3h)" },
-              { value: "ASSIGNED", label: "Assigned" },
-              { value: "IN_REVIEW", label: "In Review" },
-              { value: "DISPUTED", label: "Disputed" },
-              { value: "EXPIRED", label: "SLA Expired" },
-              { value: "COMPLETED", label: "Completed" },
-              { value: "REFUNDED", label: "Refunded" },
-            ]}
-          />
-          <AdminButton variant="outline" onClick={fetchQueue}>
-            <RefreshCw className="w-3.5 h-3.5" /> {isBn ? "রিফ্রেশ" : "Refresh"}
-          </AdminButton>
-        </div>
+        <AdminButton variant="outline" onClick={fetchQueue}>
+          <RefreshCw className="w-3.5 h-3.5" /> {isBn ? "রিফ্রেশ" : "Refresh"}
+        </AdminButton>
       </div>
 
       {loading ? (
         <SkeletonRows rows={4} />
       ) : (
-        <div className="space-y-3">
-          {items.map((item) => {
-            const isTerminal = ["COMPLETED", "REFUNDED"].includes(item.hitl_status);
-            const urgentSla = item.days_until_deadline !== null && item.days_until_deadline !== undefined && item.days_until_deadline < 1;
-            return (
-              <AdminCard key={item.memo_id} className="p-5">
-                <div className="flex flex-col lg:flex-row justify-between gap-4">
-                  <div className="space-y-2 min-w-0 flex-1">
-                    <div className="flex items-center gap-3 flex-wrap">
-                      <span className="font-mono text-xs font-semibold text-(--text-muted)">Memo #{item.memo_id}</span>
-                      <StatusPill
-                        label={item.hitl_status}
-                        tone={item.hitl_status === "DISPUTED" || item.hitl_status === "EXPIRED" ? "bad" : item.hitl_status === "COMPLETED" ? "good" : "warn"}
-                        pulse={urgentSla && !isTerminal}
-                      />
-                      <MonoChip>Risk: {item.overall_risk} ({item.risk_score})</MonoChip>
-                      <MonoChip>{item.hitl_credits_paid} cr</MonoChip>
-                    </div>
-                    <h3 className="text-base font-semibold text-(--text-primary) truncate">{item.contract_title}</h3>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-(--text-muted)">
-                      <span>Client: <strong className="text-(--text-primary)">{item.client_name}</strong> ({item.client_email})</span>
-                      {item.assigned_lawyer_name && (
-                        <span>Assigned: <strong className="text-(--text-primary)">{item.assigned_lawyer_name}</strong></span>
-                      )}
-                      {!item.assigned_lawyer_name && item.current_offer_lawyer_name && (
-                        <span>Offered to: <strong className="text-(--text-primary)">{item.current_offer_lawyer_name}</strong></span>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-4 pt-1">
-                      {item.days_until_deadline != null && !isTerminal && (
-                        <MonoChip className={urgentSla ? "text-(--status-risk-high)" : ""}>
-                          <Clock className="w-3.5 h-3.5" /> Global SLA: {item.days_until_deadline}d left
-                        </MonoChip>
-                      )}
-                      {item.hours_until_submit != null && !isTerminal && (
-                        <MonoChip>Submit SLA: {item.hours_until_submit}h left</MonoChip>
-                      )}
-                    </div>
-                    {item.dispute_reason && (
-                      <p className="text-xs text-(--status-risk-high) pt-1">
-                        Dispute: {item.dispute_reason}
-                      </p>
-                    )}
-                  </div>
-                  {!isTerminal && (
-                    <div className="flex items-start gap-2 shrink-0">
-                      <AdminButton
-                        variant="outline"
-                        onClick={() => {
-                          setReassigning(item);
-                          setTargetLawyerId("");
-                          setReassignReason("Admin SLA intervention");
-                        }}
+        <AdminCard className="overflow-hidden">
+          {items.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-(--text-primary)/8 text-xs font-semibold text-(--text-muted)">
+                    <th className="px-6 py-4">{isBn ? "চুক্তি ও ক্লায়েন্ট" : "Contract & Client"}</th>
+                    <th className="px-6 py-4">{isBn ? "ঝুঁকি ও ক্রেডিট" : "Risk & Credits"}</th>
+                    <th className="px-6 py-4">{isBn ? "স্ট্যাটাস ও আইনজীবী" : "Status & Advocate"}</th>
+                    <th className="px-6 py-4">{isBn ? "SLA" : "SLA"}</th>
+                    <th className="px-6 py-4 text-right">{isBn ? "অ্যাকশন" : "Actions"}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-(--text-primary)/6">
+                  {items.map((item) => {
+                    const isTerminal = ["COMPLETED", "REFUNDED"].includes(item.hitl_status);
+                    const overdue =
+                      (item.hours_until_submit != null && item.hours_until_submit < 0) ||
+                      (item.days_until_deadline != null && item.days_until_deadline < 1);
+                    const advocateName = item.assigned_lawyer_name || item.current_offer_lawyer_name;
+
+                    return (
+                      <tr
+                        key={item.memo_id}
+                        onClick={() => setSelectedItem(item)}
+                        className="hover:bg-(--bg-surface)/60 transition-colors cursor-pointer"
                       >
-                        <ArrowRightLeft className="w-3.5 h-3.5" /> Reassign
-                      </AdminButton>
-                      <AdminButton variant="danger" onClick={() => setRefunding(item)}>
-                        <RotateCcw className="w-3.5 h-3.5" /> Force Refund
-                      </AdminButton>
-                    </div>
-                  )}
-                </div>
-              </AdminCard>
-            );
-          })}
-          {items.length === 0 && (
-            <EmptyState message={isBn ? "এই ফিল্টারে কোনো HITL টাস্ক নেই।" : "No HITL tasks match the current filter."} />
+                        <td className="px-6 py-4">
+                          <p className="font-semibold text-(--text-primary) truncate max-w-[260px]" title={item.contract_title}>
+                            {item.contract_title}
+                          </p>
+                          <p className="text-xs text-(--text-muted) mt-0.5 truncate max-w-[260px]">
+                            #{item.memo_id} · {item.client_name} ({item.client_email})
+                          </p>
+                        </td>
+
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <p className="font-medium text-(--text-primary)">
+                            {item.overall_risk} ({item.risk_score})
+                          </p>
+                          <p className="text-xs font-mono text-(--text-muted) mt-0.5">
+                            {item.hitl_credits_paid.toLocaleString()} cr
+                          </p>
+                        </td>
+
+                        <td className="px-6 py-4">
+                          <StatusPill
+                            label={item.hitl_status.replace(/_/g, " ")}
+                            tone={item.hitl_status === "DISPUTED" || item.hitl_status === "EXPIRED" ? "bad" : item.hitl_status === "COMPLETED" ? "good" : "warn"}
+                          />
+                          <p className="text-xs text-(--text-muted) mt-1 truncate max-w-[200px]">
+                            {advocateName || (isBn ? "আইনজীবী অপেক্ষমাণ" : "Awaiting advocate")}
+                          </p>
+                        </td>
+
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`text-sm font-mono font-medium ${overdue && !isTerminal ? "text-(--status-risk-high)" : "text-(--text-primary)"}`}>
+                            {formatSla(item)}
+                          </span>
+                        </td>
+
+                        <td className="px-6 py-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                          <div className="inline-flex items-center justify-end gap-2">
+                            {!isTerminal && (
+                              <>
+                                <AdminButton
+                                  variant="outline"
+                                  onClick={() => {
+                                    setReassigning(item);
+                                    setTargetLawyerId("");
+                                    setReassignReason("Admin SLA intervention");
+                                  }}
+                                >
+                                  <ArrowRightLeft className="w-3.5 h-3.5" /> Reassign
+                                </AdminButton>
+                                <AdminButton variant="danger" onClick={() => setRefunding(item)}>
+                                  <RotateCcw className="w-3.5 h-3.5" /> Refund
+                                </AdminButton>
+                              </>
+                            )}
+                            <AdminButton variant="ghost" onClick={() => setSelectedItem(item)}>
+                              <Eye className="w-3.5 h-3.5" />
+                            </AdminButton>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="p-6">
+              <EmptyState message={isBn ? "এই ফিল্টারে কোনো HITL টাস্ক নেই।" : "No HITL tasks match the current filter."} />
+            </div>
           )}
-        </div>
+        </AdminCard>
+      )}
+
+      {selectedItem && (
+        <Modal
+          open
+          onClose={() => setSelectedItem(null)}
+          title={`Memo #${selectedItem.memo_id} · ${selectedItem.contract_title}`}
+          wide
+        >
+          <div className="space-y-5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-base font-semibold text-(--text-primary)">{selectedItem.client_name}</p>
+                <p className="text-xs text-(--text-muted) mt-0.5">{selectedItem.client_email}</p>
+              </div>
+              <StatusPill
+                label={selectedItem.hitl_status.replace(/_/g, " ")}
+                tone={selectedItem.hitl_status === "DISPUTED" || selectedItem.hitl_status === "EXPIRED" ? "bad" : selectedItem.hitl_status === "COMPLETED" ? "good" : "warn"}
+              />
+            </div>
+
+            <div className="pt-4 border-t border-(--text-primary)/8">
+              <DetailGrid>
+                <DetailRow label="Risk Level">{selectedItem.overall_risk} ({selectedItem.risk_score})</DetailRow>
+                <DetailRow label="Credits Paid"><span className="font-mono">{selectedItem.hitl_credits_paid.toLocaleString()} cr</span></DetailRow>
+                <DetailRow label="Assigned Advocate">{selectedItem.assigned_lawyer_name || "—"}</DetailRow>
+                <DetailRow label="Offered To">{selectedItem.current_offer_lawyer_name || "—"}</DetailRow>
+                <DetailRow label="Global SLA">
+                  {selectedItem.days_until_deadline != null ? `${selectedItem.days_until_deadline}d left` : "—"}
+                </DetailRow>
+                <DetailRow label="Submit SLA">
+                  {selectedItem.hours_until_submit != null ? `${selectedItem.hours_until_submit}h` : "—"}
+                </DetailRow>
+                {selectedItem.dispute_reason && (
+                  <DetailRow label="Dispute Reason">
+                    <span className="text-(--status-risk-high)">{selectedItem.dispute_reason}</span>
+                  </DetailRow>
+                )}
+              </DetailGrid>
+            </div>
+          </div>
+        </Modal>
       )}
 
       {reassigning && (
