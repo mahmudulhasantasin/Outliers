@@ -20,7 +20,7 @@ import {
 // table view toggle, quick role chips, server search & pagination.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 30;
 
 export default function AdminUsersPage() {
   const { language } = useLanguage();
