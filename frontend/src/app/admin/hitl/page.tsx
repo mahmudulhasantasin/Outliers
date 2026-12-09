@@ -126,17 +126,17 @@ export default function AdminHitlPage() {
               <AdminCard key={item.memo_id} className="p-5">
                 <div className="flex flex-col lg:flex-row justify-between gap-4">
                   <div className="space-y-2 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xs font-bold text-(--text-muted)">MEMO #{item.memo_id}</span>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <span className="font-mono text-xs font-semibold text-(--text-muted)">Memo #{item.memo_id}</span>
                       <StatusPill
                         label={item.hitl_status}
                         tone={item.hitl_status === "DISPUTED" || item.hitl_status === "EXPIRED" ? "bad" : item.hitl_status === "COMPLETED" ? "good" : "warn"}
                         pulse={urgentSla && !isTerminal}
                       />
-                      <MonoChip>RISK: {item.overall_risk} ({item.risk_score})</MonoChip>
-                      <MonoChip>{item.hitl_credits_paid} CR PAID</MonoChip>
+                      <MonoChip>Risk: {item.overall_risk} ({item.risk_score})</MonoChip>
+                      <MonoChip>{item.hitl_credits_paid} cr</MonoChip>
                     </div>
-                    <h3 className="text-sm font-bold text-(--text-primary) truncate">{item.contract_title}</h3>
+                    <h3 className="text-base font-semibold text-(--text-primary) truncate">{item.contract_title}</h3>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-(--text-muted)">
                       <span>Client: <strong className="text-(--text-primary)">{item.client_name}</strong> ({item.client_email})</span>
                       {item.assigned_lawyer_name && (
@@ -146,10 +146,10 @@ export default function AdminHitlPage() {
                         <span>Offered to: <strong className="text-(--text-primary)">{item.current_offer_lawyer_name}</strong></span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-4 pt-1">
                       {item.days_until_deadline != null && !isTerminal && (
-                        <MonoChip className={urgentSla ? "border-(--status-risk-high)/40 text-(--status-risk-high)" : ""}>
-                          <Clock className="w-3 h-3" /> Global SLA: {item.days_until_deadline}d left
+                        <MonoChip className={urgentSla ? "text-(--status-risk-high)" : ""}>
+                          <Clock className="w-3.5 h-3.5" /> Global SLA: {item.days_until_deadline}d left
                         </MonoChip>
                       )}
                       {item.hours_until_submit != null && !isTerminal && (
@@ -157,7 +157,7 @@ export default function AdminHitlPage() {
                       )}
                     </div>
                     {item.dispute_reason && (
-                      <p className="text-xs text-(--status-risk-high) bg-(--bg-surface) p-2.5 rounded-xl border border-(--status-risk-high)/20">
+                      <p className="text-xs text-(--status-risk-high) pt-1">
                         Dispute: {item.dispute_reason}
                       </p>
                     )}
@@ -194,7 +194,7 @@ export default function AdminHitlPage() {
           <div className="space-y-4">
             <p className="text-xs text-(--text-muted)">{reassigning.contract_title}</p>
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-mono uppercase tracking-wider text-(--text-muted)">
+              <label className="block text-xs font-medium text-(--text-muted)">
                 Target Approved Advocate (or leave auto-requeue)
               </label>
               <select
