@@ -13,31 +13,31 @@ export const HAIRLINE = "border-(--text-primary)/8";
 // ─── Card ────────────────────────────────────────────────────────────────────
 export function AdminCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border ${HAIRLINE} bg-(--bg-card) shadow-[0_2px_12px_rgba(0,0,0,0.03)] ${className}`}>
+    <div className={`rounded-2xl border ${HAIRLINE} bg-(--bg-card) ${className}`}>
       {children}
     </div>
   );
 }
 
-// ─── Mono eyebrow label ──────────────────────────────────────────────────────
+// ─── Eyebrow label ───────────────────────────────────────────────────────────
 export function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={`text-[10px] font-mono uppercase tracking-widest text-(--text-muted) ${className}`}>
+    <p className={`text-[11px] font-sans font-semibold uppercase tracking-wider text-(--text-muted) ${className}`}>
       {children}
     </p>
   );
 }
 
-// ─── Section heading with hairline rule ──────────────────────────────────────
+// ─── Section heading ─────────────────────────────────────────────────────────
 export function SectionHeading({ title, sub, count }: { title: string; sub?: string; count?: number }) {
   return (
-    <div className="flex items-end justify-between gap-4 pb-3 border-b border-(--text-primary)/10">
+    <div className="flex items-end justify-between gap-4 pb-2">
       <div>
-        <h2 className="text-sm font-serif font-bold text-(--text-primary)">{title}</h2>
-        {sub && <p className="text-[11px] text-(--text-muted) mt-0.5">{sub}</p>}
+        <h2 className="text-base font-sans font-semibold text-(--text-primary)">{title}</h2>
+        {sub && <p className="text-xs text-(--text-muted) mt-0.5">{sub}</p>}
       </div>
       {count !== undefined && (
-        <span className="font-mono text-[11px] font-bold text-(--text-muted) tabular-nums shrink-0">
+        <span className="font-mono text-xs font-medium text-(--text-muted) tabular-nums shrink-0">
           {String(count).padStart(2, "0")}
         </span>
       )}
@@ -46,7 +46,7 @@ export function SectionHeading({ title, sub, count }: { title: string; sub?: str
 }
 
 // ─── Stat tile ───────────────────────────────────────────────────────────────
-export function StatTile({ label, value, sub, prefix = "", icon: Icon, iconTone = "bg-(--bg-surface) text-(--text-muted)" }: {
+export function StatTile({ label, value, sub, prefix = "", icon: Icon }: {
   label: string;
   value: number;
   sub?: string;
@@ -55,22 +55,20 @@ export function StatTile({ label, value, sub, prefix = "", icon: Icon, iconTone 
   iconTone?: string;
 }) {
   return (
-    <div className={`p-5 rounded-2xl border ${HAIRLINE} bg-(--bg-card) shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md transition-shadow duration-300`}>
-      <div className="flex items-start justify-between mb-3">
+    <div className={`p-5 rounded-2xl border ${HAIRLINE} bg-(--bg-card)`}>
+      <div className="flex items-center justify-between mb-3">
         <Eyebrow>{label}</Eyebrow>
-        <div className={`p-1.5 rounded-lg border border-(--text-primary)/8 ${iconTone}`}>
-          <Icon className="w-3.5 h-3.5" />
-        </div>
+        <Icon className="w-4 h-4 text-(--text-muted)" />
       </div>
       <p className="text-2xl font-mono font-bold text-(--text-primary) tabular-nums">
         {prefix}{value.toLocaleString()}
       </p>
-      {sub && <p className="text-[10px] text-(--text-muted) mt-1 font-medium">{sub}</p>}
+      {sub && <p className="text-xs text-(--text-muted) mt-1.5">{sub}</p>}
     </div>
   );
 }
 
-// ─── Status pill — light pastel tint with semantic dot ───────────────────────
+// ─── Status indicator — minimal dot + clean text (no pill capsule) ───────────
 type Tone = "neutral" | "good" | "warn" | "bad";
 const toneDot: Record<Tone, string> = {
   neutral: "bg-(--text-muted)",
@@ -78,17 +76,17 @@ const toneDot: Record<Tone, string> = {
   warn:    "bg-(--status-risk-med)",
   bad:     "bg-(--status-risk-high)",
 };
-const toneSurface: Record<Tone, string> = {
-  neutral: "bg-(--bg-surface) border-(--text-primary)/10 text-(--text-muted)",
-  good:    "bg-emerald-500/8 border-emerald-500/20 text-emerald-800 dark:text-emerald-300",
-  warn:    "bg-amber-500/10 border-amber-500/25 text-amber-800 dark:text-amber-300",
-  bad:     "bg-rose-500/10 border-rose-500/25 text-rose-800 dark:text-rose-300",
+const toneText: Record<Tone, string> = {
+  neutral: "text-(--text-muted)",
+  good:    "text-(--text-primary)",
+  warn:    "text-(--text-primary)",
+  bad:     "text-(--status-risk-high)",
 };
 
 export function StatusPill({ label, tone = "neutral", pulse = false }: { label: string; tone?: Tone; pulse?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${toneSurface[tone]}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${toneDot[tone]} ${pulse ? "animate-pulse" : ""}`} />
+    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${toneText[tone]}`}>
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${toneDot[tone]} ${pulse ? "animate-pulse" : ""}`} />
       {label}
     </span>
   );
@@ -102,10 +100,10 @@ export function statusTone(status: string): Tone {
   return "neutral";
 }
 
-// ─── Mono chip (metadata: refs, IDs, methods) ────────────────────────────────
+// ─── Mono metadata text (refs, IDs, methods — no box clutter) ───────────────
 export function MonoChip({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-(--bg-surface) border border-(--text-primary)/10 text-(--text-muted) ${className}`}>
+    <span className={`inline-flex items-center gap-1 font-mono text-xs text-(--text-muted) ${className}`}>
       {children}
     </span>
   );
@@ -114,7 +112,7 @@ export function MonoChip({ children, className = "" }: { children: React.ReactNo
 // ─── Buttons ─────────────────────────────────────────────────────────────────
 type ButtonVariant = "solid" | "outline" | "ghost" | "danger";
 const buttonVariants: Record<ButtonVariant, string> = {
-  solid:   "bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90 shadow-sm",
+  solid:   "bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90",
   outline: "border border-(--text-primary)/15 bg-(--bg-card) text-(--text-primary) hover:bg-(--bg-surface)",
   ghost:   "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5",
   danger:  "border border-(--status-risk-high)/30 text-(--status-risk-high) hover:bg-(--status-risk-high)/10",
@@ -135,7 +133,7 @@ export function AdminButton({ onClick, variant = "outline", children, disabled, 
       onClick={onClick}
       disabled={disabled}
       title={title}
-      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-(--text-primary) ${buttonVariants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-(--text-primary) ${buttonVariants[variant]} ${className}`}
     >
       {children}
     </button>
@@ -295,25 +293,24 @@ export function DetailGrid({ children, cols = 2 }: { children: React.ReactNode; 
   );
 }
 
-// ─── Role badge — tonal hierarchy within monochrome legal system ─────────────
+// ─── Role label — clean minimal text (no pill capsule) ──────────────────────
 export function RoleBadge({ role }: { role: string }) {
   const r = (role || "").toUpperCase();
   const label =
-    r === "ENTERPRISE_ADMIN" ? "ENT. ADMIN" :
-    r === "ENTERPRISE_MEMBER" ? "ENT. MEMBER" :
+    r === "ADMIN" ? "Admin" :
+    r === "LAWYER" ? "Lawyer" :
+    r === "ENTERPRISE_ADMIN" ? "Enterprise Admin" :
+    r === "ENTERPRISE_MEMBER" ? "Enterprise Member" :
+    r === "GENERAL" ? "General" :
     r || "—";
 
   const toneClass =
-    r === "ADMIN"
-      ? "bg-(--accent-solid) text-(--accent-contrast) border-transparent"
-      : r === "LAWYER"
-      ? "bg-(--bg-surface) border-(--text-primary)/28 text-(--text-primary)"
-      : r === "ENTERPRISE_ADMIN" || r === "ENTERPRISE_MEMBER"
-      ? "bg-(--bg-surface)/70 border-(--text-primary)/20 text-(--text-primary)"
-      : "border-(--text-primary)/15 text-(--text-muted)";
+    r === "ADMIN" || r === "LAWYER"
+      ? "text-(--text-primary) font-semibold"
+      : "text-(--text-muted) font-medium";
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider border uppercase ${toneClass}`}>
+    <span className={`inline-flex items-center gap-1.5 text-xs ${toneClass}`}>
       {r === "LAWYER" && <span className="w-1.5 h-1.5 rounded-full bg-(--status-risk-low)" />}
       {label}
     </span>
@@ -324,8 +321,8 @@ export function RoleBadge({ role }: { role: string }) {
 export function InitialAvatar({ name, size = 36 }: { name?: string | null; size?: number }) {
   return (
     <div
-      className="rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 flex items-center justify-center font-serif font-bold text-(--text-primary) shrink-0"
-      style={{ width: size, height: size, fontSize: size * 0.42 }}
+      className="rounded-xl bg-(--bg-surface) border border-(--text-primary)/8 flex items-center justify-center font-sans font-semibold text-(--text-primary) shrink-0"
+      style={{ width: size, height: size, fontSize: size * 0.4 }}
     >
       {name?.charAt(0) || "—"}
     </div>
@@ -335,12 +332,10 @@ export function InitialAvatar({ name, size = 36 }: { name?: string | null; size?
 // ─── Info banner (privacy notice, legacy queues) ─────────────────────────────
 export function InfoBanner({ icon: Icon, title, children }: { icon: React.ElementType; title: string; children?: React.ReactNode }) {
   return (
-    <div className={`p-4 rounded-2xl border ${HAIRLINE} bg-(--bg-surface) flex items-start gap-3.5`}>
-      <div className="w-8 h-8 rounded-xl bg-(--bg-card) border border-(--text-primary)/10 flex items-center justify-center shrink-0 mt-0.5 text-(--text-muted)">
-        <Icon className="w-4 h-4" />
-      </div>
+    <div className={`p-4 rounded-2xl border ${HAIRLINE} bg-(--bg-card) flex items-start gap-3`}>
+      <Icon className="w-4 h-4 text-(--text-muted) shrink-0 mt-0.5" />
       <div className="space-y-1 min-w-0">
-        <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-(--text-primary)">{title}</h4>
+        <h4 className="text-xs font-semibold text-(--text-primary)">{title}</h4>
         {children && <div className="text-xs text-(--text-muted) leading-relaxed">{children}</div>}
       </div>
     </div>
