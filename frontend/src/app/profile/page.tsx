@@ -435,17 +435,17 @@ export default function ProfilePage() {
               <div className="flex items-center gap-2 flex-wrap text-xs text-(--text-muted) mt-1">
                 {/* Role Pill */}
                 {isSystemAdmin ? (
-                  <span className="inline-flex items-center gap-1 font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5 rounded-full border border-emerald-500/25">
+                  <span className="inline-flex items-center gap-1 font-medium bg-(--text-primary)/6 text-(--text-muted) px-2.5 py-0.5 rounded-full">
                     <ShieldCheck className="w-3 h-3" />
                     <span>{isBn ? "সিস্টেম অ্যাডমিন" : "System Admin"}</span>
                   </span>
                 ) : isLawyer ? (
-                  <span className="inline-flex items-center gap-1 font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2.5 py-0.5 rounded-full border border-indigo-500/20">
+                  <span className="inline-flex items-center gap-1 font-medium bg-(--text-primary)/6 text-(--text-muted) px-2.5 py-0.5 rounded-full">
                     <Gavel className="w-3 h-3" />
                     <span>{isBn ? (verificationStatus === "verified" ? "নিবন্ধিত আইনজীবী" : "আইনজীবী (ভেরিফিকেশন পেন্ডিং)") : (verificationStatus === "verified" ? "Lawyer" : "Lawyer (Pending Verification)")}</span>
                   </span>
                 ) : isEnterpriseAdmin ? (
-                  <span className="inline-flex items-center gap-1 font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 px-2.5 py-0.5 rounded-full border border-purple-500/20">
+                  <span className="inline-flex items-center gap-1 font-medium bg-(--text-primary)/6 text-(--text-muted) px-2.5 py-0.5 rounded-full">
                     <Building2 className="w-3 h-3" />
                     <span>{isBn ? (isPendingEnterpriseAdmin ? "এন্টারপ্রাইজ অ্যাডমিন (অনুমোদন অপেক্ষমাণ)" : "এন্টারপ্রাইজ অ্যাডমিন") : (isPendingEnterpriseAdmin ? "Enterprise Admin (Pending Review)" : "Enterprise Admin")}</span>
                   </span>
@@ -505,7 +505,7 @@ export default function ProfilePage() {
                   ? isBn ? "উপার্জন ও পে-আউট" : "Earnings & Payouts"
                   : balanceLabel}
               </span>
-              {isSystemAdmin ? <ShieldCheck className="w-4 h-4 text-emerald-500" /> : <Coins className="w-4 h-4 text-amber-500" />}
+              {isSystemAdmin ? <ShieldCheck className="w-4 h-4 text-(--text-muted)" /> : <Coins className="w-4 h-4 text-(--text-muted)" />}
             </div>
             <div>
               <p className="text-2xl font-mono font-bold text-(--text-primary)">
@@ -744,7 +744,7 @@ export default function ProfilePage() {
                 {user.email || "—"}
               </span>
               {user.isEmailVerified && (
-                <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-(--text-muted)">
                   <Check className="w-3 h-3" />
                   <span>{isBn ? "প্রমাণিত" : "Verified"}</span>
                 </span>
