@@ -177,9 +177,9 @@ export function AdjustCreditsModal({ target, onClose, onSaved }: {
                 key={s}
                 type="button"
                 onClick={() => setScope(s)}
-                className={`py-2 px-3 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                className={`py-2 px-3 rounded-lg text-xs font-medium transition cursor-pointer ${
                   scope === s
-                    ? "bg-(--bg-card) text-(--text-primary) shadow-xs border border-(--text-primary)/10"
+                    ? "bg-(--bg-card) text-(--text-primary) border border-(--text-primary)/10"
                     : "text-(--text-muted)"
                 }`}
               >
@@ -197,7 +197,7 @@ export function AdjustCreditsModal({ target, onClose, onSaved }: {
               key={preset}
               type="button"
               onClick={() => setAmount(String(preset))}
-              className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-(--bg-surface) border border-(--text-primary)/8 hover:bg-(--text-primary)/10 text-(--text-primary) cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-(--bg-surface) border border-(--text-primary)/8 hover:bg-(--text-primary)/10 text-(--text-primary) cursor-pointer transition-colors"
             >
               {preset > 0 ? `+${preset}` : preset}
             </button>
@@ -216,9 +216,9 @@ export function AdjustCreditsModal({ target, onClose, onSaved }: {
             className="w-full p-3 rounded-xl text-xs font-mono border border-(--text-primary)/10 bg-(--bg-surface) text-(--text-primary) outline-none focus:border-(--text-primary)/30 transition-colors"
           />
           {preview !== null && (
-            <p className="text-[11px] text-(--text-muted)">
+            <p className="text-xs text-(--text-muted)">
               {isBn ? "নতুন ব্যালেন্স:" : "New balance:"}{" "}
-              <span className="font-mono font-bold text-(--text-primary) tabular-nums">{preview.toLocaleString()}</span>
+              <span className="font-mono font-semibold text-(--text-primary) tabular-nums">{preview.toLocaleString()}</span>
             </p>
           )}
         </div>
@@ -420,55 +420,33 @@ export function UserDetailModal({ userId, onClose, onAdjustCredits, onStatusChan
       ) : detail ? (
         <div className="space-y-5">
           {/* Identity */}
-          <div className="flex items-center gap-4">
-            {detail.profile_photo_url ? (
-              <Image src={detail.profile_photo_url} alt={detail.full_name || "User"} width={56} height={56} className="w-14 h-14 rounded-xl object-cover border border-(--text-primary)/10" unoptimized />
-            ) : (
-              <InitialAvatar name={detail.full_name} size={56} />
-            )}
-            <div className="flex-1 min-w-0">
-              <h4 className="text-base font-sans font-semibold text-(--text-primary) truncate">{detail.full_name}</h4>
-              <p className="text-xs text-(--text-muted) truncate">{detail.email}</p>
-              <div className="flex items-center gap-2 mt-1.5">
-                <RoleBadge role={detail.role} />
-                <StatusPill label={detail.is_active ? "Active" : "Suspended"} tone={statusTone(detail.is_active ? "ACTIVE" : "SUSPENDED")} />
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              {detail.profile_photo_url ? (
+                <Image src={detail.profile_photo_url} alt={detail.full_name || "User"} width={56} height={56} className="w-14 h-14 rounded-xl object-cover border border-(--text-primary)/10 shrink-0" unoptimized />
+              ) : (
+                <InitialAvatar name={detail.full_name} size={56} />
+              )}
+              <div className="min-w-0">
+                <h4 className="text-base font-sans font-semibold text-(--text-primary) truncate">{detail.full_name}</h4>
+                <p className="text-xs text-(--text-muted) truncate mt-0.5">{detail.email}</p>
+                <div className="flex items-center gap-3 mt-1.5">
+                  <RoleBadge role={detail.role} />
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="flex flex-wrap justify-end gap-2">
-            {detail.is_active ? (
-              <AdminButton variant="danger" onClick={() => setSuspending(true)}>
-                <ShieldBan className="w-3.5 h-3.5" />
-                {isBn ? "সাসপেন্ড" : "Suspend"}
-              </AdminButton>
-            ) : (
-              <AdminButton variant="solid" onClick={handleActivate} disabled={activating}>
-                {activating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
-                {isBn ? "সক্রিয় করুন" : "Activate"}
-              </AdminButton>
-            )}
-            <AdminButton
-              variant="outline"
-              onClick={() => {
-                onAdjustCredits(detail);
-                onClose();
-              }}
-            >
-              <Coins className="w-3.5 h-3.5" />
-              {isBn ? "ক্রেডিট সমন্বয়" : "Adjust Credits"}
-            </AdminButton>
+            <StatusPill label={detail.is_active ? "Active" : "Suspended"} tone={statusTone(detail.is_active ? "ACTIVE" : "SUSPENDED")} />
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-(--text-primary)/8">
             {[
               { label: "Credits", value: String(detail.credit_balance), mono: true },
               { label: "Joined", value: new Date(detail.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" }) },
               { label: "Phone", value: detail.phone || "—" },
             ].map((s) => (
-              <div key={s.label} className="p-3 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8 text-center">
-                <p className="text-[11px] font-sans font-medium text-(--text-muted) mb-1">{s.label}</p>
+              <div key={s.label}>
+                <p className="text-xs text-(--text-muted) mb-0.5">{s.label}</p>
                 <p className={`text-sm font-semibold text-(--text-primary) ${s.mono ? "font-mono tabular-nums" : ""}`}>{s.value}</p>
               </div>
             ))}
@@ -476,9 +454,9 @@ export function UserDetailModal({ userId, onClose, onAdjustCredits, onStatusChan
 
           {/* Lawyer panel */}
           {detail.role === "LAWYER" && detail.lawyer_profile && (
-            <div className="p-4 rounded-2xl bg-(--bg-surface) border border-(--text-primary)/8">
+            <div className="pt-4 border-t border-(--text-primary)/8">
               <Eyebrow className="mb-3 flex items-center gap-1.5">
-                <Gavel className="w-3 h-3" /> {isBn ? "আইনজীবী বিবরণ" : "Lawyer Details"}
+                <Gavel className="w-3.5 h-3.5" /> {isBn ? "আইনজীবী বিবরণ" : "Lawyer Details"}
               </Eyebrow>
               <DetailGrid>
                 <DetailRow label="Bar Council ID"><span className="font-mono">{detail.lawyer_profile.bar_council_id}</span></DetailRow>
@@ -491,9 +469,9 @@ export function UserDetailModal({ userId, onClose, onAdjustCredits, onStatusChan
 
           {/* Enterprise panel */}
           {detail.enterprise_id != null && (
-            <div className="p-4 rounded-2xl bg-(--bg-surface) border border-(--text-primary)/8">
+            <div className="pt-4 border-t border-(--text-primary)/8">
               <Eyebrow className="mb-3 flex items-center gap-1.5">
-                <Building2 className="w-3 h-3" /> {isBn ? "এন্টারপ্রাইজ সংযোগ" : "Enterprise Association"}
+                <Building2 className="w-3.5 h-3.5" /> {isBn ? "এন্টারপ্রাইজ সংযোগ" : "Enterprise Association"}
               </Eyebrow>
               <DetailGrid>
                 <DetailRow label={isBn ? "প্রতিষ্ঠান" : "Organization"}>
@@ -511,6 +489,30 @@ export function UserDetailModal({ userId, onClose, onAdjustCredits, onStatusChan
               </DetailGrid>
             </div>
           )}
+
+          <div className="flex flex-wrap justify-end gap-2 pt-4 border-t border-(--text-primary)/8">
+            <AdminButton
+              variant="outline"
+              onClick={() => {
+                onAdjustCredits(detail);
+                onClose();
+              }}
+            >
+              <Coins className="w-3.5 h-3.5" />
+              {isBn ? "ক্রেডিট সমন্বয়" : "Adjust Credits"}
+            </AdminButton>
+            {detail.is_active ? (
+              <AdminButton variant="danger" onClick={() => setSuspending(true)}>
+                <ShieldBan className="w-3.5 h-3.5" />
+                {isBn ? "সাসপেন্ড" : "Suspend"}
+              </AdminButton>
+            ) : (
+              <AdminButton variant="solid" onClick={handleActivate} disabled={activating}>
+                {activating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                {isBn ? "সক্রিয় করুন" : "Activate"}
+              </AdminButton>
+            )}
+          </div>
         </div>
       ) : null}
       {suspending && detail && (

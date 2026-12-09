@@ -27,7 +27,7 @@ export default function AdminUsersPage() {
   const isBn = language === "bn";
   const { load } = useAdminData();
 
-  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const [viewMode, setViewMode] = useState<"cards" | "table">("table");
   const [rows, setRows] = useState<AdminUser[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -131,31 +131,7 @@ export default function AdminUsersPage() {
       />
 
       {/* Filter Toolbar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-(--text-primary)/12 bg-(--bg-surface) p-1 w-fit">
-          {quickChips.map((chip) => {
-            const active = roleFilter === chip.role && statusFilter === chip.status;
-            return (
-              <button
-                key={chip.label}
-                type="button"
-                onClick={() => {
-                  setRoleFilter(chip.role);
-                  setStatusFilter(chip.status);
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? "bg-(--accent-solid) text-(--accent-contrast)"
-                    : "text-(--text-muted) hover:text-(--text-primary)"
-                }`}
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
-
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <SearchInput
             value={search}
@@ -192,34 +168,35 @@ export default function AdminUsersPage() {
               <X className="w-3.5 h-3.5" /> {isBn ? "রিসেট" : "Clear"}
             </AdminButton>
           )}
-          <div className="inline-flex rounded-xl border border-(--text-primary)/12 bg-(--bg-surface) p-0.5">
-            <button
-              type="button"
-              onClick={() => setViewMode("cards")}
-              aria-label="Card view"
-              title="Card view"
-              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                viewMode === "cards"
-                  ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
-                  : "text-(--text-muted) hover:text-(--text-primary)"
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("table")}
-              aria-label="Table view"
-              title="Table view"
-              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                viewMode === "table"
-                  ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
-                  : "text-(--text-muted) hover:text-(--text-primary)"
-              }`}
-            >
-              <List className="w-3.5 h-3.5" />
-            </button>
-          </div>
+        </div>
+
+        <div className="inline-flex rounded-xl border border-(--text-primary)/12 bg-(--bg-surface) p-0.5">
+          <button
+            type="button"
+            onClick={() => setViewMode("table")}
+            aria-label="Table view"
+            title="Table view"
+            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+              viewMode === "table"
+                ? "bg-(--accent-solid) text-(--accent-contrast)"
+                : "text-(--text-muted) hover:text-(--text-primary)"
+            }`}
+          >
+            <List className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("cards")}
+            aria-label="Card view"
+            title="Card view"
+            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+              viewMode === "cards"
+                ? "bg-(--accent-solid) text-(--accent-contrast)"
+                : "text-(--text-muted) hover:text-(--text-primary)"
+            }`}
+          >
+            <LayoutGrid className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
@@ -342,16 +319,16 @@ export default function AdminUsersPage() {
       ) : (
         <AdminCard className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead>
-                <tr className="bg-(--bg-surface)/60 border-b border-(--text-primary)/8">
-                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">User</th>
-                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">Contact</th>
-                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">Role</th>
-                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs text-right">Credits</th>
-                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">Joined</th>
-                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs">Status</th>
-                  <th className="px-5 py-3.5 font-sans font-semibold text-(--text-muted) text-xs text-right">Actions</th>
+                <tr className="border-b border-(--text-primary)/8 text-xs font-semibold text-(--text-muted)">
+                  <th className="px-6 py-4">User</th>
+                  <th className="px-6 py-4">Contact</th>
+                  <th className="px-6 py-4">Role</th>
+                  <th className="px-6 py-4 text-right">Credits</th>
+                  <th className="px-6 py-4">Joined</th>
+                  <th className="px-6 py-4">Status</th>
+                  <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-(--text-primary)/6">
@@ -361,10 +338,10 @@ export default function AdminUsersPage() {
                     onClick={() => setViewingId(u.id)}
                     className="hover:bg-(--bg-surface)/60 transition-colors cursor-pointer"
                   >
-                    <td className="px-5 py-3.5">
+                    <td className="px-6 py-4">
                       <div className="flex items-center gap-3 min-w-0">
                         {u.profile_photo_url ? (
-                          <Image src={u.profile_photo_url} alt={u.full_name || "User"} width={36} height={36} className="w-9 h-9 rounded-xl object-cover ring-1 ring-(--text-primary)/10 shrink-0" unoptimized />
+                          <Image src={u.profile_photo_url} alt={u.full_name || "User"} width={38} height={38} className="w-9 h-9 rounded-xl object-cover ring-1 ring-(--text-primary)/10 shrink-0" unoptimized />
                         ) : (
                           <span className="w-9 h-9 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8 flex items-center justify-center text-sm font-sans font-semibold text-(--text-primary) shrink-0">
                             {u.full_name?.charAt(0)?.toUpperCase() || "—"}
@@ -376,7 +353,7 @@ export default function AdminUsersPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-6 py-4">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className="text-(--text-primary) font-medium truncate max-w-[240px]">{u.email}</span>
                         {u.is_verified && (
@@ -385,32 +362,29 @@ export default function AdminUsersPage() {
                       </div>
                       <p className="text-xs font-mono text-(--text-muted) mt-0.5">{u.phone || "—"}</p>
                     </td>
-                    <td className="px-5 py-3.5"><RoleBadge role={u.role} /></td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-6 py-4 whitespace-nowrap"><RoleBadge role={u.role} /></td>
+                    <td className="px-6 py-4 text-right whitespace-nowrap">
                       <span className={`font-mono font-semibold tabular-nums ${u.credit_balance === 0 ? "text-(--text-muted)" : "text-(--text-primary)"}`}>
                         {u.credit_balance.toLocaleString()}
                       </span>
                       <span className="text-xs text-(--text-muted)"> cr</span>
-                      {u.enterprise_id && (
-                        <p className="text-xs text-(--text-muted)">{isBn ? "ব্যক্তিগত ওয়ালেট" : "Personal wallet"}</p>
-                      )}
                     </td>
-                    <td className="px-5 py-3.5 text-xs font-mono text-(--text-muted) whitespace-nowrap">
+                    <td className="px-6 py-4 text-xs font-mono text-(--text-muted) whitespace-nowrap">
                       {formatJoined(u.created_at)}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-6 py-4 whitespace-nowrap">
                       <StatusPill
                         label={u.is_active ? "Active" : "Suspended"}
                         tone={statusTone(u.is_active ? "ACTIVE" : "SUSPENDED")}
                       />
                     </td>
-                    <td className="px-5 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+                    <td className="px-6 py-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <AdminButton variant="ghost" onClick={() => openAdjust(u)}>
-                          <Coins className="w-3 h-3" /> {isBn ? "সমন্বয়" : "Adjust"}
+                          <Coins className="w-3.5 h-3.5" /> {isBn ? "সমন্বয়" : "Adjust"}
                         </AdminButton>
                         <AdminButton variant="outline" onClick={() => setViewingId(u.id)}>
-                          <Eye className="w-3 h-3" /> {isBn ? "দেখুন" : "View"}
+                          <Eye className="w-3.5 h-3.5" /> {isBn ? "দেখুন" : "View"}
                         </AdminButton>
                       </div>
                     </td>
@@ -418,7 +392,7 @@ export default function AdminUsersPage() {
                 ))}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="py-4">
+                    <td colSpan={7} className="p-6">
                       <EmptyState
                         message={hasFilters ? (isBn ? "এই ফিল্টারে কোনো ইউজার মেলেনি।" : "No users match your filter.") : (isBn ? "কোনো ইউজার নেই।" : "No users found.")}
                       />
@@ -428,8 +402,8 @@ export default function AdminUsersPage() {
               </tbody>
               {paginationControls && (
                 <tfoot>
-                  <tr className="border-t border-(--text-primary)/10 bg-(--bg-surface)/50">
-                    <td colSpan={7} className="px-5 py-3">{paginationControls}</td>
+                  <tr className="border-t border-(--text-primary)/8">
+                    <td colSpan={7} className="px-6 py-3.5">{paginationControls}</td>
                   </tr>
                 </tfoot>
               )}
