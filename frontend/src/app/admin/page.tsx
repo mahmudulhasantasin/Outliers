@@ -82,7 +82,7 @@ export default function AdminOverviewPage() {
 
       {/* ── LIVE OPS & WINDOW BAR ── */}
       <AdminCard className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-4">
           <Link href="/admin/health">
             <StatusPill label={dbOk ? `DB ${systemHealth?.dependencies.database.latency_ms ?? ""}ms` : "DB DOWN"} tone={dbOk ? "good" : "bad"} pulse={!dbOk} />
           </Link>
@@ -110,15 +110,15 @@ export default function AdminOverviewPage() {
           )}
         </div>
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-xl border border-(--text-primary)/12 bg-(--bg-surface) p-0.5">
+          <div className="inline-flex rounded-xl border border-(--text-primary)/10 bg-(--bg-surface) p-0.5">
             {[7, 30, 90].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setFinancialDays(d)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   financialDays === d
-                    ? "bg-(--accent-solid) text-(--accent-contrast) shadow-xs"
+                    ? "bg-(--accent-solid) text-(--accent-contrast)"
                     : "text-(--text-muted) hover:text-(--text-primary)"
                 }`}
               >
@@ -128,7 +128,7 @@ export default function AdminOverviewPage() {
           </div>
           <Link
             href="/admin/operations"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold border border-(--text-primary)/15 bg-(--bg-surface) hover:bg-(--bg-card) text-(--text-primary) transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-(--text-primary)/12 bg-(--bg-surface) hover:bg-(--bg-card) text-(--text-primary) transition-colors"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             {isBn ? "প্যাকেজ ও ফ্ল্যাগ" : "Packages & Flags"}
@@ -144,7 +144,6 @@ export default function AdminOverviewPage() {
           sub={isBn ? `গত ${financialDays} দিনে ৳${winRevBdt.toLocaleString()}` : `৳${winRevBdt.toLocaleString()} in last ${financialDays}d`}
           prefix="৳"
           icon={Banknote}
-          iconTone="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
         />
         <StatTile
           label={isBn ? "নেট পজিশন" : "Net Position"}
@@ -152,7 +151,6 @@ export default function AdminOverviewPage() {
           sub={isBn ? `৳${paidPayouts.toLocaleString()} পরিশোধের পর` : `After ৳${paidPayouts.toLocaleString()} paid payouts`}
           prefix="৳"
           icon={TrendingUp}
-          iconTone="bg-sky-500/10 text-sky-600 dark:text-sky-400"
         />
         <StatTile
           label={isBn ? "অপেক্ষমান পে-আউট" : "Pending Payouts"}
@@ -160,14 +158,12 @@ export default function AdminOverviewPage() {
           sub={isBn ? "আইনজীবীদের প্রাপ্য" : "Owed to advocates"}
           prefix="৳"
           icon={TrendingDown}
-          iconTone="bg-amber-500/10 text-amber-600 dark:text-amber-400"
         />
         <StatTile
           label={isBn ? "অব্যবহৃত ক্রেডিট দায়" : "Credit Liability"}
           value={outstandingCredits}
           sub={isBn ? `${totalUsers} ইউজার ও পুল মিলিয়ে (cr)` : `Unspent credits across ${totalUsers} accounts`}
           icon={Coins}
-          iconTone="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
         />
       </div>
 
@@ -177,12 +173,12 @@ export default function AdminOverviewPage() {
           <div className="flex items-start justify-between">
             <div>
               <Eyebrow>{isBn ? `গত ${financialDays} দিনের ট্রেন্ড` : `${financialDays}-DAY CASHFLOW TREND`}</Eyebrow>
-              <h3 className="text-sm font-serif font-bold text-(--text-primary) mt-0.5 flex items-center gap-2">
-                <DollarSign className="w-3.5 h-3.5 text-(--text-muted)" />
+              <h3 className="text-base font-sans font-semibold text-(--text-primary) mt-0.5 flex items-center gap-2">
+                <DollarSign className="w-4 h-4 text-(--text-muted)" />
                 {isBn ? "দৈনিক রেভিনিউ বনাম পে-আউট (BDT)" : "Daily Revenue vs Payouts (BDT)"}
               </h3>
             </div>
-            <MonoChip>{conversionPct}% CHECKOUT CONV.</MonoChip>
+            <MonoChip>{conversionPct}% Checkout Conv.</MonoChip>
           </div>
           <TrendBarChart
             series={financials?.daily_series || []}
@@ -191,20 +187,20 @@ export default function AdminOverviewPage() {
           />
         </AdminCard>
 
-        <AdminCard className="p-6 space-y-4">
+        <AdminCard className="p-6 space-y-5">
           <div className="flex items-start justify-between">
             <div>
               <Eyebrow>{isBn ? "AI ও মার্কেটপ্লেস টেলিমেট্রি" : "AI & MARKETPLACE TELEMETRY"}</Eyebrow>
-              <h3 className="text-sm font-serif font-bold text-(--text-primary) mt-0.5 flex items-center gap-2">
-                <Cpu className="w-3.5 h-3.5 text-(--text-muted)" />
+              <h3 className="text-base font-sans font-semibold text-(--text-primary) mt-0.5 flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-(--text-muted)" />
                 {isBn ? `গত ${financialDays} দিন` : `Last ${financialDays} Days`}
               </h3>
             </div>
-            <Link href="/admin/health" className="text-[10px] font-mono underline text-(--text-muted) hover:text-(--text-primary)">
+            <Link href="/admin/health" className="text-xs font-medium text-(--text-muted) hover:text-(--text-primary)">
               Full Health →
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-4 pt-1">
             {[
               { k: "Citation Verified", v: `${citationPct}%`, dot: citationPct >= 80 ? "bg-(--status-risk-low)" : "bg-(--status-risk-med)" },
               { k: "LLM Fallback", v: `${fallbackPct}%`, dot: fallbackPct <= 15 ? "bg-(--status-risk-low)" : "bg-(--status-risk-med)" },
@@ -213,12 +209,12 @@ export default function AdminOverviewPage() {
               { k: "Chat Queries", v: String(metrics?.business.chat_queries ?? 0) },
               { k: "Contract Audits", v: String(metrics?.business.audits ?? 0) },
             ].map((item) => (
-              <div key={item.k} className="p-2.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8">
-                <div className="flex items-center justify-between gap-1">
-                  <p className="text-[9px] font-mono uppercase tracking-wider text-(--text-muted)">{item.k}</p>
+              <div key={item.k} className="space-y-0.5">
+                <div className="flex items-center gap-1.5">
                   {item.dot && <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />}
+                  <p className="text-xs text-(--text-muted)">{item.k}</p>
                 </div>
-                <p className="text-sm font-mono font-bold text-(--text-primary) mt-0.5 tabular-nums">{item.v}</p>
+                <p className="text-lg font-mono font-semibold text-(--text-primary) tabular-nums">{item.v}</p>
               </div>
             ))}
           </div>
@@ -231,12 +227,12 @@ export default function AdminOverviewPage() {
           <div className="flex items-start justify-between">
             <div>
               <Eyebrow>{isBn ? "ইউজার ডেমোগ্রাফিক্স" : "USER DEMOGRAPHICS"}</Eyebrow>
-              <h3 className="text-sm font-serif font-bold text-(--text-primary) mt-0.5 flex items-center gap-2">
-                <Activity className="w-3.5 h-3.5 text-(--text-muted)" />
+              <h3 className="text-base font-sans font-semibold text-(--text-primary) mt-0.5 flex items-center gap-2">
+                <Activity className="w-4 h-4 text-(--text-muted)" />
                 {isBn ? "রোল অনুযায়ী বিতরণ" : "Distribution by role"}
               </h3>
             </div>
-            <StatusPill label={`${totalUsers} ${isBn ? "মোট" : "total"}`} />
+            <span className="text-xs font-medium text-(--text-muted)">{totalUsers} {isBn ? "মোট" : "total"}</span>
           </div>
           <DonutChart
             segments={[
@@ -250,8 +246,8 @@ export default function AdminOverviewPage() {
         <AdminCard className="p-6 space-y-5">
           <div>
             <Eyebrow>{isBn ? "আর্থিক ও চেকআউট বিবরণ" : "FINANCIALS & CHECKOUT FUNNEL"}</Eyebrow>
-            <h3 className="text-sm font-serif font-bold text-(--text-primary) mt-0.5 flex items-center gap-2">
-              <Scale className="w-3.5 h-3.5 text-(--text-muted)" />
+            <h3 className="text-base font-sans font-semibold text-(--text-primary) mt-0.5 flex items-center gap-2">
+              <Scale className="w-4 h-4 text-(--text-muted)" />
               {isBn ? "রেভিনিউ বনাম পেআউট (BDT)" : "Revenue vs payouts (BDT)"}
             </h3>
           </div>
@@ -259,10 +255,10 @@ export default function AdminOverviewPage() {
             <HairlineMeter label={isBn ? "মোট রেভিনিউ" : "Total Revenue"} value={revBdt} max={revBdt} amount={`৳${revBdt.toLocaleString()}`} />
             <HairlineMeter label={isBn ? "আইনজীবীদের পরিশোধিত" : "Paid to Lawyers"} value={paidPayouts} max={revBdt} amount={`৳${paidPayouts.toLocaleString()}`} />
             <HairlineMeter label={isBn ? "অপেক্ষমান পে-আউট" : "Pending Payouts"} value={pendingPayouts} max={revBdt} amount={`৳${pendingPayouts.toLocaleString()}`} />
-            <div className="flex flex-wrap gap-2 pt-1 border-t border-(--text-primary)/8">
-              <MonoChip>APPROVED: {funnel["APPROVED"] || 0}</MonoChip>
-              <MonoChip>PENDING: {funnel["PENDING"] || 0}</MonoChip>
-              <MonoChip>FAILED/EXP: {(funnel["FAILED"] || 0) + (funnel["EXPIRED"] || 0) + (funnel["CANCELLED"] || 0)}</MonoChip>
+            <div className="flex flex-wrap gap-4 pt-2">
+              <MonoChip>Approved: {funnel["APPROVED"] || 0}</MonoChip>
+              <MonoChip>Pending: {funnel["PENDING"] || 0}</MonoChip>
+              <MonoChip>Failed/Exp: {(funnel["FAILED"] || 0) + (funnel["EXPIRED"] || 0) + (funnel["CANCELLED"] || 0)}</MonoChip>
             </div>
           </div>
         </AdminCard>
@@ -274,14 +270,12 @@ export default function AdminOverviewPage() {
           <Link
             key={item.label}
             href={item.href}
-            className={`p-4 rounded-2xl border bg-(--bg-card) hover:bg-(--bg-surface) transition-colors cursor-pointer block ${
-              item.value > 0 ? "border-(--status-risk-med)/40" : "border-(--text-primary)/10"
-            }`}
+            className="p-4 rounded-2xl border border-(--text-primary)/8 bg-(--bg-card) hover:bg-(--bg-surface) transition-colors cursor-pointer block"
           >
-            <p className="text-[10px] font-mono uppercase tracking-widest text-(--text-muted) mb-1">{item.label}</p>
-            <p className="text-3xl font-mono font-bold text-(--text-primary) tabular-nums">{item.value}</p>
-            <div className="flex items-center gap-1.5 text-[10px] text-(--text-muted) mt-1 font-medium">
-              <span className={`w-1.5 h-1.5 rounded-full ${item.value > 0 ? "bg-(--status-risk-med) animate-pulse" : "bg-(--status-risk-low)"}`} />
+            <p className="text-xs font-medium text-(--text-muted) mb-1">{item.label}</p>
+            <p className="text-2xl font-mono font-bold text-(--text-primary) tabular-nums">{item.value}</p>
+            <div className="flex items-center gap-1.5 text-xs text-(--text-muted) mt-1.5">
+              <span className={`w-1.5 h-1.5 rounded-full ${item.value > 0 ? "bg-(--status-risk-med)" : "bg-(--status-risk-low)"}`} />
               {item.value > 0 ? (isBn ? "মনোযোগ প্রয়োজন" : "Needs attention") : (isBn ? "সব সম্পন্ন" : "All clear")}
             </div>
           </Link>
@@ -300,19 +294,19 @@ export default function AdminOverviewPage() {
               )}
               <Eyebrow>{isBn ? "সাম্প্রতিক নিরাপত্তা ও অডিট সতর্কতা" : "RECENT SECURITY & AUDIT ALERTS"}</Eyebrow>
             </div>
-            <Link href="/admin/audit-logs" className="text-[11px] font-mono underline text-(--text-muted) hover:text-(--text-primary)">
+            <Link href="/admin/audit-logs" className="text-xs font-medium text-(--text-muted) hover:text-(--text-primary)">
               View All →
             </Link>
           </div>
-          <div className="divide-y divide-(--text-primary)/8">
+          <div className="space-y-2.5">
             {secWatch.recent_alerts.slice(0, 4).map((a) => (
-              <div key={a.id} className="py-2 flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
+              <div key={a.id} className="py-1 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <StatusPill label={a.severity} tone={a.severity === "CRITICAL" ? "bad" : "warn"} />
-                  <span className="font-mono font-bold text-(--text-primary)">{a.action}</span>
+                  <span className="font-mono font-semibold text-(--text-primary)">{a.action}</span>
                   <span className="text-(--text-muted) truncate">{a.description}</span>
                 </div>
-                <span className="text-[10px] font-mono text-(--text-muted) shrink-0">
+                <span className="text-xs font-mono text-(--text-muted) shrink-0">
                   {a.timestamp ? new Date(a.timestamp).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) : ""}
                 </span>
               </div>
