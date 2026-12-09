@@ -118,9 +118,13 @@ const PITCH_KEYS: { key: keyof WorkContent["pitch_deck"]; label: string }[] = [
 ];
 
 const inputCls =
-  "w-full px-3 py-1.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 text-(--text-primary) focus:outline-none focus:ring-1 focus:ring-(--text-primary)";
+  "w-full px-3.5 py-2 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 text-sm text-(--text-primary) focus:outline-none focus:ring-1 focus:ring-(--text-primary)";
 
 export default function AdminDocsPage() {
+  const [activeTab, setActiveTab] = useState<"access" | "studio" | "team">("access");
+  const [studioPanel, setStudioPanel] = useState<"basics" | "sections" | "features" | "roadmap" | "changelog">("basics");
+  const [openPitchKey, setOpenPitchKey] = useState<string>("problem");
+
   const [config, setConfig] = useState<DocsConfigState>(DEFAULT_CONFIG);
   const [durationHours, setDurationHours] = useState<string>("");
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
@@ -624,23 +628,17 @@ export default function AdminDocsPage() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <Eyebrow>LIVE DOCUMENTATION CONTROLLER</Eyebrow>
-          <h1 className="text-xl sm:text-2xl font-serif font-bold text-(--text-primary)">
-            Docs, Pitch Deck &amp; Team Manager
-          </h1>
-          <p className="text-xs text-(--text-muted) mt-1">
-            Access control, scheduling, content editing with draft/publish + versioning, and team
-            roster for /docs.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <SectionHeading
+          title="Live Documentation Controller"
+          sub={`Mode: ${config.visibility} · ${teamMembers.length} Team Members · ${versions.length} Saved Versions`}
+        />
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/docs"
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-(--text-primary) text-(--bg-primary) hover:opacity-90 shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90 transition-opacity"
           >
             <span>Preview /docs</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -652,747 +650,665 @@ export default function AdminDocsPage() {
         </div>
       </div>
 
-      {/* ── Access control + duration ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 space-y-6">
-          <AdminCard className="p-6 space-y-6">
-            <SectionHeading
-              title="Access Control & Publishing Schedule"
-              sub="Control public availability for hackathon evaluators, investors, and general audience."
-            />
-
-            <div className="space-y-3">
-              <label className="text-xs font-semibold text-(--text-primary)">
-                Visibility Mode
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  {
-                    value: "ON",
-                    label: "Public (ON)",
-                    desc: "Accessible to anyone at /docs",
-                  },
-                  {
-                    value: "SCHEDULED",
-                    label: "Scheduled",
-                    desc: "Accessible only in window",
-                  },
-                  {
-                    value: "OFF",
-                    label: "Private (OFF)",
-                    desc: "Returns 403 Unavailable",
-                  },
-                ].map((mode) => {
-                  const isSelected = config.visibility === mode.value;
-                  return (
-                    <button
-                      key={mode.value}
-                      type="button"
-                      onClick={() => setConfig((prev) => ({ ...prev, visibility: mode.value as DocsConfigState["visibility"] }))}
-                      className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
-                        isSelected
-                          ? "border-(--text-primary) bg-(--bg-surface) text-(--text-primary)"
-                          : "border-(--text-primary)/10 bg-(--bg-card) text-(--text-muted) hover:text-(--text-primary) hover:border-(--text-primary)/25"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold">{mode.label}</span>
-                        {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
-                      </div>
-                      <p className="text-xs mt-1 opacity-80 leading-snug">{mode.desc}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Schedule + duration */}
-            <div className={`space-y-4 pt-4 border-t ${HAIRLINE} ${config.visibility !== "SCHEDULED" ? "opacity-60" : ""}`}>
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-sm font-semibold text-(--text-primary) flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-(--text-muted)" />
-                  Scheduled Availability Window
-                </span>
-                <span className="text-xs font-mono text-(--text-muted)">
-                  Default: June 10 &ndash; June 14
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-(--text-muted)">Start Date &amp; Time</label>
-                  <input
-                    type="datetime-local"
-                    value={config.schedule_start}
-                    onChange={(e) => setConfig((prev) => ({ ...prev, schedule_start: e.target.value }))}
-                    className={inputCls}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-(--text-muted)">End Date &amp; Time</label>
-                  <input
-                    type="datetime-local"
-                    value={config.schedule_end}
-                    onChange={(e) => setConfig((prev) => ({ ...prev, schedule_end: e.target.value }))}
-                    className={inputCls}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-(--text-muted)">
-                    or Duration (hours)
-                  </label>
-                  <input
-                    type="number"
-                    min="0.5"
-                    step="0.5"
-                    placeholder="e.g. 96"
-                    value={durationHours}
-                    onChange={(e) => setDurationHours(e.target.value)}
-                    className={inputCls}
-                  />
-                </div>
-              </div>
-
-              <p className="text-xs text-(--text-muted) leading-relaxed">
-                When set to <strong>Scheduled</strong>, visitors outside this window see a restricted
-                notice. Duration (if set) overrides the end time: end = start + duration. Admins can
-                always preview anytime.
-              </p>
-            </div>
-
-            <div className="pt-2 flex items-center justify-between">
-              <span className="text-xs text-(--text-muted)">
-                {config.updated_at ? `Last saved: ${new Date(config.updated_at).toLocaleTimeString()}` : ""}
-              </span>
-              <AdminButton variant="solid" onClick={handleSaveConfig} disabled={savingConfig} className="gap-2">
-                <Save className="w-3.5 h-3.5" />
-                <span>{savingConfig ? "Saving..." : "Save Visibility Settings"}</span>
-              </AdminButton>
-            </div>
-          </AdminCard>
-        </div>
-
-        {/* Status card */}
-        <div className="lg:col-span-5 space-y-6">
-          <AdminCard className="p-6 space-y-5">
-            <SectionHeading title="Live Endpoint Status" sub="Telemetry for the public /docs route" />
-            <div className="divide-y divide-(--text-primary)/6 text-sm">
-              <div className="py-3 flex items-center justify-between">
-                <span className="text-(--text-muted)">Current Mode</span>
-                <span className="font-mono font-semibold text-(--text-primary)">
-                  {config.visibility}
-                </span>
-              </div>
-              <div className="py-3 flex items-center justify-between">
-                <span className="text-(--text-muted)">Public URL</span>
-                <Link
-                  href="/docs"
-                  target="_blank"
-                  className="font-mono font-medium text-(--text-primary) hover:underline flex items-center gap-1.5"
-                >
-                  <span>/docs</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-(--text-muted)" />
-                </Link>
-              </div>
-              <div className="py-3 flex items-center justify-between">
-                <span className="text-(--text-muted)">Team Roster Count</span>
-                <span className="font-mono font-semibold text-(--text-primary)">{teamMembers.length} Members</span>
-              </div>
-              <div className="py-3 flex items-center justify-between">
-                <span className="text-(--text-muted)">Saved Versions</span>
-                <span className="font-mono font-semibold text-(--text-primary)">{versions.length}</span>
-              </div>
-            </div>
-
-            <div className="pt-2 flex items-start gap-2.5 text-xs text-(--text-muted)">
-              <Shield className="w-4 h-4 shrink-0 mt-0.5" />
-              <p className="leading-relaxed">
-                During competition judging, leave mode set to <strong className="text-(--text-primary)">ON</strong> or ensure the
-                schedule covers the evaluation date. Content edits go live only when you press Publish.
-              </p>
-            </div>
-          </AdminCard>
-        </div>
+      {/* Primary 3-Tab Switcher */}
+      <div className="inline-flex rounded-xl border border-(--text-primary)/10 bg-(--bg-surface) p-1">
+        {(
+          [
+            { id: "access", label: "Access & Schedule" },
+            { id: "studio", label: "Content Studio" },
+            { id: "team", label: `Team & Versions (${teamMembers.length})` },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setActiveTab(t.id)}
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === t.id
+                ? "bg-(--accent-solid) text-(--accent-contrast)"
+                : "text-(--text-muted) hover:text-(--text-primary)"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {/* ── Content Studio: draft / publish / versioning ── */}
-      <AdminCard className="p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-(--text-primary)/10">
+      {/* ── TAB 1: Access & Schedule ── */}
+      {activeTab === "access" && (
+        <AdminCard className="p-6 space-y-6">
           <div>
-            <h2 className="text-base font-sans font-semibold text-(--text-primary) flex items-center gap-2">
-              <FileEdit className="w-4 h-4 text-(--text-muted)" />
-              Content Studio — Draft &amp; Publish
-            </h2>
+            <h2 className="text-base font-semibold text-(--text-primary)">Access Control &amp; Publishing Schedule</h2>
             <p className="text-xs text-(--text-muted) mt-0.5">
-              Edit the pitch deck, feature matrix, roadmap and changelog. Save as draft first;
-              publish to make it live on /docs.
+              Control public availability for evaluators, investors, and general visitors at /docs.
             </p>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {draftInfo?.saved_at ? (
-              <span className="text-xs font-medium text-(--text-primary)">
-                Draft saved {new Date(draftInfo.saved_at).toLocaleString()}
-              </span>
-            ) : (
-              <span className="text-xs text-(--text-muted)">
-                No draft
-              </span>
-            )}
-          </div>
-        </div>
 
-        {/* Informative banner explaining draft vs live */}
-        {draftInfo?.saved_at && (
-          <div className="p-3.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 text-(--text-primary) text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-(--text-muted)" />
-              <span>
-                <strong>Unpublished Draft Active:</strong> You have an active draft saved on{" "}
-                {new Date(draftInfo.saved_at).toLocaleTimeString()}. These changes are <strong>saved privately</strong> and are <em>not live on /docs yet</em>. Click <strong>Publish Live</strong> to make them visible on the public /docs page.
-              </span>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <AdminButton
-                variant="solid"
-                onClick={handlePublish}
-                disabled={studioBusy !== "idle"}
-                className="gap-1.5 text-xs py-1.5 px-3"
-              >
-                <Rocket className="w-3.5 h-3.5" />
-                <span>{studioBusy === "publish" ? "Publishing…" : "Publish Live Now"}</span>
-              </AdminButton>
-              <AdminButton
-                variant="outline"
-                onClick={handleDiscardDraft}
-                className="text-xs py-1.5 px-3"
-              >
-                <X className="w-3.5 h-3.5" />
-                <span>Discard</span>
-              </AdminButton>
-            </div>
-          </div>
-        )}
-
-        {!work ? (
-          <div className="py-8 text-center text-xs text-(--text-muted)">
-            {loading ? "Loading content…" : "Content unavailable — check admin token / backend."}
-          </div>
-        ) : (
-          <>
-            {/* Pitch basics */}
-            <div className="space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
-                Pitch Deck Basics
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {(
-                  [
-                    ["company", "Company"],
-                    ["team_name", "Team name"],
-                    ["tagline", "Tagline"],
-                    ["one_liner", "One-liner"],
-                    ["the_ask", "The Ask"],
-                  ] as const
-                ).map(([field, label]) => (
-                  <div key={field} className="space-y-1">
-                    <label className="text-xs font-medium text-(--text-primary)">{label}</label>
-                    <input
-                      className={inputCls}
-                      value={String((work.pitch_deck as Record<string, unknown>)[field] ?? "")}
-                      onChange={(e) => setPitchField(field, e.target.value || null)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Pitch sections & section reordering */}
-            <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
-                  Pitch Sections &amp; Display Order
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setPitchField("section_order", PITCH_KEYS.map((k) => k.key as string))}
-                  className="text-xs font-medium text-(--text-muted) hover:text-(--text-primary) hover:underline cursor-pointer"
-                >
-                  Reset order to default
-                </button>
-              </div>
-
-              {/* Drag/Drop & Click Reorder Bar */}
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-1.5 text-xs text-(--text-muted)">
-                  <GripVertical className="w-3.5 h-3.5" />
-                  <span>Drag or use arrows to reorder sections on /docs:</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {currentPitchOrder.map((key, i) => {
-                    const item = PITCH_KEYS.find((k) => k.key === key);
-                    if (!item) return null;
-                    return (
-                      <div
-                        key={key}
-                        draggable
-                        onDragStart={(e) => {
-                          e.dataTransfer.setData("text/plain", key);
-                        }}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          const movedKey = e.dataTransfer.getData("text/plain");
-                          if (!movedKey || movedKey === key) return;
-                          const order = [...currentPitchOrder];
-                          const from = order.indexOf(movedKey);
-                          const to = order.indexOf(key);
-                          if (from !== -1 && to !== -1) {
-                            order.splice(to, 0, order.splice(from, 1)[0]);
-                            setPitchField("section_order", order);
-                          }
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-(--bg-surface) border border-(--text-primary)/10 cursor-grab active:cursor-grabbing hover:border-(--text-primary)/30 transition-colors select-none"
-                      >
-                        <span className="font-mono text-xs text-(--text-muted)">{String(i + 1).padStart(2, "0")}</span>
-                        <span>{item.label}</span>
-                        <div className="flex items-center gap-0.5 ml-1">
-                          <button
-                            type="button"
-                            disabled={i === 0}
-                            onClick={() => moveSection(key, "up")}
-                            className="p-0.5 hover:text-(--text-primary) disabled:opacity-20 cursor-pointer"
-                            title="Move section up"
-                          >
-                            <ChevronUp className="w-3 h-3" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={i === currentPitchOrder.length - 1}
-                            onClick={() => moveSection(key, "down")}
-                            className="p-0.5 hover:text-(--text-primary) disabled:opacity-20 cursor-pointer"
-                            title="Move section down"
-                          >
-                            <ChevronDown className="w-3 h-3" />
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Section Editors rendered in custom order */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {currentPitchOrder.map((key, i) => {
-                  const item = PITCH_KEYS.find((k) => k.key === key);
-                  if (!item) return null;
-                  const sec = (work.pitch_deck as Record<string, unknown>)[key] as
-                    | PitchSection
-                    | undefined;
-                  return (
-                    <div
-                      key={key}
-                      className="p-4 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8 space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs text-(--text-muted)">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <span className="text-sm font-semibold text-(--text-primary)">{item.label}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            disabled={i === 0}
-                            onClick={() => moveSection(key, "up")}
-                            className="p-1 rounded hover:bg-(--text-primary)/10 text-(--text-muted) hover:text-(--text-primary) disabled:opacity-20 cursor-pointer"
-                            title="Move section up"
-                          >
-                            <ChevronUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={i === currentPitchOrder.length - 1}
-                            onClick={() => moveSection(key, "down")}
-                            className="p-1 rounded hover:bg-(--text-primary)/10 text-(--text-muted) hover:text-(--text-primary) disabled:opacity-20 cursor-pointer"
-                            title="Move section down"
-                          >
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                      <input
-                        className={inputCls}
-                        placeholder="Headline"
-                        value={sec?.headline ?? ""}
-                        onChange={(e) => setSection(key, "headline", e.target.value)}
-                      />
-                      <textarea
-                        rows={4}
-                        className={`${inputCls} font-mono text-[11px]`}
-                        placeholder={"One point per line"}
-                        value={(sec?.points ?? []).join("\n")}
-                        onChange={(e) => setSection(key, "points", e.target.value)}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Feature matrix */}
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-(--text-muted)">
-                  Feature Matrix
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setWork((prev) =>
-                      prev
-                        ? {
-                            ...prev,
-                            tech_docs: {
-                              ...prev.tech_docs,
-                              feature_matrix: [
-                                ...(prev.tech_docs.feature_matrix ?? []),
-                                { name: "", status: "PLANNED", note: "" },
-                              ],
-                            },
-                          }
-                        : prev
-                    )
-                  }
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline"
-                >
-                  <Plus className="w-3 h-3" /> Add feature
-                </button>
-              </div>
-              <div className="space-y-2">
-                {features.map((f, i) => (
-                  <div key={i} className="grid grid-cols-12 gap-2 items-center">
-                    <input
-                      className={`${inputCls} col-span-4`}
-                      placeholder="Feature name"
-                      value={f.name}
-                      onChange={(e) =>
-                        setWork((prev) => {
-                          if (!prev) return prev;
-                          const rows = [...(prev.tech_docs.feature_matrix ?? [])];
-                          rows[i] = { ...rows[i], name: e.target.value };
-                          return { ...prev, tech_docs: { ...prev.tech_docs, feature_matrix: rows } };
-                        })
-                      }
-                    />
-                    <select
-                      className={`${inputCls} col-span-2`}
-                      value={f.status}
-                      onChange={(e) =>
-                        setWork((prev) => {
-                          if (!prev) return prev;
-                          const rows = [...(prev.tech_docs.feature_matrix ?? [])];
-                          rows[i] = { ...rows[i], status: e.target.value };
-                          return { ...prev, tech_docs: { ...prev.tech_docs, feature_matrix: rows } };
-                        })
-                      }
-                    >
-                      <option value="LIVE">LIVE</option>
-                      <option value="BETA">BETA</option>
-                      <option value="PLANNED">PLANNED</option>
-                    </select>
-                    <input
-                      className={`${inputCls} col-span-5`}
-                      placeholder="Note"
-                      value={f.note ?? ""}
-                      onChange={(e) =>
-                        setWork((prev) => {
-                          if (!prev) return prev;
-                          const rows = [...(prev.tech_docs.feature_matrix ?? [])];
-                          rows[i] = { ...rows[i], note: e.target.value };
-                          return { ...prev, tech_docs: { ...prev.tech_docs, feature_matrix: rows } };
-                        })
-                      }
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setWork((prev) => {
-                          if (!prev) return prev;
-                          const rows = [...(prev.tech_docs.feature_matrix ?? [])];
-                          rows.splice(i, 1);
-                          return { ...prev, tech_docs: { ...prev.tech_docs, feature_matrix: rows } };
-                        })
-                      }
-                      className="col-span-1 p-1.5 rounded-lg hover:bg-rose-500/10 text-(--text-muted) hover:text-rose-600 justify-self-center"
-                      title="Remove feature"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Roadmap */}
-            <div className="space-y-3 pt-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-(--text-muted)">
-                Roadmap (one item per line)
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {(
-                  [
-                    ["short_term", "Short term"],
-                    ["mid_term", "Mid term"],
-                    ["long_term", "Long term"],
-                  ] as const
-                ).map(([field, label]) => (
-                  <div key={field} className="space-y-1">
-                    <label className="text-[11px] font-semibold text-(--text-primary)">{label}</label>
-                    <textarea
-                      rows={4}
-                      className={`${inputCls} font-mono text-[11px]`}
-                      value={(work.roadmap?.[field] ?? []).join("\n")}
-                      onChange={(e) => setRoadmapField(field, e.target.value)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Changelog */}
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-(--text-muted)">
-                  Changelog
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setWork((prev) =>
-                      prev
-                        ? {
-                            ...prev,
-                            changelog: [...(prev.changelog ?? []), { date: "", version: "", changes: [] }],
-                          }
-                        : prev
-                    )
-                  }
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline"
-                >
-                  <Plus className="w-3 h-3" /> Add entry
-                </button>
-              </div>
-              <div className="space-y-2">
-                {changelog.map((entry, i) => (
-                  <div
-                    key={i}
-                    className="p-3 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 grid grid-cols-12 gap-2 items-start"
+          <div className="space-y-3">
+            <label className="text-xs font-semibold text-(--text-primary) block">
+              Visibility Mode
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                {
+                  value: "ON",
+                  label: "Public (ON)",
+                  desc: "Accessible to anyone at /docs",
+                },
+                {
+                  value: "SCHEDULED",
+                  label: "Scheduled",
+                  desc: "Accessible only in window",
+                },
+                {
+                  value: "OFF",
+                  label: "Private (OFF)",
+                  desc: "Returns 403 Unavailable",
+                },
+              ].map((mode) => {
+                const isSelected = config.visibility === mode.value;
+                return (
+                  <button
+                    key={mode.value}
+                    type="button"
+                    onClick={() => setConfig((prev) => ({ ...prev, visibility: mode.value as DocsConfigState["visibility"] }))}
+                    className={`p-4 rounded-xl border text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? "border-(--text-primary) bg-(--bg-surface) text-(--text-primary)"
+                        : "border-(--text-primary)/10 bg-(--bg-card) text-(--text-muted) hover:text-(--text-primary) hover:border-(--text-primary)/25"
+                    }`}
                   >
-                    <input
-                      className={`${inputCls} col-span-3`}
-                      placeholder="Version"
-                      value={entry.version ?? ""}
-                      onChange={(e) =>
-                        setWork((prev) => {
-                          if (!prev) return prev;
-                          const rows = [...(prev.changelog ?? [])];
-                          rows[i] = { ...rows[i], version: e.target.value };
-                          return { ...prev, changelog: rows };
-                        })
-                      }
-                    />
-                    <input
-                      className={`${inputCls} col-span-3`}
-                      placeholder="Date"
-                      value={entry.date ?? ""}
-                      onChange={(e) =>
-                        setWork((prev) => {
-                          if (!prev) return prev;
-                          const rows = [...(prev.changelog ?? [])];
-                          rows[i] = { ...rows[i], date: e.target.value };
-                          return { ...prev, changelog: rows };
-                        })
-                      }
-                    />
-                    <textarea
-                      rows={2}
-                      className={`${inputCls} col-span-5 font-mono text-[11px]`}
-                      placeholder="Changes, one per line"
-                      value={(entry.changes ?? []).join("\n")}
-                      onChange={(e) =>
-                        setWork((prev) => {
-                          if (!prev) return prev;
-                          const rows = [...(prev.changelog ?? [])];
-                          rows[i] = {
-                            ...rows[i],
-                            changes: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
-                          };
-                          return { ...prev, changelog: rows };
-                        })
-                      }
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setWork((prev) => {
-                          if (!prev) return prev;
-                          const rows = [...(prev.changelog ?? [])];
-                          rows.splice(i, 1);
-                          return { ...prev, changelog: rows };
-                        })
-                      }
-                      className="col-span-1 p-1.5 rounded-lg hover:bg-rose-500/10 text-(--text-muted) hover:text-rose-600 justify-self-center"
-                      title="Remove entry"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold">{mode.label}</span>
+                      {isSelected && <CheckCircle2 className="w-4 h-4" />}
+                    </div>
+                    <p className="text-xs mt-1 opacity-80 leading-snug">{mode.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className={`space-y-4 pt-4 border-t ${HAIRLINE} ${config.visibility !== "SCHEDULED" ? "opacity-50" : ""}`}>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <span className="text-sm font-semibold text-(--text-primary) flex items-center gap-2">
+                <Clock className="w-4 h-4 text-(--text-muted)" />
+                Scheduled Availability Window
+              </span>
+              <span className="text-xs font-mono text-(--text-muted)">
+                Default: June 10 &ndash; June 14
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-(--text-muted)">Start Date &amp; Time</label>
+                <input
+                  type="datetime-local"
+                  value={config.schedule_start}
+                  onChange={(e) => setConfig((prev) => ({ ...prev, schedule_start: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-(--text-muted)">End Date &amp; Time</label>
+                <input
+                  type="datetime-local"
+                  value={config.schedule_end}
+                  onChange={(e) => setConfig((prev) => ({ ...prev, schedule_end: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-(--text-muted)">
+                  or Duration (hours)
+                </label>
+                <input
+                  type="number"
+                  min="0.5"
+                  step="0.5"
+                  placeholder="e.g. 96"
+                  value={durationHours}
+                  onChange={(e) => setDurationHours(e.target.value)}
+                  className={inputCls}
+                />
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="pt-3 border-t border-(--text-primary)/10 flex flex-wrap items-center gap-2">
-              <AdminButton
-                variant="outline"
-                onClick={handleSaveDraft}
-                disabled={studioBusy !== "idle"}
-              >
+            <p className="text-xs text-(--text-muted) leading-relaxed">
+              When set to Scheduled, visitors outside this window see a restricted notice. Duration (if set) overrides the end time. Admins can always preview /docs anytime.
+            </p>
+          </div>
+
+          <div className="pt-2 flex items-center justify-between gap-4">
+            <span className="text-xs text-(--text-muted)">
+              {config.updated_at ? `Last saved: ${new Date(config.updated_at).toLocaleTimeString()}` : ""}
+            </span>
+            <AdminButton variant="solid" onClick={handleSaveConfig} disabled={savingConfig} className="gap-2">
+              <Save className="w-3.5 h-3.5" />
+              <span>{savingConfig ? "Saving..." : "Save Visibility Settings"}</span>
+            </AdminButton>
+          </div>
+        </AdminCard>
+      )}
+
+      {/* ── TAB 2: Content Studio ── */}
+      {activeTab === "studio" && (
+        <AdminCard className="p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-(--text-primary)/8">
+            <div>
+              <h2 className="text-base font-semibold text-(--text-primary) flex items-center gap-2">
+                <FileEdit className="w-4 h-4 text-(--text-muted)" />
+                Content Studio
+              </h2>
+              <p className="text-xs text-(--text-muted) mt-0.5">
+                {draftInfo?.saved_at
+                  ? `Unpublished draft saved at ${new Date(draftInfo.saved_at).toLocaleString()}`
+                  : "All changes are live. Save a draft before publishing."}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <AdminButton variant="outline" onClick={handleSaveDraft} disabled={studioBusy !== "idle"}>
                 <Save className="w-3.5 h-3.5" />
-                <span>{studioBusy === "draft" ? "Saving draft…" : "Save Draft"}</span>
+                <span>{studioBusy === "draft" ? "Saving…" : "Save Draft"}</span>
               </AdminButton>
-              <AdminButton
-                variant="solid"
-                onClick={handlePublish}
-                disabled={studioBusy !== "idle"}
-                className="gap-1.5"
-              >
+              <AdminButton variant="solid" onClick={handlePublish} disabled={studioBusy !== "idle"}>
                 <Rocket className="w-3.5 h-3.5" />
                 <span>{studioBusy === "publish" ? "Publishing…" : "Publish Live"}</span>
               </AdminButton>
-              <AdminButton variant="outline" onClick={handleDiscardDraft}>
-                <X className="w-3.5 h-3.5" />
-                <span>Discard Draft</span>
-              </AdminButton>
-            </div>
-          </>
-        )}
-      </AdminCard>
-
-      {/* ── Versions ── */}
-      <AdminCard className="p-6 space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-(--text-primary)/10">
-          <div>
-            <h2 className="text-sm font-serif font-bold text-(--text-primary) flex items-center gap-2">
-              <History className="w-4 h-4" />
-              Version History
-            </h2>
-            <p className="text-[11px] text-(--text-muted) mt-0.5">
-              Last 10 publishes. Restore rolls content back (the rollback itself is recorded).
-            </p>
-          </div>
-        </div>
-        {versions.length === 0 ? (
-          <p className="text-xs text-(--text-muted) py-4 text-center">
-            No versions yet — publish something to create the first snapshot.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {versions.map((v) => (
-              <div
-                key={v.index}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10"
-              >
-                <div className="text-xs">
-                  <span className="font-mono font-bold text-(--text-primary)">v{v.index}</span>
-                  <span className="text-(--text-muted) ml-2">
-                    {v.at ? new Date(v.at).toLocaleString() : "—"}
-                    {v.by ? ` · ${v.by}` : ""}
-                  </span>
-                </div>
-                <AdminButton variant="outline" onClick={() => handleRestoreVersion(v.index)}>
-                  Restore
+              {draftInfo?.saved_at && (
+                <AdminButton variant="ghost" onClick={handleDiscardDraft}>
+                  <X className="w-3.5 h-3.5" />
+                  <span>Discard</span>
                 </AdminButton>
-              </div>
+              )}
+            </div>
+          </div>
+
+          {/* Studio Sub-Navigation */}
+          <div className="flex flex-wrap gap-1.5 border-b border-(--text-primary)/8 pb-3">
+            {(
+              [
+                { id: "basics", label: "Pitch Basics" },
+                { id: "sections", label: "Pitch Sections (11)" },
+                { id: "features", label: `Feature Matrix (${features.length})` },
+                { id: "roadmap", label: "Roadmap" },
+                { id: "changelog", label: `Changelog (${changelog.length})` },
+              ] as const
+            ).map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => setStudioPanel(sub.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  studioPanel === sub.id
+                    ? "bg-(--text-primary)/10 text-(--text-primary)"
+                    : "text-(--text-muted) hover:text-(--text-primary)"
+                }`}
+              >
+                {sub.label}
+              </button>
             ))}
           </div>
-        )}
-      </AdminCard>
 
-      {/* ── Team showcase ── */}
-      <AdminCard className="p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-(--text-primary)/10">
-          <div>
-            <h2 className="text-sm font-serif font-bold text-(--text-primary)">Team Members Showcase</h2>
-            <p className="text-[11px] text-(--text-muted) mt-0.5">
-              Add or update team profiles displayed in the YC Pitch Deck &amp; Team section.
-            </p>
-          </div>
-          <AdminButton variant="solid" onClick={openAddMemberModal} className="gap-1.5">
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Team Member</span>
-          </AdminButton>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {teamMembers.map((member) => (
-            <div
-              key={member.id}
-              className="p-4 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 flex flex-col justify-between space-y-3"
-            >
-              <div className="space-y-3">
-                <div className="w-16 h-16 mx-auto rounded-xl overflow-hidden border border-(--text-primary)/15 bg-(--bg-card) flex items-center justify-center">
-                  {member.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={member.image_url} alt={member.full_name} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="font-bold text-sm text-(--text-muted)">
-                      {member.full_name.slice(0, 2).toUpperCase()}
-                    </span>
-                  )}
+          {!work ? (
+            <div className="py-10 text-center text-sm text-(--text-muted)">
+              {loading ? "Loading content…" : "Content unavailable — check admin token / backend."}
+            </div>
+          ) : (
+            <>
+              {/* Basics */}
+              {studioPanel === "basics" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {(
+                    [
+                      ["company", "Company"],
+                      ["team_name", "Team name"],
+                      ["tagline", "Tagline"],
+                      ["one_liner", "One-liner"],
+                      ["the_ask", "The Ask"],
+                    ] as const
+                  ).map(([field, label]) => (
+                    <div key={field} className={`space-y-1.5 ${field === "the_ask" || field === "one_liner" ? "sm:col-span-2" : ""}`}>
+                      <label className="text-xs font-medium text-(--text-muted)">{label}</label>
+                      <input
+                        className={inputCls}
+                        value={String((work.pitch_deck as Record<string, unknown>)[field] ?? "")}
+                        onChange={(e) => setPitchField(field, e.target.value || null)}
+                      />
+                    </div>
+                  ))}
                 </div>
+              )}
 
-                <div className="text-center space-y-0.5">
-                  <div className="font-bold text-xs text-(--text-primary) truncate">{member.full_name}</div>
-                  <div className="text-xs text-(--text-muted) font-medium truncate">
-                    {member.role}
+              {/* Pitch Sections — Clean 1-at-a-time Selector + Editor */}
+              {studioPanel === "sections" && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                  <div className="lg:col-span-4 space-y-1.5">
+                    <div className="flex items-center justify-between pb-1">
+                      <span className="text-xs font-medium text-(--text-muted)">Sections (drag to reorder)</span>
+                      <button
+                        type="button"
+                        onClick={() => setPitchField("section_order", PITCH_KEYS.map((k) => k.key as string))}
+                        className="text-xs text-(--text-muted) hover:text-(--text-primary) hover:underline cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    </div>
+                    {currentPitchOrder.map((key, i) => {
+                      const item = PITCH_KEYS.find((k) => k.key === key);
+                      if (!item) return null;
+                      const isActive = openPitchKey === key;
+                      return (
+                        <div
+                          key={key}
+                          draggable
+                          onDragStart={(e) => e.dataTransfer.setData("text/plain", key)}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const movedKey = e.dataTransfer.getData("text/plain");
+                            if (!movedKey || movedKey === key) return;
+                            const order = [...currentPitchOrder];
+                            const from = order.indexOf(movedKey);
+                            const to = order.indexOf(key);
+                            if (from !== -1 && to !== -1) {
+                              order.splice(to, 0, order.splice(from, 1)[0]);
+                              setPitchField("section_order", order);
+                            }
+                          }}
+                          onClick={() => setOpenPitchKey(key)}
+                          className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm cursor-pointer transition-colors select-none ${
+                            isActive
+                              ? "bg-(--text-primary)/8 text-(--text-primary) font-semibold"
+                              : "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/4"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <GripVertical className="w-3.5 h-3.5 opacity-40 shrink-0" />
+                            <span className="font-mono text-xs opacity-60">{String(i + 1).padStart(2, "0")}</span>
+                            <span className="truncate">{item.label}</span>
+                          </div>
+                          <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              disabled={i === 0}
+                              onClick={() => moveSection(key, "up")}
+                              className="p-1 hover:text-(--text-primary) disabled:opacity-20 cursor-pointer"
+                              title="Move up"
+                            >
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={i === currentPitchOrder.length - 1}
+                              onClick={() => moveSection(key, "down")}
+                              className="p-1 hover:text-(--text-primary) disabled:opacity-20 cursor-pointer"
+                              title="Move down"
+                            >
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                  {member.email && (
-                    <div className="text-[10px] text-(--text-muted) truncate">{member.email}</div>
-                  )}
+
+                  <div className="lg:col-span-8">
+                    {(() => {
+                      const item = PITCH_KEYS.find((k) => k.key === openPitchKey) || PITCH_KEYS[0];
+                      const key = item.key as string;
+                      const sec = (work.pitch_deck as Record<string, unknown>)[key] as PitchSection | undefined;
+                      return (
+                        <div className="p-5 rounded-2xl bg-(--bg-surface) border border-(--text-primary)/8 space-y-4">
+                          <h3 className="text-base font-semibold text-(--text-primary)">{item.label}</h3>
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-(--text-muted)">Headline</label>
+                            <input
+                              className={inputCls}
+                              placeholder="Section headline"
+                              value={sec?.headline ?? ""}
+                              onChange={(e) => setSection(key, "headline", e.target.value)}
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-(--text-muted)">Bullet Points (one per line)</label>
+                            <textarea
+                              rows={9}
+                              className={`${inputCls} font-mono text-xs leading-relaxed`}
+                              placeholder="One point per line"
+                              value={(sec?.points ?? []).join("\n")}
+                              onChange={(e) => setSection(key, "points", e.target.value)}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <div className="pt-2 border-t border-(--text-primary)/10 flex items-center justify-end gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => openEditMemberModal(member)}
-                  className="p-1.5 rounded-lg hover:bg-(--text-primary)/10 text-(--text-muted) hover:text-(--text-primary) transition-colors"
-                  title="Edit member"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteMember(member)}
-                  className="p-1.5 rounded-lg hover:bg-rose-500/10 text-(--text-muted) hover:text-rose-600 transition-colors"
-                  title="Delete member"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
+              {/* Feature Matrix */}
+              {studioPanel === "features" && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-(--text-muted)">Platform capability rows on /docs</span>
+                    <AdminButton
+                      variant="outline"
+                      onClick={() =>
+                        setWork((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                tech_docs: {
+                                  ...prev.tech_docs,
+                                  feature_matrix: [
+                                    ...(prev.tech_docs.feature_matrix ?? []),
+                                    { name: "", status: "PLANNED", note: "" },
+                                  ],
+                                },
+                              }
+                            : prev
+                        )
+                      }
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Feature
+                    </AdminButton>
+                  </div>
+                  <div className="space-y-2.5">
+                    {features.map((f, i) => (
+                      <div key={i} className="grid grid-cols-12 gap-2.5 items-center">
+                        <input
+                          className={`${inputCls} col-span-4`}
+                          placeholder="Feature name"
+                          value={f.name}
+                          onChange={(e) =>
+                            setWork((prev) => {
+                              if (!prev) return prev;
+                              const rows = [...(prev.tech_docs.feature_matrix ?? [])];
+                              rows[i] = { ...rows[i], name: e.target.value };
+                              return { ...prev, tech_docs: { ...prev.tech_docs, feature_matrix: rows } };
+                            })
+                          }
+                        />
+                        <select
+                          className={`${inputCls} col-span-2`}
+                          value={f.status}
+                          onChange={(e) =>
+                            setWork((prev) => {
+                              if (!prev) return prev;
+                              const rows = [...(prev.tech_docs.feature_matrix ?? [])];
+                              rows[i] = { ...rows[i], status: e.target.value };
+                              return { ...prev, tech_docs: { ...prev.tech_docs, feature_matrix: rows } };
+                            })
+                          }
+                        >
+                          <option value="LIVE">LIVE</option>
+                          <option value="BETA">BETA</option>
+                          <option value="PLANNED">PLANNED</option>
+                        </select>
+                        <input
+                          className={`${inputCls} col-span-5`}
+                          placeholder="Note"
+                          value={f.note ?? ""}
+                          onChange={(e) =>
+                            setWork((prev) => {
+                              if (!prev) return prev;
+                              const rows = [...(prev.tech_docs.feature_matrix ?? [])];
+                              rows[i] = { ...rows[i], note: e.target.value };
+                              return { ...prev, tech_docs: { ...prev.tech_docs, feature_matrix: rows } };
+                            })
+                          }
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setWork((prev) => {
+                              if (!prev) return prev;
+                              const rows = [...(prev.tech_docs.feature_matrix ?? [])];
+                              rows.splice(i, 1);
+                              return { ...prev, tech_docs: { ...prev.tech_docs, feature_matrix: rows } };
+                            })
+                          }
+                          className="col-span-1 p-2 rounded-lg hover:bg-rose-500/10 text-(--text-muted) hover:text-rose-500 justify-self-center cursor-pointer"
+                          title="Remove feature"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-          {teamMembers.length === 0 && !loading && (
-            <div className="col-span-full py-10 text-center text-xs text-(--text-muted)">
-              No team members added yet — add real members so judges see the actual team on /docs.
-            </div>
+              {/* Roadmap */}
+              {studioPanel === "roadmap" && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {(
+                    [
+                      ["short_term", "Short term"],
+                      ["mid_term", "Mid term"],
+                      ["long_term", "Long term"],
+                    ] as const
+                  ).map(([field, label]) => (
+                    <div key={field} className="space-y-1.5">
+                      <label className="text-xs font-medium text-(--text-muted)">{label} (one per line)</label>
+                      <textarea
+                        rows={7}
+                        className={`${inputCls} font-mono text-xs leading-relaxed`}
+                        value={(work.roadmap?.[field] ?? []).join("\n")}
+                        onChange={(e) => setRoadmapField(field, e.target.value)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Changelog */}
+              {studioPanel === "changelog" && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-(--text-muted)">Release history shown on /docs</span>
+                    <AdminButton
+                      variant="outline"
+                      onClick={() =>
+                        setWork((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                changelog: [...(prev.changelog ?? []), { date: "", version: "", changes: [] }],
+                              }
+                            : prev
+                        )
+                      }
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Entry
+                    </AdminButton>
+                  </div>
+                  <div className="space-y-3">
+                    {changelog.map((entry, i) => (
+                      <div key={i} className="grid grid-cols-12 gap-2.5 items-start">
+                        <input
+                          className={`${inputCls} col-span-3`}
+                          placeholder="Version"
+                          value={entry.version ?? ""}
+                          onChange={(e) =>
+                            setWork((prev) => {
+                              if (!prev) return prev;
+                              const rows = [...(prev.changelog ?? [])];
+                              rows[i] = { ...rows[i], version: e.target.value };
+                              return { ...prev, changelog: rows };
+                            })
+                          }
+                        />
+                        <input
+                          className={`${inputCls} col-span-3`}
+                          placeholder="Date"
+                          value={entry.date ?? ""}
+                          onChange={(e) =>
+                            setWork((prev) => {
+                              if (!prev) return prev;
+                              const rows = [...(prev.changelog ?? [])];
+                              rows[i] = { ...rows[i], date: e.target.value };
+                              return { ...prev, changelog: rows };
+                            })
+                          }
+                        />
+                        <textarea
+                          rows={2}
+                          className={`${inputCls} col-span-5 font-mono text-xs`}
+                          placeholder="Changes, one per line"
+                          value={(entry.changes ?? []).join("\n")}
+                          onChange={(e) =>
+                            setWork((prev) => {
+                              if (!prev) return prev;
+                              const rows = [...(prev.changelog ?? [])];
+                              rows[i] = {
+                                ...rows[i],
+                                changes: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
+                              };
+                              return { ...prev, changelog: rows };
+                            })
+                          }
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setWork((prev) => {
+                              if (!prev) return prev;
+                              const rows = [...(prev.changelog ?? [])];
+                              rows.splice(i, 1);
+                              return { ...prev, changelog: rows };
+                            })
+                          }
+                          className="col-span-1 p-2 rounded-lg hover:bg-rose-500/10 text-(--text-muted) hover:text-rose-500 justify-self-center cursor-pointer"
+                          title="Remove entry"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           )}
+        </AdminCard>
+      )}
+
+      {/* ── TAB 3: Team & Versions ── */}
+      {activeTab === "team" && (
+        <div className="space-y-6">
+          {/* Team Showcase */}
+          <AdminCard className="p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-base font-semibold text-(--text-primary)">Team Members Showcase</h2>
+                <p className="text-xs text-(--text-muted) mt-0.5">
+                  Profiles displayed in the Pitch Deck &amp; Team section on /docs.
+                </p>
+              </div>
+              <AdminButton variant="solid" onClick={openAddMemberModal}>
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Team Member</span>
+              </AdminButton>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {teamMembers.map((member) => (
+                <div
+                  key={member.id}
+                  className="p-4 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8 flex flex-col justify-between space-y-3"
+                >
+                  <div className="space-y-3">
+                    <div className="w-16 h-16 mx-auto rounded-xl overflow-hidden border border-(--text-primary)/10 bg-(--bg-card) flex items-center justify-center">
+                      {member.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={member.image_url} alt={member.full_name} className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="font-semibold text-sm text-(--text-muted)">
+                          {member.full_name.slice(0, 2).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="text-center space-y-0.5">
+                      <div className="font-semibold text-sm text-(--text-primary) truncate">{member.full_name}</div>
+                      <div className="text-xs text-(--text-muted) truncate">{member.role}</div>
+                      {member.email && (
+                        <div className="text-xs text-(--text-muted) truncate">{member.email}</div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditMemberModal(member)}
+                      className="p-1.5 rounded-lg hover:bg-(--text-primary)/10 text-(--text-muted) hover:text-(--text-primary) transition-colors cursor-pointer"
+                      title="Edit member"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteMember(member)}
+                      className="p-1.5 rounded-lg hover:bg-rose-500/10 text-(--text-muted) hover:text-rose-500 transition-colors cursor-pointer"
+                      title="Delete member"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              {teamMembers.length === 0 && !loading && (
+                <div className="col-span-full py-10 text-center text-sm text-(--text-muted)">
+                  No team members added yet — add members so visitors see the team on /docs.
+                </div>
+              )}
+            </div>
+          </AdminCard>
+
+          {/* Version History */}
+          <AdminCard className="p-6 space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-(--text-primary) flex items-center gap-2">
+                <History className="w-4 h-4 text-(--text-muted)" />
+                Version History
+              </h2>
+              <p className="text-xs text-(--text-muted) mt-0.5">
+                Last 10 publishes. Restore rolls content back.
+              </p>
+            </div>
+            {versions.length === 0 ? (
+              <p className="text-sm text-(--text-muted) py-4 text-center">
+                No versions yet — publish something to create the first snapshot.
+              </p>
+            ) : (
+              <div className="divide-y divide-(--text-primary)/6">
+                {versions.map((v) => (
+                  <div
+                    key={v.index}
+                    className="py-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="text-sm">
+                      <span className="font-mono font-semibold text-(--text-primary)">v{v.index}</span>
+                      <span className="text-(--text-muted) ml-3 text-xs">
+                        {v.at ? new Date(v.at).toLocaleString() : "—"}
+                        {v.by ? ` · ${v.by}` : ""}
+                      </span>
+                    </div>
+                    <AdminButton variant="outline" onClick={() => handleRestoreVersion(v.index)}>
+                      Restore
+                    </AdminButton>
+                  </div>
+                ))}
+              </div>
+            )}
+          </AdminCard>
         </div>
-      </AdminCard>
+      )}
 
       {/* Team modal */}
       {isModalOpen && (
