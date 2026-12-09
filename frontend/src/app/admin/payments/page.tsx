@@ -10,7 +10,7 @@ import {
   approveAdminPayment,
   rejectAdminPayment,
   downloadAdminCsv,
-  AdminPaymentItem,
+  AdminPaymentRecord,
 } from "@/lib/apiServices";
 import { ReasonModal } from "../_components/modals";
 import {
@@ -36,7 +36,7 @@ export default function AdminPaymentsPage() {
   const [search, setSearch] = useState("");
   const [reconcilingId, setReconcilingId] = useState<string | number | null>(null);
   const [rejectingPaymentId, setRejectingPaymentId] = useState<string | number | null>(null);
-  const [selectedPayment, setSelectedPayment] = useState<AdminPaymentItem | null>(null);
+  const [selectedPayment, setSelectedPayment] = useState<AdminPaymentRecord | null>(null);
   const [exporting, setExporting] = useState(false);
 
   const applyFilter = async (status: string, query: string) => {
