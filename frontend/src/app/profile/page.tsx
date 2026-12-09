@@ -563,7 +563,7 @@ export default function ProfilePage() {
                   ? isBn ? "সিলমোহরকৃত চুক্তি" : "Sealed Contracts"
                   : isBn ? "সংরক্ষিত চুক্তি অডিট" : "Archived Audits"}
               </span>
-              <FileText className="w-4 h-4 text-sky-500" />
+              <FileText className="w-4 h-4 text-(--text-muted)" />
             </div>
             <div>
               <p className="text-2xl font-mono font-bold text-(--text-primary)">
@@ -622,13 +622,13 @@ export default function ProfilePage() {
                   : isBn ? "কপাইলট সেশন" : "Legal Sessions"}
               </span>
               {isSystemAdmin ? (
-                <Lock className="w-4 h-4 text-emerald-500" />
+                <Lock className="w-4 h-4 text-(--text-muted)" />
               ) : isLawyer ? (
-                <Inbox className="w-4 h-4 text-purple-500" />
+                <Inbox className="w-4 h-4 text-(--text-muted)" />
               ) : isPendingEnterpriseAdmin ? (
-                <Building2 className="w-4 h-4 text-purple-500" />
+                <Building2 className="w-4 h-4 text-(--text-muted)" />
               ) : (
-                <MessageSquare className="w-4 h-4 text-emerald-500" />
+                <MessageSquare className="w-4 h-4 text-(--text-muted)" />
               )}
             </div>
             <div>
@@ -973,9 +973,9 @@ export default function ProfilePage() {
             <span>{isBn ? "অ্যাকাউন্ট নিরাপত্তা ও সেটিংস" : "Account Security & Preferences"}</span>
           </h3>
 
-          <div className="divide-y" style={{ borderColor: "color-mix(in srgb, var(--text-primary) 8%, transparent)" }}>
+          <div className="space-y-4">
             {/* Change Password Row */}
-            <div className="py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-semibold text-(--text-primary) flex items-center gap-1.5">
                   <Key className="w-4 h-4 text-(--text-muted)" />
@@ -995,14 +995,14 @@ export default function ProfilePage() {
                   setConfirmPw("");
                   setIsPasswordModalOpen(true);
                 }}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-(--text-primary)/15 hover:bg-(--text-primary)/5 text-(--text-primary) transition-colors cursor-pointer shrink-0"
+                className="px-4 py-1.5 rounded-full text-xs font-semibold border border-(--text-primary)/15 hover:bg-(--text-primary)/5 text-(--text-primary) transition-colors cursor-pointer shrink-0"
               >
                 {isBn ? "পাসওয়ার্ড পরিবর্তন করুন →" : "Change Password →"}
               </button>
             </div>
 
             {/* App Settings Shortcut */}
-            <div className="py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-semibold text-(--text-primary)">
                   {isBn ? "অ্যাপ সেটিংস ও ভাষা" : "App Settings & System Preferences"}
@@ -1014,15 +1014,15 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => router.push("/settings")}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-(--text-primary)/15 hover:bg-(--text-primary)/5 text-(--text-primary) transition-colors cursor-pointer shrink-0"
+                className="px-4 py-1.5 rounded-full text-xs font-semibold border border-(--text-primary)/15 hover:bg-(--text-primary)/5 text-(--text-primary) transition-colors cursor-pointer shrink-0"
               >
                 {isBn ? "সেটিংসে যান →" : "Open Settings →"}
               </button>
             </div>
 
             {/* PII Masking Note */}
-            <div className="py-3.5 flex items-center gap-3 text-xs text-(--text-muted)">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+            <div className="pt-2 flex items-center gap-2.5 text-xs text-(--text-muted)">
+              <ShieldCheck className="w-4 h-4 text-(--text-muted) shrink-0" />
               <span>
                 {isBn
                   ? "আপনার সমস্ত সংবেদনশীল ডেটা (NID, মোবাইল ও আর্থিক শর্ত) ব্রাউজারেই PII মাস্কড হয়ে ক্লাউডে সংরক্ষিত হয়।"
