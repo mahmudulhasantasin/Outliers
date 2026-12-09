@@ -115,7 +115,7 @@ export default function AdminShell({
     <button
       type="button"
       onClick={() => { setCmdQuery(""); setCmdOpen(true); }}
-      className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-mono border border-(--text-primary)/15 bg-(--bg-card) hover:bg-(--bg-surface) text-(--text-muted) hover:text-(--text-primary) transition-colors cursor-pointer shadow-xs"
+      className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-sans border border-(--text-primary)/15 bg-(--bg-card) hover:bg-(--bg-surface) text-(--text-muted) hover:text-(--text-primary) transition-colors cursor-pointer shadow-xs"
       title="Quick jump (Ctrl+K)"
     >
       <Search className="w-3.5 h-3.5" />
@@ -161,14 +161,14 @@ export default function AdminShell({
           return (
             <React.Fragment key={item.href}>
               {showSectionHeader && (
-                <p className={`px-3 text-[9px] font-mono uppercase tracking-widest text-(--text-muted) opacity-65 ${idx > 0 ? "pt-3 pb-1" : "pb-1"}`}>
+                <p className={`px-3 text-[11px] font-sans font-semibold uppercase tracking-wider text-(--text-muted) opacity-70 ${idx > 0 ? "pt-4 pb-1.5" : "pb-1.5"}`}>
                   {item.section}
                 </p>
               )}
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-(--text-primary) ${
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-sans font-medium transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-(--text-primary) ${
                   active
                     ? "bg-emerald-500/12 text-emerald-900 dark:text-emerald-300 border border-emerald-500/25 shadow-2xs"
                     : "text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 border border-transparent"
@@ -197,20 +197,20 @@ export default function AdminShell({
       <div className="px-3 pb-3 pt-2.5 border-t border-(--text-primary)/10 space-y-0.5">
         <Link
           href="/settings"
-          className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-sans font-medium text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer"
         >
           <Settings className="w-3.5 h-3.5 shrink-0" />
           <span className="flex-1">Settings</span>
         </Link>
         <Link
           href="/profile"
-          className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-sans font-medium text-(--text-muted) hover:text-(--text-primary) hover:bg-(--text-primary)/5 transition-colors cursor-pointer"
         >
           <User className="w-3.5 h-3.5 shrink-0" />
           <span className="flex-1 truncate">Profile</span>
         </Link>
         {footerEmail && (
-          <p className="px-3 pt-1.5 text-[9px] font-mono text-(--text-muted) truncate opacity-75">{footerEmail}</p>
+          <p className="px-3 pt-1.5 text-xs font-sans text-(--text-muted) truncate opacity-80">{footerEmail}</p>
         )}
       </div>
     </div>
