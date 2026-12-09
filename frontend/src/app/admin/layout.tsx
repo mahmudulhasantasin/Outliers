@@ -57,15 +57,15 @@ function ShellContent({ children, email }: { children: React.ReactNode; email?: 
       footerEmail={email || "admin@contractmind"}
     >
       {(totalPendingActions > 0 || loadError) && (
-        <div className="mb-4 flex items-center gap-2 text-[11px] font-bold text-(--status-risk-med)">
+        <div className="mb-4 flex items-center gap-2 text-xs font-medium text-(--text-muted)">
           {totalPendingActions > 0 && (
             <>
-              <span className="w-1.5 h-1.5 rounded-full bg-(--status-risk-med) animate-pulse" />
-              <span>{totalPendingActions} {isBn ? "টি অ্যাকশন অপেক্ষমান" : "pending actions"}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-(--status-risk-med)" />
+              <span className="text-(--text-primary)">{totalPendingActions} {isBn ? "টি অ্যাকশন অপেক্ষমান" : "pending actions"}</span>
             </>
           )}
           {loadError && (
-            <span className="font-normal text-(--text-muted)">
+            <span>
               · {isBn ? "কিছু ডাটা লোড ব্যর্থ — রিফ্রেশ করুন" : "some data failed to load — refresh"}
             </span>
           )}

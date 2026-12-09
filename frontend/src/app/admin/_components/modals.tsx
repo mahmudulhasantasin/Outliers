@@ -205,7 +205,7 @@ export function AdjustCreditsModal({ target, onClose, onSaved }: {
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[10px] font-mono font-bold text-(--text-muted) uppercase tracking-wider">
+          <label className="block text-xs font-medium text-(--text-muted)">
             {isBn ? "ক্রেডিট ডেল্টা (+ যোগ / - বাদ)" : "Credit Delta (+ add / − deduct)"}
           </label>
           <input
@@ -224,7 +224,7 @@ export function AdjustCreditsModal({ target, onClose, onSaved }: {
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[10px] font-mono font-bold text-(--text-muted) uppercase tracking-wider">
+          <label className="block text-xs font-medium text-(--text-muted)">
             {isBn ? "অডিট কারণ (আবশ্যক)" : "Audit Reason (required)"}
           </label>
           <textarea
@@ -427,7 +427,7 @@ export function UserDetailModal({ userId, onClose, onAdjustCredits, onStatusChan
               <InitialAvatar name={detail.full_name} size={56} />
             )}
             <div className="flex-1 min-w-0">
-              <h4 className="text-base font-serif font-bold text-(--text-primary) truncate">{detail.full_name}</h4>
+              <h4 className="text-base font-sans font-semibold text-(--text-primary) truncate">{detail.full_name}</h4>
               <p className="text-xs text-(--text-muted) truncate">{detail.email}</p>
               <div className="flex items-center gap-2 mt-1.5">
                 <RoleBadge role={detail.role} />
@@ -468,8 +468,8 @@ export function UserDetailModal({ userId, onClose, onAdjustCredits, onStatusChan
               { label: "Phone", value: detail.phone || "—" },
             ].map((s) => (
               <div key={s.label} className="p-3 rounded-xl bg-(--bg-surface) border border-(--text-primary)/8 text-center">
-                <p className="text-[9px] font-mono uppercase tracking-widest text-(--text-muted) mb-1">{s.label}</p>
-                <p className={`text-sm font-bold text-(--text-primary) ${s.mono ? "font-mono tabular-nums" : ""}`}>{s.value}</p>
+                <p className="text-[11px] font-sans font-medium text-(--text-muted) mb-1">{s.label}</p>
+                <p className={`text-sm font-semibold text-(--text-primary) ${s.mono ? "font-mono tabular-nums" : ""}`}>{s.value}</p>
               </div>
             ))}
           </div>
