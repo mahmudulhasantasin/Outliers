@@ -5,6 +5,7 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import AppShell from "@/components/layout/AppShell";
+import LawyerEarningsHub from "@/components/lawyer/LawyerEarningsHub";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useNotification } from "@/context/NotificationContext";
@@ -165,6 +166,7 @@ function PricingContent() {
       user?.enterpriseProfile?.memberApprovalStatus === "PENDING");
   const isEnterpriseMember = userRole === "ENTERPRISE_MEMBER";
   const isEnterpriseAdmin = userRole === "ENTERPRISE_ADMIN";
+  const isLawyer = userRole === "LAWYER";
 
   useEffect(() => {
     if (authLoading || !user) return;
@@ -693,7 +695,12 @@ function PricingContent() {
           )}
         </div>
 
-        {/* Gateway Missing Credentials Notice */}
+        {/* Lawyer Earnings & Multi-Channel Payouts */}
+        {isLawyer && (
+          <div className="space-y-4">
+            <LawyerEarningsHub />
+          </div>
+        )}
         {!loading && gatewayConfig && !gatewayConfig.sslcommerz_configured && (
           <div className="minimal-card p-5 border-l-4 border-amber-500 flex items-start gap-3.5 bg-amber-500/10">
             <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />

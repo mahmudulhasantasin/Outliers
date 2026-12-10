@@ -433,51 +433,17 @@ export default function LawyerArchivePage() {
         {/* Header */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 font-sans">
           <div>
-            <p className="text-[11px] uppercase tracking-wider font-medium text-[var(--text-muted)] mb-1">
-              {isBn ? "ভেরিফাইড ও পে-আউট ড্যাশবোর্ড" : "Verification & Payout Hub"}
+            <p className="text-xs uppercase tracking-wider font-medium text-[var(--text-muted)] mb-1">
+              {isBn ? "আইনজীবী আর্কাইভ" : "Verification Archive"}
             </p>
             <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-[var(--text-primary)]">
-              {activeTab === "archive"
-                ? isBn ? "আর্কাইভকৃত চুক্তিপত্র ও সিলমোহর" : "Archived & Sealed Contracts"
-                : isBn ? "উপার্জন ও bKash পে-আউট" : "Earnings & bKash Payouts"}
+              {isBn ? "আর্কাইভকৃত চুক্তিপত্র ও সিলমোহর" : "Archived & Sealed Contracts"}
             </h1>
             <p className="text-xs sm:text-[13px] text-[var(--text-muted)] mt-1 max-w-xl leading-relaxed">
-              {activeTab === "archive"
-                ? isBn
-                  ? "আপনার দ্বারা পূর্বে যাচাই ও আইনগতভাবে সিলমোহর দেওয়া সম্পন্ন চুক্তিপত্রের রেকর্ড ও মার্কডাউন অডিট।"
-                  : "Completed records of contracts vetted, redlined, and digitally sealed under Bangladesh Law."
-                : isBn
-                  ? "আইনি পর্যালোচনার বিপরীতে অর্জিত ক্রেডিট ও বিকাশ অ্যাকাউন্টে সরাসরি উত্তোলনের আবেদন।"
-                  : "Track review earnings, pending balances, and request instant bKash withdrawals."}
+              {isBn
+                ? "আপনার দ্বারা পূর্বে যাচাই ও আইনগতভাবে সিলমোহর দেওয়া সম্পন্ন চুক্তিপত্রের রেকর্ড ও মার্কডাউন অডিট।"
+                : "Completed records of contracts vetted, redlined, and digitally sealed under Bangladesh Law."}
             </p>
-          </div>
-
-          {/* Navigation Pill Tabs */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--bg-surface)] self-start md:self-auto">
-            <button
-              type="button"
-              onClick={() => setActiveTab("archive")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === "archive"
-                  ? "bg-[var(--accent-solid)] text-[var(--accent-contrast)] shadow-xs"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <FileCheck className="w-3.5 h-3.5" />
-              <span>{isBn ? "সিলমোহরকৃত আর্কাইভ" : "Sealed Archive"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("earnings")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === "earnings"
-                  ? "bg-[var(--accent-solid)] text-[var(--accent-contrast)] shadow-xs"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <Coins className="w-3.5 h-3.5" />
-              <span>{isBn ? "উপার্জন ও পে-আউট" : "Earnings & Payout"}</span>
-            </button>
           </div>
         </div>
 
