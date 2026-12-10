@@ -91,6 +91,7 @@ interface PendingContract {
   fileSizeMb?: number;
   fileMimeType?: string;
   filePath?: string;
+  payoutBdt?: number;
 }
 
 const LiveTimer = ({ deadline }: { deadline?: string }) => {
@@ -196,7 +197,7 @@ export default function LawyerPendingPage() {
   const [isSavingDraft, setIsSavingDraft] = useState<boolean>(false);
 
   const loadQueueAndTasks = useCallback(async () => {
-    if (!user || user.role !== "lawyer" || !isVerified) return;
+    if (!user || String(user.role || "").toLowerCase() !== "lawyer" || !isVerified) return;
     try {
       const [queueRes, activeRes] = await Promise.allSettled([
         getLawyerQueue(),
@@ -204,26 +205,30 @@ export default function LawyerPendingPage() {
       ]);
 
       if (queueRes.status === "fulfilled" && Array.isArray(queueRes.value)) {
-        const mappedQueue: PendingContract[] = queueRes.value.map((item) => ({
-          id: String(item.memo_id),
-          clientName: "Enterprise Client",
-          clientPhone: "+880 1700-000000",
-          titleEn: item.contract_title || item.file_name || "Commercial Contract",
-          titleBn: item.contract_title || item.file_name || "বাণিজ্যিক চুক্তিপত্র",
-          submittedAtEn: item.offered_at ? new Date(item.offered_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Just now",
-          submittedAtBn: item.offered_at ? new Date(item.offered_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "এইমাত্র",
-          statuteEn: "Bangladesh Law Audit Queue · ৳1,000 Payout",
-          statuteBn: "বাংলাদেশ আইন অডিট কিউ · ৳১,০০০ ফি",
-          riskCount: item.risk_score ? Math.round(item.risk_score / 25) : 3,
-          priority: item.priority === "URGENT" || item.priority === "HIGH" ? "high" : "normal",
-          contractId: String(item.contract_id || item.memo_id),
-          submitDeadline: item.offer_expires_at,
-          clauses: (item.clauses_analysis as EditableClause[]) || [],
-          originalFilename: item.original_filename || item.file_name || item.contract_title,
-          fileSizeMb: item.file_size_mb,
-          fileMimeType: item.file_mime_type,
-          filePath: item.file_path,
-        }));
+        const mappedQueue: PendingContract[] = queueRes.value.map((item) => {
+          const payout = Number(item.payout_bdt ?? 1000);
+          return {
+            id: String(item.memo_id),
+            clientName: "Enterprise Client",
+            clientPhone: "+880 1700-000000",
+            titleEn: item.contract_title || item.file_name || "Commercial Contract",
+            titleBn: item.contract_title || item.file_name || "বাণিজ্যিক চুক্তিপত্র",
+            submittedAtEn: item.offered_at ? new Date(item.offered_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Just now",
+            submittedAtBn: item.offered_at ? new Date(item.offered_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "এইমাত্র",
+            statuteEn: `Bangladesh Law Audit Queue · ৳${payout.toLocaleString()} Payout`,
+            statuteBn: `বাংলাদেশ আইন অডিট কিউ · ৳${payout.toLocaleString()} ফি`,
+            riskCount: item.risk_score ? Math.round(item.risk_score / 25) : 3,
+            priority: item.priority === "URGENT" || item.priority === "HIGH" ? "high" : "normal",
+            contractId: String(item.contract_id || item.memo_id),
+            submitDeadline: item.offer_expires_at,
+            clauses: (item.clauses_analysis as EditableClause[]) || [],
+            originalFilename: item.original_filename || item.file_name || item.contract_title,
+            fileSizeMb: item.file_size_mb,
+            fileMimeType: item.file_mime_type,
+            filePath: item.file_path,
+            payoutBdt: payout,
+          };
+        });
         setPendingList(mappedQueue);
       }
 
@@ -528,8 +533,14 @@ export default function LawyerPendingPage() {
       await declineOffer(id, reason);
       setPendingList((prev) => prev.filter((p) => p.id !== id));
       toast.info(isBn ? "অফার প্রত্যাখ্যান করা হয়েছে।" : "Offer declined and re-queued.");
-    } catch {
-      setPendingList((prev) => prev.filter((p) => p.id !== id));
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : isBn
+          ? "অফার প্রত্যাখ্যান করা যায়নি।"
+          : "Failed to decline offer."
+      );
     }
   };
 
@@ -1093,7 +1104,7 @@ export default function LawyerPendingPage() {
                           </td>
 
                           <td className="px-6 py-4 text-right font-mono font-semibold text-(--text-primary) whitespace-nowrap">
-                            ৳1,000
+                            ৳{(contract.payoutBdt ?? 1000).toLocaleString()}
                           </td>
 
                           <td className="px-6 py-4 text-right whitespace-nowrap">

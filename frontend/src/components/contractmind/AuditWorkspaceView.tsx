@@ -52,8 +52,9 @@ export default function AuditWorkspaceView({
   onRequireAuth,
 }: AuditWorkspaceViewProps) {
   const router = useRouter();
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { toast } = useNotification();
+  const isLawyerViewer = String(user?.role || "").toLowerCase() === "lawyer";
 
   const [sourceOpen, setSourceOpen] = useState(false);
   const [activeSourcePage, setActiveSourcePage] = useState<number>(1);
@@ -376,7 +377,7 @@ export default function AuditWorkspaceView({
                 <span>{isBn ? "রেডলাইন (.docx)" : "Redline (.docx)"}</span>
               </button>
 
-              {effectiveHitlStatus === "NOT_REQUESTED" && !dispatchedLawyerName && (
+              {effectiveHitlStatus === "NOT_REQUESTED" && !dispatchedLawyerName && !isLawyerViewer && (
                 <button
                   type="button"
                   onClick={() => {
@@ -508,7 +509,7 @@ export default function AuditWorkspaceView({
             onOpenSourcePage={hasSourcePages ? handleOpenSourcePage : undefined}
           />
 
-          {!readOnly && (
+          {!readOnly && (isLawyerViewer ? effectiveHitlStatus !== "NOT_REQUESTED" : true) && (
             <div
               id="advocate-signoff"
               className="p-4 sm:p-6 rounded-2xl border border-(--text-primary)/12 bg-(--bg-card) shadow-xs scroll-mt-24 print:hidden"
@@ -568,6 +569,20 @@ export default function AuditWorkspaceView({
                           {dispatchedLawyerName || result.lawyer_name}
                         </p>
                       )}
+                      {effectiveHitlStatus === "COMPLETED" && result.lawyer_notes && (
+                        <p className="text-xs text-(--text-primary) mt-2 p-2.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/10 italic">
+                          &ldquo;{result.lawyer_notes}&rdquo;
+                        </p>
+                      )}
+                      {effectiveHitlStatus === "COMPLETED" && (result.lawyer_signature || result.lawyer_verified_at) && (
+                        <p className="text-[11px] font-mono text-(--text-muted) mt-1.5">
+                          {result.lawyer_signature ? `Seal: ${result.lawyer_signature}` : ""}
+                          {result.lawyer_signature && result.lawyer_verified_at ? " · " : ""}
+                          {result.lawyer_verified_at
+                            ? `Verified: ${new Date(result.lawyer_verified_at).toLocaleString()}`
+                            : ""}
+                        </p>
+                      )}
                       <p className="text-xs text-(--text-muted) mt-0.5">
                         {isBn
                           ? "আইনজীবীর পর্যালোচনার অগ্রগতি আর্কাইভ পেজে দেখতে পারবেন।"
@@ -577,7 +592,7 @@ export default function AuditWorkspaceView({
                   </div>
                   <button
                     type="button"
-                    onClick={() => router.push("/archive")}
+                    onClick={() => router.push(isLawyerViewer ? "/lawyer/archive" : "/archive")}
                     className="px-4 py-2 rounded-xl border border-(--text-primary)/15 text-xs font-semibold text-(--text-primary) hover:bg-(--text-primary)/5 cursor-pointer shrink-0"
                   >
                     {isBn ? "আর্কাইভে দেখুন →" : "View in Archive →"}

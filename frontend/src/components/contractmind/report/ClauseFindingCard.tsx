@@ -272,7 +272,7 @@ export default function ClauseFindingCard({
               <p
                 className={`${
                   showStatuteText ? "block" : "hidden print:block"
-                } mt-2 text-[11.5px] leading-relaxed text-(--text-primary)/85 bg-(--bg-card) p-3 rounded-lg border border-(--text-primary)/8 font-sans print:bg-neutral-50 print:text-neutral-900 print:border-neutral-300`}
+                } mt-2 text-[11.5px] leading-relaxed whitespace-pre-line max-h-80 overflow-y-auto print:max-h-none print:overflow-visible text-(--text-primary)/85 bg-(--bg-card) p-3 rounded-lg border border-(--text-primary)/8 font-sans print:bg-neutral-50 print:text-neutral-900 print:border-neutral-300`}
               >
                 {statuteText}
               </p>
