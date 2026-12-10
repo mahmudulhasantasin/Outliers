@@ -53,6 +53,40 @@ function normalizeRiskLevel(raw?: string): string {
   return s || "MODERATE";
 }
 
+function AutoResizeTextarea({
+  value,
+  onChange,
+  placeholder,
+  minRows = 2,
+  className = "",
+}: {
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  placeholder?: string;
+  minRows?: number;
+  className?: string;
+}) {
+  const ref = React.useRef<HTMLTextAreaElement>(null);
+
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      rows={minRows}
+      className={`w-full text-sm leading-relaxed p-3.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:border-(--text-primary)/35 focus:ring-1 focus:ring-(--text-primary)/20 transition-colors resize-none overflow-hidden ${className}`}
+    />
+  );
+}
+
 export default function DedicatedLawyerReviewPage() {
   const params = useParams();
   const router = useRouter();
@@ -473,30 +507,28 @@ export default function DedicatedLawyerReviewPage() {
                         )}
 
                         <div>
-                          <label className="text-[10px] font-mono uppercase text-(--text-muted) block mb-1">
+                          <label className="text-xs font-medium text-(--text-muted) block mb-1.5">
                             {isBn ? "আইনি ব্যাখ্যা" : "Legal Explanation"}
                           </label>
-                          <textarea
+                          <AutoResizeTextarea
                             value={clause.legal_explanation || ""}
                             onChange={(e) =>
                               handleClauseChange(idx, "legal_explanation", e.target.value)
                             }
-                            rows={2}
-                            className="w-full text-xs p-2.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                            minRows={2}
                           />
                         </div>
 
                         <div>
-                          <label className="text-[10px] font-mono uppercase text-(--text-muted) block mb-1">
+                          <label className="text-xs font-medium text-(--text-muted) block mb-1.5">
                             {isBn ? "সংশোধিত প্রস্তাবিত ধারা" : "Proposed Safe Redline"}
                           </label>
-                          <textarea
+                          <AutoResizeTextarea
                             value={clause.proposed_safe_redline || ""}
                             onChange={(e) =>
                               handleClauseChange(idx, "proposed_safe_redline", e.target.value)
                             }
-                            rows={3}
-                            className="w-full text-xs p-2.5 rounded-xl bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
+                            minRows={2}
                           />
                         </div>
                       </div>
@@ -605,16 +637,15 @@ export default function DedicatedLawyerReviewPage() {
                       <label className="text-xs font-semibold text-(--text-primary) block mb-1.5">
                         {isBn ? "আইনজীবীর চূড়ান্ত পর্যবেক্ষণ / নোট" : "Advocate Review Notes"}
                       </label>
-                      <textarea
+                      <AutoResizeTextarea
                         value={advocateNotes}
                         onChange={(e) => setAdvocateNotes(e.target.value)}
-                        rows={4}
+                        minRows={4}
                         placeholder={
                           isBn
                             ? "চুক্তির প্রধান সংশোধন ও আইনি পরামর্শ লিখুন..."
                             : "Summarize statutory verification notes and execution advice..."
                         }
-                        className="w-full text-xs p-3 rounded-xl bg-(--bg-surface) border border-(--text-primary)/12 text-(--text-primary)"
                       />
                     </div>
 
