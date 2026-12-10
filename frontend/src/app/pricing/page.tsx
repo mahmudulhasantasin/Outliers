@@ -1296,8 +1296,8 @@ function PricingContent() {
               </div>
             )}
 
-            {/* Status Filter Pills */}
-            <div className="flex flex-wrap gap-2">
+            {/* Status Filter Bar */}
+            <div className="inline-flex flex-wrap gap-1 rounded-xl border border-black/10 dark:border-white/10 bg-[var(--bg-card)] p-1">
               {["ALL", "APPROVED", "PENDING", "FAILED", "CANCELLED"].map((st) => (
                 <button
                   key={st}
@@ -1305,10 +1305,10 @@ function PricingContent() {
                     setHistoryFilter(st);
                     setShowAllHistory(false);
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
                     historyFilter === st
                       ? "bg-[var(--accent-solid)] text-[var(--accent-contrast)]"
-                      : "minimal-surface text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {st}
@@ -1336,13 +1336,13 @@ function PricingContent() {
                         className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                       >
                         <div className="space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
                               {p.reference_code}
                             </span>
                             <StatusBadge status={statusUpper} isBn={isBn} />
                             {p.card_type && (
-                              <span className="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 text-[10px] font-semibold">
+                              <span className="text-xs text-[var(--text-muted)]">
                                 {p.card_type}
                                 {p.card_issuer ? ` · ${p.card_issuer}` : ""}
                               </span>
@@ -1351,12 +1351,12 @@ function PricingContent() {
 
                           <p className="text-sm font-semibold text-[var(--text-primary)]">
                             {p.package_name || "Credit Package"} — ৳{p.amount_bdt.toLocaleString()}{" "}
-                            <span className="text-emerald-600 dark:text-emerald-400">
+                            <span className="text-[var(--text-muted)] font-normal">
                               (+{p.total_credits.toLocaleString()} credits)
                             </span>
                           </p>
 
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--text-muted)]">
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
                             <span>{formatDate(p.created_at, isBn)}</span>
                             {p.val_id && (
                               <button
@@ -1384,7 +1384,7 @@ function PricingContent() {
                             <button
                               onClick={() => handleVerifyOrder(p.id)}
                               disabled={verifyingId === p.id}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-90 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
                             >
                               {verifyingId === p.id ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
