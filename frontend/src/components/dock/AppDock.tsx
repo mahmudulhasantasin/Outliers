@@ -49,9 +49,9 @@ export default function AppDock() {
     },
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,
-      label: isBn ? "ওয়ালেট" : "Wallet",
-      isActive: pathname === "/wallet" || pathname === "/pricing",
-      onClick: () => router.push("/wallet"),
+      label: isBn ? "ক্রেডিট" : "Credits",
+      isActive: pathname === "/credits" || pathname === "/pricing",
+      onClick: () => router.push("/credits"),
     },
     {
       icon: <Settings className="w-5 h-5" />,
@@ -72,8 +72,8 @@ export default function AppDock() {
     {
       icon: <Inbox className="w-5 h-5 stroke-[2.4]" />,
       label: isBn ? "পেন্ডিং চুক্তি রিভিউ" : "Pending Contracts",
-      isActive: pathname === "/lawyer/pending",
-      onClick: () => router.push("/lawyer/pending"),
+      isActive: pathname === "/pending" || pathname === "/lawyer/pending",
+      onClick: () => router.push("/pending"),
     },
     {
       icon: <Bot className="w-5 h-5 stroke-[2.4]" />,
@@ -89,9 +89,9 @@ export default function AppDock() {
     },
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,
-      label: isBn ? "ওয়ালেট" : "Wallet",
-      isActive: pathname === "/wallet" || pathname === "/pricing",
-      onClick: () => router.push("/wallet"),
+      label: isBn ? "ক্রেডিট" : "Credits",
+      isActive: pathname === "/credits" || pathname === "/pricing",
+      onClick: () => router.push("/credits"),
     },
     {
       icon: <Settings className="w-5 h-5" />,
@@ -135,9 +135,9 @@ export default function AppDock() {
     },
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,
-      label: isBn ? "ওয়ালেট" : "Wallet",
-      isActive: pathname === "/wallet" || pathname === "/pricing",
-      onClick: () => router.push("/wallet"),
+      label: isBn ? "ক্রেডিট" : "Credits",
+      isActive: pathname === "/credits" || pathname === "/pricing",
+      onClick: () => router.push("/credits"),
     },
     {
       icon: <Settings className="w-5 h-5" />,
@@ -242,8 +242,8 @@ export default function AppDock() {
     {
       icon: <Inbox className="w-5 h-5 stroke-[2.4]" />,
       label: isBn ? "আইনজীবী ভেরিফিকেশন স্ট্যাটাস" : "Lawyer Verification",
-      isActive: pathname.startsWith("/lawyer/pending"),
-      onClick: () => router.push("/lawyer/pending"),
+      isActive: pathname.startsWith("/pending") || pathname.startsWith("/lawyer/pending"),
+      onClick: () => router.push("/pending"),
     },
     {
       icon: <Settings className="w-5 h-5" />,
