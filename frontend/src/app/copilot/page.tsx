@@ -1444,7 +1444,9 @@ export default function CopilotPage() {
                   />
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-6 text-(--text-primary)">
-                  {isBn ? "আইনি কোপাইলট" : "Legal Copilot"}
+                  {isLawyer
+                    ? (isBn ? "লিগ্যাল রিসার্চ" : "Legal Research")
+                    : (isBn ? "আইনি কোপাইলট" : "Legal Copilot")}
                 </h1>
 
                 {!turnLimitReached && (
@@ -1497,7 +1499,9 @@ export default function CopilotPage() {
                           : "Enable Live Voice Mode"
                       }
                       placeholder={
-                        isBn ? "যেকোনো আইনি প্রশ্ন করুন..." : "Ask Legal Copilot"
+                        isLawyer
+                    ? (isBn ? "যেকোনো আইনি গবেষণা প্রশ্ন করুন..." : "Ask Legal Research")
+                    : (isBn ? "যেকোনো আইনি প্রশ্ন করুন..." : "Ask Legal Copilot")
                       }
                       className="mx-auto"
                     />
@@ -1913,7 +1917,9 @@ export default function CopilotPage() {
                   isBn ? "আইনি উত্তর তৈরি হচ্ছে…" : "Preparing legal response…"
                 }
                 placeholder={
-                  isBn ? "যেকোনো আইনি প্রশ্ন করুন..." : "Ask Legal Copilot"
+                  isLawyer
+                    ? (isBn ? "যেকোনো আইনি গবেষণা প্রশ্ন করুন..." : "Ask Legal Research")
+                    : (isBn ? "যেকোনো আইনি প্রশ্ন করুন..." : "Ask Legal Copilot")
                 }
                 className="mx-auto"
               />
