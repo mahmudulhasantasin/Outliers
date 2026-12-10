@@ -23,6 +23,7 @@ import {
   ChevronUp
 } from "lucide-react";
 import ReportDocument from "@/components/contractmind/report/ReportDocument";
+import LawyerArchivePage from "../lawyer/archive/page";
 
 interface ArchivedRecord {
   id: string;
@@ -78,13 +79,11 @@ export default function ArchivePage() {
     if (isPendingEnterpriseAdmin) {
       router.replace("/enterprise/pending");
     } else if (isPendingLawyer) {
-      router.replace("/lawyer/pending");
+      router.replace("/pending");
     } else if (isPendingMember) {
       router.replace("/enterprise/member");
-    } else if (userRole === "LAWYER") {
-      router.replace("/lawyer/archive");
     }
-  }, [user, isPendingEnterpriseAdmin, isPendingLawyer, isPendingMember, userRole, router]);
+  }, [user, isPendingEnterpriseAdmin, isPendingLawyer, isPendingMember, router]);
 
   const [records, setRecords] = useState<ArchivedRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -515,15 +514,11 @@ export default function ArchivePage() {
 
   const printTargetRecord = printRecord || previewRecord;
 
-  if (String(user?.role).toUpperCase() === "LAWYER") {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-(--bg-primary)">
-        <div className="w-8 h-8 border-2 border-(--text-primary) border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+  if (userRole === "LAWYER" && !isPendingLawyer) {
+    return <LawyerArchivePage />;
   }
 
-  if (isPendingEnterpriseAdmin || isPendingLawyer || isPendingMember || userRole === "LAWYER") {
+  if (isPendingEnterpriseAdmin || isPendingLawyer || isPendingMember) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-(--bg-primary)">
         <div className="w-8 h-8 border-2 border-(--text-primary) border-t-transparent rounded-full animate-spin" />

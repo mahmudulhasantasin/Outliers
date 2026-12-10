@@ -19,7 +19,7 @@ export default function DemoLawyerPage() {
       try {
         await loginAsDemoRole("lawyer");
         if (mounted) {
-          router.replace("/lawyer/pending");
+          router.replace("/pending");
         }
       } catch (err) {
         if (mounted) {

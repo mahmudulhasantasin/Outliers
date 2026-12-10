@@ -56,7 +56,7 @@ export default function EnterpriseAdminLayout({ children }: { children: React.Re
   useEffect(() => {
     if (authLoading) return;
     if (!user) { router.replace("/login"); return; }
-    if (roleUpper === "LAWYER") { router.replace("/lawyer/pending"); return; }
+    if (roleUpper === "LAWYER") { router.replace("/pending"); return; }
     if (user?.enterpriseProfile?.verificationStatus === "pending") { router.replace("/enterprise/pending"); return; }
     if (!isAllowed) router.replace("/dashboard");
   }, [user, authLoading, roleUpper, isAllowed, router]);

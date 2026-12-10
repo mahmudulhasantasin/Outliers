@@ -84,8 +84,8 @@ export default function AppDock() {
     {
       icon: <Archive className="w-5 h-5 stroke-[2.4]" />,
       label: isBn ? "আর্কাইভ চুক্তি" : "Archive Contracts",
-      isActive: pathname === "/lawyer/archive",
-      onClick: () => router.push("/lawyer/archive"),
+      isActive: pathname === "/archive" || pathname === "/lawyer/archive",
+      onClick: () => router.push("/archive"),
     },
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,

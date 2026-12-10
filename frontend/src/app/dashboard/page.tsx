@@ -36,7 +36,7 @@ export default function DashboardPage() {
     if (isPendingEnterprise) {
       router.replace("/enterprise/pending");
     } else if (isPendingLawyer) {
-      router.replace("/lawyer/pending");
+      router.replace("/pending");
     } else if (isPendingMember) {
       router.replace("/enterprise/member");
     } else if (userRole === "ADMIN") {
@@ -47,7 +47,7 @@ export default function DashboardPage() {
     ) {
       router.replace("/enterprise/admin");
     } else if (userRole === "LAWYER" && lawyerStatus === "verified") {
-      router.replace("/lawyer/pending");
+      router.replace("/pending");
     } else if (userRole === "ENTERPRISE_MEMBER") {
       router.replace("/enterprise/member");
     } else {

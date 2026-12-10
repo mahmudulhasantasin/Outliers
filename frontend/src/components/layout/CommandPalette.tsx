@@ -62,7 +62,7 @@ const ROUTES: PaletteRoute[] = [
     icon: CreditCard,
   },
   {
-    href: "/lawyer/pending",
+    href: "/pending",
     labelEn: "Advocate Review Queue",
     labelBn: "আইনজীবী রিভিউ কিউ",
     hintEn: "Pending offers & active reviews",
@@ -71,7 +71,7 @@ const ROUTES: PaletteRoute[] = [
     roles: ["LAWYER"],
   },
   {
-    href: "/lawyer/archive",
+    href: "/archive",
     labelEn: "Advocate Archive & Payouts",
     labelBn: "আইনজীবী আর্কাইভ ও আয়",
     hintEn: "Completed reviews & earnings",

@@ -488,110 +488,100 @@ export default function LawyerArchivePage() {
             {activeTab === "archive" && (
           <div>
             {/* Search */}
-            <div className="relative mb-6">
+            <div className="relative mb-5">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={isBn ? "আর্কাইভ চুক্তি খুঁজুন..." : "Search archived contracts..."}
-                className={`w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border outline-none transition-colors ${borderClass} focus:border-[var(--text-primary)]/40 bg-[var(--bg-card)] text-[var(--text-primary)]`}
+                className={`w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border outline-none transition-colors ${borderClass} focus:border-[var(--text-primary)]/30 bg-[var(--bg-card)] text-[var(--text-primary)]`}
               />
             </div>
 
-        {/* List */}
-        <div className="space-y-3">
-          {filtered.map((item) => (
-            <div
-              key={item.id}
-              className={`p-5 rounded-2xl border ${borderClass} bg-[var(--bg-card)] flex flex-col md:flex-row md:items-center justify-between gap-4`}
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                  <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-[var(--bg-surface)] text-[var(--text-muted)]">
-                    {item.id}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] bg-[var(--text-primary)]/5 px-2 py-0.5 rounded-md">
-                    <ShieldCheck className="w-3 h-3" />
-                    {isBn ? "ভেরিফাইড ও সিলমোহরকৃত" : "Verified & Sealed"}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
-                    <Calendar className="w-3 h-3" />
-                    {isBn ? item.verifiedDateBn : item.verifiedDateEn}
-                  </span>
+            {/* Clean Table */}
+            <div className={`rounded-2xl border ${borderClass} bg-[var(--bg-card)] overflow-hidden`}>
+              {isLoadingArchive ? (
+                <div className="p-12 text-center">
+                  <div className="w-7 h-7 border-2 border-[var(--text-primary)]/20 border-t-[var(--text-primary)] rounded-full animate-spin mx-auto mb-3" />
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {isBn ? "সংরক্ষিত চুক্তিপত্র লোড হচ্ছে..." : "Loading sealed archive records..."}
+                  </p>
                 </div>
+              ) : filtered.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-[var(--text-primary)]/8 text-xs font-semibold text-[var(--text-muted)]">
+                        <th className="px-6 py-4">{isBn ? "চুক্তি ও ক্লায়েন্ট" : "Contract & Client"}</th>
+                        <th className="px-6 py-4">{isBn ? "তারিখ" : "Verified Date"}</th>
+                        <th className="px-6 py-4 text-right">{isBn ? "ফি" : "Earned"}</th>
+                        <th className="px-6 py-4 text-right">{isBn ? "অ্যাকশন" : "Actions"}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--text-primary)]/6">
+                      {filtered.map((item) => (
+                        <tr key={item.id} className="hover:bg-[var(--bg-surface)]/60 transition-colors">
+                          <td className="px-6 py-4">
+                            <p className="font-semibold text-[var(--text-primary)] truncate max-w-[320px]">
+                              {isBn ? item.titleBn : item.titleEn}
+                            </p>
+                            <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate max-w-[320px]">
+                              {item.clientName} · {item.advocateName?.split(",")[0] || "Sealed"}
+                            </p>
+                          </td>
 
-                <h3 className="text-base font-semibold text-[var(--text-primary)] mb-1">
-                  {isBn ? item.titleBn : item.titleEn}
-                </h3>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-[var(--text-muted)]">
+                            {isBn ? item.verifiedDateBn : item.verifiedDateEn}
+                          </td>
 
-                <div className="flex items-center gap-4 text-xs text-[var(--text-muted)] flex-wrap">
-                  <span className="flex items-center gap-1">
-                    <User className="w-3 h-3" />
-                    {item.clientName}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <FileText className="w-3 h-3" />
-                    {isBn ? item.statuteBn : item.statuteEn}
-                  </span>
-                  {item.advocateName && (
-                    <span className="flex items-center gap-1 text-[var(--text-muted)] font-medium">
-                      <Sparkles className="w-3 h-3" />
-                      {item.advocateName.split(",")[0]}
-                    </span>
-                  )}
+                          <td className="px-6 py-4 text-right font-mono font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                            ৳{(item.payoutBdt || 1000).toLocaleString()}
+                          </td>
+
+                          <td className="px-6 py-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => openSealedPreview(item)}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-90 transition-opacity cursor-pointer"
+                              >
+                                <FileCode2 className="w-3.5 h-3.5" />
+                                <span>{isBn ? "রিপোর্ট দেখুন" : "View Report"}</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadRedlineDocx(item.contractId || item.id)}
+                                disabled={isDownloadingRedline === (item.contractId || item.id)}
+                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-[var(--text-primary)]/15 hover:bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors cursor-pointer disabled:opacity-50"
+                                title={isBn ? "সংশোধিত রেডলাইন চুক্তি (.DOCX) ডাউনলোড করুন" : "Download Redlined Contract (.DOCX)"}
+                              >
+                                {isDownloadingRedline === (item.contractId || item.id) ? (
+                                  <div className="w-3.5 h-3.5 rounded-full border-2 border-[var(--text-muted)] border-t-[var(--text-primary)] animate-spin" />
+                                ) : (
+                                  <FileText className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                                )}
+                                <span className="hidden sm:inline">{isBn ? "রেডলাইন DOCX" : "Redline DOCX"}</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              </div>
-
-              {/* Action */}
-              <div className="shrink-0 flex items-center gap-2 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => openSealedPreview(item)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:opacity-90 transition-opacity cursor-pointer shadow-sm"
-                >
-                  <FileCode2 className="w-3.5 h-3.5" />
-                  <span>{isBn ? "সিলমোহরকৃত রিপোর্ট দেখুন" : "View Sealed Report"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleDownloadRedlineDocx(item.contractId || item.id)}
-                  disabled={isDownloadingRedline === (item.contractId || item.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--text-primary)]/15 hover:bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
-                  title={isBn ? "সংশোধিত রেডলাইন চুক্তি (.DOCX) ডাউনলোড করুন" : "Download Redlined Contract (.DOCX)"}
-                >
-                  {isDownloadingRedline === (item.contractId || item.id) ? (
-                    <div className="w-3.5 h-3.5 rounded-full border-2 border-[var(--text-muted)] border-t-[var(--text-primary)] animate-spin" />
-                  ) : (
-                    <FileText className="w-3.5 h-3.5 text-emerald-600" />
-                  )}
-                  <span className="hidden sm:inline">{isBn ? "রেডলাইন DOCX" : "Redline DOCX"}</span>
-                </button>
-              </div>
+              ) : (
+                <div className="p-12 text-center">
+                  <CheckCircle2 className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-3 opacity-60" />
+                  <p className="text-sm font-medium text-[var(--text-primary)]">
+                    {isBn ? "কোনো আর্কাইভ রেকর্ড পাওয়া যায়নি" : "No archived contracts found"}
+                  </p>
+                </div>
+              )}
             </div>
-          ))}
-
-          {isLoadingArchive && (
-            <div className={`p-12 text-center rounded-2xl border ${borderClass} bg-[var(--bg-card)]`}>
-              <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-xs text-[var(--text-muted)]">
-                {isBn ? "সংরক্ষিত চুক্তিপত্র লোড হচ্ছে..." : "Loading sealed archive records..."}
-              </p>
-            </div>
-          )}
-
-          {!isLoadingArchive && filtered.length === 0 && (
-            <div className={`p-12 text-center rounded-2xl border ${borderClass} bg-[var(--bg-card)]`}>
-              <CheckCircle2 className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-3" />
-              <p className="text-sm font-semibold text-[var(--text-primary)]">
-                {isBn ? "কোনো আর্কাইভ রেকর্ড পাওয়া যায়নি" : "No archived contracts found"}
-              </p>
-            </div>
-          )}
           </div>
-        </div>
-      )}
+        )}
 
         {/* ── TAB 2: EARNINGS & BKASH PAYOUT ── */}
         {activeTab === "earnings" && (

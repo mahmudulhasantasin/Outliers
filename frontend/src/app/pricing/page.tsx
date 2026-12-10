@@ -173,7 +173,7 @@ function PricingContent() {
     if (isPendingEnterpriseAdmin) {
       router.replace("/enterprise/pending");
     } else if (isPendingLawyer) {
-      router.replace("/lawyer/pending");
+      router.replace("/pending");
     } else if (isPendingMember) {
       router.replace("/enterprise/member");
     }

@@ -105,7 +105,7 @@ export default function LandingAndAuthPage() {
       closeModal();
       const userRole = String(u.role).toUpperCase();
       if (userRole === "LAWYER") {
-        router.push("/lawyer/pending");
+        router.push("/pending");
       } else if (userRole === "ADMIN") {
         router.push("/admin");
       } else if (userRole === "ENTERPRISE_ADMIN") {
@@ -352,7 +352,7 @@ export default function LandingAndAuthPage() {
         closeModal();
         const role = String(loggedInUser?.role).toUpperCase();
         if (role === "ADMIN") router.push("/admin");
-        else if (role === "LAWYER") router.push("/lawyer/pending");
+        else if (role === "LAWYER") router.push("/pending");
         else if (role === "ENTERPRISE_ADMIN" || role === "ENTERPRISE") router.push("/enterprise/admin");
         else if (role === "ENTERPRISE_MEMBER") router.push("/enterprise/member");
         else router.push("/dashboard");
@@ -468,7 +468,7 @@ export default function LandingAndAuthPage() {
       // Route by role (enforce uppercase)
       const role = String(loggedInUser?.role).toUpperCase();
       if (role === "ADMIN") router.push("/admin");
-      else if (role === "LAWYER") router.push("/lawyer/pending");
+      else if (role === "LAWYER") router.push("/pending");
       else if (role === "ENTERPRISE_ADMIN" || role === "ENTERPRISE") router.push("/enterprise/admin");
       else if (role === "ENTERPRISE_MEMBER") router.push("/enterprise/member");
       else router.push("/dashboard");
@@ -666,7 +666,7 @@ export default function LandingAndAuthPage() {
             specializations: [fieldOfLaw.trim()],
           });
           closeModal();
-          router.push("/lawyer/pending");
+          router.push("/pending");
           return;
         } catch (onboardErr) {
           console.error("Lawyer onboard failed:", onboardErr);
@@ -845,7 +845,7 @@ export default function LandingAndAuthPage() {
                     role === "ADMIN"
                       ? "/admin"
                       : role === "LAWYER"
-                        ? "/lawyer/pending"
+                        ? "/pending"
                         : "/dashboard"
                   );
                 }}

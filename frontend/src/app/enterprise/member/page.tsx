@@ -90,7 +90,7 @@ export default function EnterpriseMemberPage() {
     }
     const userRole = String(user.role).toUpperCase();
     if (userRole === "LAWYER") {
-      router.replace("/lawyer/pending");
+      router.replace("/pending");
       return;
     }
     if (userRole !== "ENTERPRISE_MEMBER" && userRole !== "ENTERPRISE_ADMIN" && userRole !== "ENTERPRISE" && userRole !== "ADMIN") {

@@ -327,7 +327,7 @@ export default function DedicatedLawyerReviewPage() {
             <p className="text-xs text-(--text-muted)">{error}</p>
             <button
               type="button"
-              onClick={() => router.push("/lawyer/pending")}
+              onClick={() => router.push("/pending")}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-(--accent-solid) text-(--accent-contrast) text-xs font-semibold cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -346,7 +346,7 @@ export default function DedicatedLawyerReviewPage() {
                 <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
-                    onClick={() => router.push("/lawyer/pending")}
+                    onClick={() => router.push("/pending")}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-(--text-muted) hover:text-(--text-primary) px-2 py-1 rounded-lg hover:bg-(--bg-surface) cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
@@ -657,7 +657,7 @@ export default function DedicatedLawyerReviewPage() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => router.push("/lawyer/archive")}
+                          onClick={() => router.push("/archive")}
                           className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
                         >
                           {isBn ? "আর্কাইভ দেখুন" : "View Archive"}

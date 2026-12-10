@@ -12,7 +12,7 @@ export default function LoginPage() {
     if (user) {
       const userRole = String(user.role).toUpperCase();
       if (userRole === "LAWYER") {
-        router.replace("/lawyer/pending");
+        router.replace("/pending");
       } else if (userRole === "ADMIN") {
         router.replace("/admin");
       } else {

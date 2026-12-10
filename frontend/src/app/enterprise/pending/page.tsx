@@ -43,7 +43,7 @@ export default function EnterprisePendingPage() {
       return;
     }
     if (userRole === "LAWYER") {
-      router.replace("/lawyer/pending");
+      router.replace("/pending");
       return;
     }
     if (userRole === "ADMIN") {

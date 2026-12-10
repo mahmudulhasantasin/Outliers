@@ -546,7 +546,7 @@ export default function ProfilePage() {
                 } else if (isPendingEnterpriseAdmin) {
                   router.push("/enterprise/pending");
                 } else if (isLawyer) {
-                  router.push(verificationStatus === "verified" ? "/lawyer/archive" : "/lawyer/pending");
+                  router.push(verificationStatus === "verified" ? "/archive" : "/pending");
                 } else {
                   router.push("/pricing");
                 }
@@ -606,7 +606,7 @@ export default function ProfilePage() {
                 } else if (isPendingEnterpriseAdmin) {
                   router.push("/enterprise/pending");
                 } else if (isLawyer) {
-                  router.push(verificationStatus === "verified" ? "/lawyer/archive" : "/lawyer/pending");
+                  router.push(verificationStatus === "verified" ? "/archive" : "/pending");
                 } else {
                   router.push("/archive");
                 }
@@ -674,7 +674,7 @@ export default function ProfilePage() {
                 } else if (isPendingEnterpriseAdmin) {
                   router.push("/enterprise/pending");
                 } else if (isLawyer) {
-                  router.push("/lawyer/pending");
+                  router.push("/pending");
                 } else {
                   router.push("/copilot");
                 }
@@ -853,7 +853,7 @@ export default function ProfilePage() {
                 <div className="sm:col-span-3 pt-3 flex items-center gap-3 flex-wrap">
                   <button
                     type="button"
-                    onClick={() => router.push("/lawyer/pending")}
+                    onClick={() => router.push("/pending")}
                     className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 hover:opacity-90 transition-opacity cursor-pointer shadow-xs flex items-center gap-1.5"
                   >
                     <Gavel className="w-3.5 h-3.5" />
@@ -861,7 +861,7 @@ export default function ProfilePage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => router.push("/lawyer/archive")}
+                    onClick={() => router.push("/archive")}
                     className="px-4 py-2.5 rounded-xl text-xs font-semibold border border-(--text-primary)/15 hover:bg-(--text-primary)/5 text-(--text-primary) transition-colors cursor-pointer"
                   >
                     <span>{isBn ? "সম্পন্ন অডিট হিস্টোরি" : "Verified Review Archive"}</span>
@@ -909,7 +909,7 @@ export default function ProfilePage() {
                   <div className="flex items-center gap-4 flex-wrap pt-1">
                     <button
                       type="button"
-                      onClick={() => router.push("/lawyer/pending")}
+                      onClick={() => router.push("/pending")}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                     >
                       <Lock className="w-3.5 h-3.5 text-amber-600" />
