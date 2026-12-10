@@ -49,7 +49,7 @@ export default function AppDock() {
     },
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,
-      label: isBn ? "প্যাকেজ ও বিলিং" : "Pricing & Packages",
+      label: isBn ? "ওয়ালেট" : "Wallet",
       isActive: pathname === "/pricing",
       onClick: () => router.push("/pricing"),
     },
@@ -89,7 +89,7 @@ export default function AppDock() {
     },
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,
-      label: isBn ? "প্যাকেজ ও বিলিং" : "Pricing & Packages",
+      label: isBn ? "ওয়ালেট" : "Wallet",
       isActive: pathname === "/pricing",
       onClick: () => router.push("/pricing"),
     },
@@ -135,7 +135,7 @@ export default function AppDock() {
     },
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,
-      label: isBn ? "প্যাকেজ ও বিলিং" : "Pricing & Packages",
+      label: isBn ? "ওয়ালেট" : "Wallet",
       isActive: pathname === "/pricing",
       onClick: () => router.push("/pricing"),
     },

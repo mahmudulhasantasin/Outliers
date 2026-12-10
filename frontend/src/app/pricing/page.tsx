@@ -653,9 +653,9 @@ function PricingContent() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
-              {isBn
-                ? "ক্রেডিট প্যাকেজ ও বিলিং"
-                : "Credit Packages & Online Checkout"}
+              {isLawyer
+                ? (isBn ? "ওয়ালেট" : "Wallet")
+                : (isBn ? "ক্রেডিট" : "Credits")}
             </h1>
             <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed font-normal">
               {isBn
