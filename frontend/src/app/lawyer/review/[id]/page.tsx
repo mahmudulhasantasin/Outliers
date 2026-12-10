@@ -90,10 +90,31 @@ function AutoResizeTextarea({
 export default function DedicatedLawyerReviewPage() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { language } = useLanguage();
   const { toast } = useNotification();
   const isBn = language === "bn";
+
+  const userRole = String(user?.role || "").toUpperCase();
+  const verificationStatus = String(user?.lawyerProfile?.verificationStatus || "").toLowerCase();
+  const isAuthorizedLawyer = Boolean(
+    user && (userRole === "ADMIN" || (userRole === "LAWYER" && verificationStatus === "verified"))
+  );
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    if (userRole !== "LAWYER" && userRole !== "ADMIN") {
+      router.replace("/dashboard");
+      return;
+    }
+    if (userRole === "LAWYER" && verificationStatus !== "verified") {
+      router.replace("/pending");
+    }
+  }, [authLoading, user, userRole, verificationStatus, router]);
 
   const contractId = String(params?.id || "");
   const [task, setTask] = useState<ActiveTask | null>(null);
@@ -118,7 +139,7 @@ export default function DedicatedLawyerReviewPage() {
   const [isDownloadingRedline, setIsDownloadingRedline] = useState(false);
 
   useEffect(() => {
-    if (!contractId) return;
+    if (!contractId || authLoading || !isAuthorizedLawyer) return;
     let active = true;
     setLoading(true);
     setError(null);
@@ -309,6 +330,16 @@ export default function DedicatedLawyerReviewPage() {
       setIsDownloadingRedline(false);
     }
   };
+
+  if (authLoading || !isAuthorizedLawyer) {
+    return (
+      <AppShell>
+        <div className="min-h-[70vh] flex flex-col items-center justify-center gap-3 text-xs text-(--text-muted)">
+          <Loader2 className="w-6 h-6 animate-spin text-(--text-primary)" />
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>

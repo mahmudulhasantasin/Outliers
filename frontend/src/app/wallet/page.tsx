@@ -14,6 +14,10 @@ export default function LawyerWalletPage() {
   const isBn = language === "bn";
 
   const userRole = String(user?.role || "").toUpperCase();
+  const verificationStatus = String(user?.lawyerProfile?.verificationStatus || "").toLowerCase();
+  const isVerifiedLawyerOrAdmin = Boolean(
+    user && (userRole === "ADMIN" || (userRole === "LAWYER" && verificationStatus === "verified"))
+  );
 
   useEffect(() => {
     if (isLoading) return;
@@ -23,10 +27,14 @@ export default function LawyerWalletPage() {
     }
     if (userRole !== "LAWYER" && userRole !== "ADMIN") {
       router.replace("/credits");
+      return;
     }
-  }, [user, isLoading, userRole, router]);
+    if (userRole === "LAWYER" && verificationStatus !== "verified") {
+      router.replace("/pending");
+    }
+  }, [user, isLoading, userRole, verificationStatus, router]);
 
-  if (isLoading || !user) {
+  if (isLoading || !isVerifiedLawyerOrAdmin) {
     return (
       <AppShell>
         <div className="min-h-[50vh] flex items-center justify-center">

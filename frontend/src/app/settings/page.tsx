@@ -93,7 +93,8 @@ export default function SettingsPage() {
   const entStatus = String(user?.enterpriseProfile?.verificationStatus || "").toLowerCase();
   const isPendingEnterpriseAdmin = isEnterpriseAdmin && entStatus !== "verified";
   const lawyerStatus = String(user?.lawyerProfile?.verificationStatus || "").toLowerCase();
-  const isPendingLawyer = Boolean(user?.lawyerProfile && lawyerStatus !== "verified");
+  const isLawyer = String(user?.role || "").toUpperCase() === "LAWYER";
+  const isPendingLawyer = Boolean((user?.lawyerProfile || isLawyer) && lawyerStatus !== "verified");
 
   // [UPDATED] FIX: Dynamic Balance Logic
   let displayBalance = user?.creditBalance ?? 0;
@@ -643,8 +644,8 @@ export default function SettingsPage() {
               
               {/* [UPDATED] MEMBER or PENDING roles jonno Buy button hide koro */}
               {!isEnterpriseMember && !isPendingEnterpriseAdmin && !isPendingLawyer && (
-                <button type="button" onClick={() => router.push("/pricing")} className="px-4 py-2 rounded-full text-xs font-semibold bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center justify-center gap-1.5 self-start sm:self-auto shrink-0">
-                  <span>{isEnterpriseAdmin ? (isBn ? "পুল রিচার্জ করুন" : "Top up Pool") : (isBn ? "প্যাকেজ কিনুন" : "Buy Packages")}</span>
+                <button type="button" onClick={() => router.push(isLawyer ? "/wallet" : "/credits")} className="px-4 py-2 rounded-full text-xs font-semibold bg-(--accent-solid) text-(--accent-contrast) hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center justify-center gap-1.5 self-start sm:self-auto shrink-0">
+                  <span>{isLawyer ? (isBn ? "ওয়ালেট দেখুন" : "Open Wallet") : isEnterpriseAdmin ? (isBn ? "পুল রিচার্জ করুন" : "Top up Pool") : (isBn ? "প্যাকেজ কিনুন" : "Buy Packages")}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               )}

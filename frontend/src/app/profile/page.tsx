@@ -548,7 +548,7 @@ export default function ProfilePage() {
                 } else if (isLawyer) {
                   router.push(verificationStatus === "verified" ? "/archive" : "/pending");
                 } else {
-                  router.push("/pricing");
+                  router.push("/credits");
                 }
               }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-(--accent-solid) hover:underline cursor-pointer pt-1"

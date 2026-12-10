@@ -69,11 +69,12 @@ interface ArchivedVerification {
 export default function LawyerArchivePage() {
   const router = useRouter();
   const { language } = useLanguage();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { toast } = useNotification();
   const isBn = language === "bn";
 
   useEffect(() => {
+    if (authLoading) return;
     if (!user) {
       router.replace("/login");
       return;
@@ -82,7 +83,7 @@ export default function LawyerArchivePage() {
     if (userRole !== "LAWYER" && userRole !== "ADMIN") {
       router.replace("/dashboard"); // Kick GENERAL users to their dashboard
     }
-  }, [user, router]);
+  }, [authLoading, user, router]);
 
   const [activeTab, setActiveTab] = useState<"archive" | "earnings">("archive");
   const [search, setSearch] = useState("");

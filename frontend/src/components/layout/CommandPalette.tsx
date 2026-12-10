@@ -54,7 +54,7 @@ const ROUTES: PaletteRoute[] = [
     icon: Archive,
   },
   {
-    href: "/pricing",
+    href: "/credits",
     labelEn: "Credits & Billing",
     labelBn: "ক্রেডিট ও পেমেন্ট",
     hintEn: "Top-up packages & SSLCommerz history",

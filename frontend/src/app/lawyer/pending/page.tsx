@@ -128,7 +128,7 @@ const LiveTimer = ({ deadline }: { deadline?: string }) => {
 export default function LawyerPendingPage() {
   const router = useRouter();
   const { language } = useLanguage();
-  const { user, refreshUser } = useAuth();
+  const { user, isLoading: authLoading, refreshUser } = useAuth();
   const { toast, prompt } = useNotification();
   const [isRefreshingVerification, setIsRefreshingVerification] = useState(false);
   const isBn = language === "bn";
@@ -142,6 +142,7 @@ export default function LawyerPendingPage() {
   const rejectionReason = (user?.lawyerProfile as { rejectionReason?: string } | undefined)?.rejectionReason;
 
   useEffect(() => {
+    if (authLoading) return;
     if (!user) {
       router.replace("/login");
       return;
@@ -150,7 +151,7 @@ export default function LawyerPendingPage() {
     if (userRole !== "LAWYER" && userRole !== "ADMIN" && !user?.lawyerProfile) {
       router.replace("/dashboard");
     }
-  }, [user, router]);
+  }, [authLoading, user, router]);
 
   const [pendingList, setPendingList] = useState<PendingContract[]>([]);
   const [activeTasks, setActiveTasks] = useState<PendingContract[]>([]);

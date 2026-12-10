@@ -59,7 +59,7 @@ interface ArchivedRecord {
 export default function ArchivePage() {
   const router = useRouter();
   const { language } = useLanguage();
-  const { user, refreshUser } = useAuth();
+  const { user, isLoading: authLoading, refreshUser } = useAuth();
   const { toast, confirm } = useNotification(); 
 
   const userRole = String(user?.role || "").toUpperCase();
@@ -68,14 +68,19 @@ export default function ArchivePage() {
     Boolean(user?.enterpriseProfile && !user?.enterpriseProfile?.isTeamMember && entStatus !== "verified") ||
     entStatus === "pending" ||
     entStatus === "pending_approval";
-  const isPendingLawyer = user?.lawyerProfile?.verificationStatus === "pending";
+  const lawyerVerificationStatus = String(user?.lawyerProfile?.verificationStatus || "").toLowerCase();
+  const isPendingLawyer = userRole === "LAWYER" && lawyerVerificationStatus !== "verified";
   const isPendingMember =
     (userRole === "ENTERPRISE_MEMBER" || user?.enterpriseProfile?.isTeamMember) &&
     ((user as any)?.member_approval_status === "PENDING" ||
       user?.enterpriseProfile?.memberApprovalStatus === "PENDING");
 
   useEffect(() => {
-    if (!user) return;
+    if (authLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
     if (isPendingEnterpriseAdmin) {
       router.replace("/enterprise/pending");
     } else if (isPendingLawyer) {
@@ -83,7 +88,7 @@ export default function ArchivePage() {
     } else if (isPendingMember) {
       router.replace("/enterprise/member");
     }
-  }, [user, isPendingEnterpriseAdmin, isPendingLawyer, isPendingMember, router]);
+  }, [authLoading, user, isPendingEnterpriseAdmin, isPendingLawyer, isPendingMember, router]);
 
   const [records, setRecords] = useState<ArchivedRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState("");

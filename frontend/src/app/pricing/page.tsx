@@ -174,10 +174,12 @@ function PricingContent() {
       router.replace("/enterprise/pending");
     } else if (isPendingLawyer) {
       router.replace("/pending");
+    } else if (isLawyer) {
+      router.replace("/wallet");
     } else if (isPendingMember) {
       router.replace("/enterprise/member");
     }
-  }, [authLoading, user, isPendingEnterpriseAdmin, isPendingLawyer, isPendingMember, router]);
+  }, [authLoading, user, isPendingEnterpriseAdmin, isPendingLawyer, isLawyer, isPendingMember, router]);
 
   const [packages, setPackages] = useState<CreditPackage[]>([]);
   const [packagesError, setPackagesError] = useState<string | null>(null);
@@ -629,7 +631,7 @@ function PricingContent() {
   const visiblePayments = showAllHistory ? filteredPayments : filteredPayments.slice(0, 3);
   const hasMorePayments = filteredPayments.length > 3;
 
-  if (!authLoading && user && (isPendingEnterpriseAdmin || isPendingLawyer || isPendingMember)) {
+  if (!authLoading && user && (isPendingEnterpriseAdmin || isPendingLawyer || isLawyer || isPendingMember)) {
     return (
       <AppShell>
         <div className="min-h-screen flex items-center justify-center p-6 font-sans">
