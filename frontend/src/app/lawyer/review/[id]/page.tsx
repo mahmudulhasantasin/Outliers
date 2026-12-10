@@ -99,6 +99,11 @@ export default function DedicatedLawyerReviewPage() {
               String(t.contract_id) === contractId || String(t.memo_id) === String(memoDetail.memo_id)
           ) || null;
         setTask(matchedTask);
+        if (memoDetail.hitl_status === "COMPLETED") {
+          setSealedOk(true);
+          if (memoDetail.lawyer_notes) setAdvocateNotes(memoDetail.lawyer_notes);
+          if (memoDetail.lawyer_signature) setSignaturePath(memoDetail.lawyer_signature);
+        }
 
         const initialClauses: EditableClause[] = (memoDetail.clauses || []).map((c) => ({
           ...c,
@@ -159,7 +164,22 @@ export default function DedicatedLawyerReviewPage() {
 
   const handleClauseChange = (idx: number, field: string, val: string) => {
     setEditableClauses((prev) =>
-      prev.map((c, i) => (i === idx ? { ...c, [field]: val } : c))
+      prev.map((c, i) => {
+        if (i !== idx) return c;
+        if (field !== "risk_level") return { ...c, [field]: val };
+        const isLow = val === "LOW";
+        const nextStatus = isLow
+          ? "FULLY_COMPLIANT"
+          : c.statutory_status === "FULLY_COMPLIANT"
+          ? "COMMERCIAL_ISSUE"
+          : c.statutory_status;
+        return {
+          ...c,
+          risk_level: val,
+          is_compliant: isLow,
+          statutory_status: nextStatus,
+        };
+      })
     );
   };
 
