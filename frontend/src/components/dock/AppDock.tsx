@@ -50,8 +50,8 @@ export default function AppDock() {
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,
       label: isBn ? "ওয়ালেট" : "Wallet",
-      isActive: pathname === "/pricing",
-      onClick: () => router.push("/pricing"),
+      isActive: pathname === "/wallet" || pathname === "/pricing",
+      onClick: () => router.push("/wallet"),
     },
     {
       icon: <Settings className="w-5 h-5" />,
@@ -90,8 +90,8 @@ export default function AppDock() {
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,
       label: isBn ? "ওয়ালেট" : "Wallet",
-      isActive: pathname === "/pricing",
-      onClick: () => router.push("/pricing"),
+      isActive: pathname === "/wallet" || pathname === "/pricing",
+      onClick: () => router.push("/wallet"),
     },
     {
       icon: <Settings className="w-5 h-5" />,
@@ -136,8 +136,8 @@ export default function AppDock() {
     {
       icon: <Coins className="w-5 h-5 stroke-[2.4]" />,
       label: isBn ? "ওয়ালেট" : "Wallet",
-      isActive: pathname === "/pricing",
-      onClick: () => router.push("/pricing"),
+      isActive: pathname === "/wallet" || pathname === "/pricing",
+      onClick: () => router.push("/wallet"),
     },
     {
       icon: <Settings className="w-5 h-5" />,
