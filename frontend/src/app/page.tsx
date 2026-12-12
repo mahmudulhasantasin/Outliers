@@ -1314,27 +1314,27 @@ export default function LandingAndAuthPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               {[
                 {
-                  to: 99.4,
+                  to: 94.4,
                   decimals: 1,
                   prefix: "",
                   suffix: "%",
-                  label: isBn ? "সংবিধিবদ্ধ সাইটেশন নির্ভুলতা" : "Citation Accuracy",
-                  sub: isBn ? "লাইভ MCP ও bdlaws যাচাই" : "Grounded in bdlaws & Live MCP",
+                  label: isBn ? "যাচাইকৃত সাইটেশন" : "Verified Citations",
+                  sub: isBn ? "লাইভ MCP ও bdlaws যাচাই (বেঞ্চমার্ক)" : "Grounded in bdlaws & Live MCP (benchmark)",
                 },
                 {
-                  to: 35000,
+                  to: 38378,
                   decimals: 0,
                   prefix: "",
-                  suffix: "+",
+                  suffix: "",
                   label: isBn ? "বাংলাদেশ সংবিধিবদ্ধ আইন" : "Statutes Ingested",
                   sub: isBn ? "Qdrant ক্লাউডে ভেক্টরাইজড" : "Vectorized in Qdrant Cloud",
                 },
                 {
-                  to: 30,
-                  decimals: 0,
-                  prefix: "< ",
+                  to: 35.4,
+                  decimals: 1,
+                  prefix: "",
                   suffix: "s",
-                  label: isBn ? "গড় চুক্তি অডিট সময়" : "Avg. Audit Latency",
+                  label: isBn ? "চুক্তি অডিট (p50)" : "Contract Audit (p50)",
                   sub: isBn ? "ফুল AST ক্লজ রিস্ক পাইপলাইন" : "Full AST Clause Risk Pipeline",
                 },
                 {
@@ -1342,8 +1342,8 @@ export default function LandingAndAuthPage() {
                   decimals: 0,
                   prefix: "",
                   suffix: "%",
-                  label: isBn ? "সার্বভৌম ডেটা গোপনীয়তা" : "Client-Side Privacy",
-                  sub: isBn ? "ক্লায়েন্ট সাইড জিরো লিকেজ" : "Client-Side Zero Data Leakage",
+                  label: isBn ? "LLM-এর আগে PII মাস্কিং" : "PII Masked Before LLM",
+                  sub: isBn ? "ব্রাউজার + ব্যাকএন্ড স্ক্রাবিং" : "Browser + backend scrubbing",
                 },
               ].map((s, idx) => (
                 <div key={idx} className={`p-6 rounded-2xl bg-[var(--bg-card)] border ${borderClass} shadow-xs hover:border-[var(--text-primary)]/20 transition-all`}>

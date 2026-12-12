@@ -9,30 +9,30 @@
 
 ## ⛔ Gaps to close before locking (leader checklist)
 
+**Done (verified live 2026-12-12):**
+- [x] Backend GitHub repo is **public** (`legal-copilot-backend`) — validates PASS.
+- [x] Render presentation env set by team leader (values never committed):
+      `ENABLE_DEMO_LOGIN=true`, `DEMO_PASSWORD`, `ADMIN_DEMO_PASSWORD`, `INSTANT_JUDGE_MODE=true`.
+      Live-verified: `demo_login_available: true`; instant login works for general/lawyer/
+      enterprise_admin; admin instant is blocked (403, credential-only).
+- [x] Demo link + `/docs` load without login (HTTP 200).
+- [x] Landing-page stats reconciled to the tracked benchmark (94.4% verified citations,
+      38,378 statutes, 35.4s contract-audit p50) in code and READMEs.
+
+**Still open:**
 - [ ] **YouTube demo uploaded as Unlisted/Public** (NOT Private): 3–5 min recommended,
       playable without login, thumbnail pullable. A Private/FAIL video = Incomplete = non-rankable.
-      Paste URL in §4 below and re-run link validation.
-- [ ] **Backend GitHub repo public** (`legal-copilot-backend`): currently private → validates as
-      RESTRICTED/FAIL. Either make it public, or keep private AND attach the Judge Access Note (§4).
-- [ ] **Render env set for presentation mode** (values never committed):
-      `ENABLE_DEMO_LOGIN=true` (server-side instant switch ON),
-      `DEMO_PASSWORD=<private>` (seeds real demo-account passwords in DB),
-      `ADMIN_DEMO_PASSWORD=<strong private>` (credential-only judge-admin),
-      `INSTANT_JUDGE_MODE=true` (fixed demo-lawyer routing);
-      optional `DEMO_ACCESS_CODE=<private>` extra gate for instant entry;
-      optional `ENVIRONMENT=production` **only together with** a strong `SECRET_KEY`
-      (app refuses to boot otherwise). Restart/redeploy after setting, and turn
-      `ENABLE_DEMO_LOGIN` OFF after the congress.
-- [ ] **Demo link validates PASS without login** — open in incognito; landing + `/docs` must load.
-- [ ] **Reconcile numbers spoken/shown in video before upload:** citation grounding is
-      **94.4%** in the tracked benchmark (`backend/scripts/benchmark/reports/latest_summary.md`),
-      while landing/video script say 99.4% — use one verified number everywhere.
-      Act-alias count also differs between assets (3,525 vs 3,791) — verify against the live corpus
-      and use one number. LLM order in prose must be: Gemini (3-tier) → OpenRouter → Groq → ZAI last-resort.
-- [ ] **Judge Access Note** pasted in dashboard (§4 draft) — includes how judges open demo
-      profiles instantly (`?demo_code=` link) and that admin is credential-only.
+      Paste URL in §4 below and re-run link validation. (Final video already recorded from the
+      updated script; old `VIDEO_SCRIPT.md` removed from repo — double-check the spoken numbers:
+      94.4% citations, 38,378 sections, LLM order Gemini → OpenRouter → Groq → ZAI last-resort.)
+- [ ] **Judge Access Note pasted in dashboard** (§4 draft) with the private values
+      (demo password; admin password or its private companion delivery) — judge+admin visible only.
 - [ ] **NRB / mentor involvement** disclosed truthfully in §5 (if none, state none — do not invent).
-- [ ] Leader clicks **Submit → Lock** before 24 Dec 24:00 BST; verify state = Submitted/Locked, no FAIL links.
+- [ ] **Prompt Library (§8)**: leader to paste/confirm the actual system-prompt texts or summaries
+      (proprietary toggle = judge-only) — empty prompt library blocks Final validation.
+- [ ] Check Render logs once: expect `Presentation demo accounts seeded/verified` with **no** WARNING.
+- [ ] Leader clicks **Submit → Lock** before **24 Dec 24:00 BST**; verify state = Submitted/Locked, no FAIL links.
+- [ ] **After the congress:** set `ENABLE_DEMO_LOGIN=false` (and rotate demo/admin passwords).
 
 ## 1) Basics
 

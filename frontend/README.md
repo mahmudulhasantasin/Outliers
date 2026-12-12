@@ -36,6 +36,16 @@ Open [http://localhost:3000](http://localhost:3000) with your browser.
 npm run build
 ```
 
+### 5. Quality Checks (same as CI)
+```bash
+npm run lint        # ESLint
+npm run typecheck   # strict TypeScript (tsc --noEmit)
+npm test            # Node built-in tests: PII-masker smoke tests (tests/)
+```
+GitHub Actions workflow: [`.github/workflows/frontend-ci.yml`](../.github/workflows/frontend-ci.yml) runs lint + typecheck + tests + build on every push/PR touching `frontend/`.
+
+> **Judge demo access:** the sign-in modal's *Instant Access for Judge* profiles are one-click only while the backend's server-side presentation switch (`ENABLE_DEMO_LOGIN`) is ON — see the Root README's Judge Quickstart. Super-admin is always credential-only. No demo credential is ever committed to this repo.
+
 ---
 
 ## 🧭 Key Routes Overview

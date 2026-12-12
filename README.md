@@ -9,6 +9,7 @@
 [![Payments](https://img.shields.io/badge/FinTech-SSLCommerz_v4-0070BA)](https://sslcommerz.com/)
 [![FastMCP](https://img.shields.io/badge/MCP-FastMCP-8A2BE2)](https://modelcontextprotocol.io/)
 [![License](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
+[![Frontend CI](https://github.com/mahmudulhasantasin/Outliers/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/mahmudulhasantasin/Outliers/actions/workflows/frontend-ci.yml)
 
 > **Sovereign AI Legal Intelligence, Autonomous Contract Defense & Verified Human-in-the-Loop (HITL) Advocate Marketplace for Bangladesh Law.**  
 > Built for the **International AI Builders Congress 2026** under **Domain 10: JusticeSphere AI — Legal, Compliance & Trust Technologies**.
@@ -26,12 +27,13 @@
   - [4. Human-in-the-Loop (HITL) Advocate Marketplace](#4-human-in-the-loop-hitl-advocate-marketplace)
   - [5. Enterprise Compliance OS & Playbooks](#5-enterprise-compliance-os--playbooks)
   - [6. FinTech Micro-Payments & Atomic Credit Ledger](#6-fintech-micro-payments--atomic-credit-ledger)
-  - [7. FastMCP Protocol (Cursor & Claude Desktop)](#7-fastmcp-20-protocol-cursor--claude-desktop)
+  - [7. FastMCP Protocol (Cursor & Claude Desktop)](#7-fastmcp-protocol-cursor--claude-desktop)
 - [RBAC & Role Routing Matrix](#-rbac--role-routing-matrix)
 - [Benchmark Performance & Evaluation Metrics](#-benchmark-performance--evaluation-metrics)
 - [Security Architecture & Production Hardening](#-security-architecture--production-hardening)
 - [Repository Structure](#-repository-structure)
 - [Local Setup & Development](#-local-setup--development)
+- [Judge Quickstart (60-Second Tour)](#-judge-quickstart-60-second-tour)
 - [Team Outliers](#-team-outliers)
 - [License & Intellectual Property](#-license--intellectual-property)
 
@@ -112,12 +114,12 @@ graph TD
 - **Deterministic Citation Verifier**: Every cited statute is cross-checked against the legislative gazette index and active corpus, achieving **94.4% citation grounding**, **90.4% Act Hit@K**, and **100% prompt-injection defense** on our full benchmark suite.
 
 ### 3. Client-Side Sovereign Privacy (Zero-Knowledge PII Masker)
-- **In-Browser Sanitization**: Runs in client memory via [`frontend/src/lib/piiMasker.ts`](frontend/src/lib/piiMasker.ts) before any document bytes leave the user's browser.
-- **Redaction Patterns**:
-  - Bangladesh Mobile Numbers: `+8801[3-9]\d{8}`
+- **Browser-First Sanitization**: Runs in client memory via [`frontend/src/lib/piiMasker.ts`](frontend/src/lib/piiMasker.ts). Chat queries and `.txt` uploads are masked before transmission; for PDF/DOCX the backend re-scrubs the extracted text before any LLM call (defence in depth, mirrored patterns on both layers).
+- **Redaction Patterns** (ASCII + Bengali ০-৯ digits, spaced/dashed formats):
+  - Bangladesh Mobile Numbers: `+8801[3-9]…` / `01[3-9]…` and `+` international formats
   - National ID (NID): 10, 13, and 17-digit formats
-  - Email addresses, corporate names, and bank account numbers
-- **Zero-Trust Guarantee**: No personal identity identifiers touch third-party LLM cloud inference.
+  - Email addresses, known corporate/person names, and 16-digit financial cards
+- **Zero-Trust Guarantee**: No personal identity identifiers touch third-party LLM cloud inference. (The original contract file is stored owner-only so the owner/assigned advocate can re-download it; analysis only ever sees scrubbed text.)
 
 ### 4. Human-in-the-Loop (HITL) Advocate Marketplace
 - **Bar Council Verification**: Advocate accounts require validated Bar Council registration and practicing license credentials.
@@ -160,7 +162,7 @@ The platform implements strict Role-Based Access Control across 5 distinct roles
 
 | Role | Landing Route | Key Permissions | Credit Allocation |
 |---|---|---|---|
-| **GENERAL** | `/dashboard` | Chat Copilot, ContractMind Audit, Advocate Escalation, bKash Top-up | Personal Wallet |
+| **GENERAL** | `/dashboard` | Chat Copilot, ContractMind Audit, Advocate Escalation, SSLCommerz Credit Top-up | Personal Wallet |
 | **LAWYER** | `/lawyer/pending` | Task Queue, Redline Review, Bar Council Seal, Payout Request | Monthly Stipend Pool |
 | **ENTERPRISE_ADMIN**| `/enterprise/admin`| Custom Playbooks, Member Quotas, Encrypted Vault, Team Billing | Shared Pooled Wallet |
 | **ENTERPRISE_MEMBER**| `/enterprise/member`| Team Contract Audits, Vault Access, Policy-bounded Chat | Quota Assigned by Admin |
@@ -218,7 +220,7 @@ Outliers/ (Repository Root)
     │   ├── fonts/                           # Local TTF fonts (TiroBangla)
     │   └── team/                            # Team member portraits (webp)
     └── src/
-        ├── app/                             # Next.js App Router (31 Production Routes)
+        ├── app/                             # Next.js App Router (39 routes)
         │   ├── layout.tsx                   # Global HTML root layout & providers
         │   ├── globals.css                  # Tailwind v4, custom theme tokens & print CSS
         │   ├── page.tsx                     # Landing page & full Auth modal suite
@@ -226,7 +228,7 @@ Outliers/ (Repository Root)
         │   ├── copilot/page.tsx             # Legal advisory chat copilot
         │   ├── contractmind/page.tsx        # Contract upload & statutory risk auditor
         │   ├── archive/page.tsx             # Contract audit archive & memo export
-        │   ├── pricing/page.tsx             # Credit packages & bKash payment gateway
+        │   ├── pricing/page.tsx             # Credit packages & SSLCommerz checkout (sandbox on demo deployment)
         │   ├── profile/page.tsx             # User profile, credentials & avatar upload
         │   ├── settings/page.tsx            # Security settings & preferences
         │   ├── admin/                       # Super-Admin portal (lawyers, payments, users)
@@ -244,7 +246,7 @@ Outliers/ (Repository Root)
 ## 🚀 Local Setup & Development
 
 ### Prerequisites
-- Node.js 18+ or 20+
+- Node.js 24.x (see `frontend/package.json` engines)
 - npm or pnpm
 
 ### 1. Clone the Repository
@@ -275,6 +277,19 @@ Open [http://localhost:3000](http://localhost:3000) with your browser.
 ```bash
 npm run build
 ```
+
+---
+
+## 🧪 Judge Quickstart (60-Second Tour)
+
+1. Open the [live app](https://advotech-copilot.vercel.app) → **Sign in → ⚡ Instant Access for Judge** → pick a profile:
+   - **Citizen/SME** → ask the Copilot in Bangla or English → grounded answer with gazette citations (try Labour Act §26), your phone number masked before sending.
+   - **Citizen → ContractMind** → upload `employment_agreement.pdf` (or pick a built-in sample) → risk score + statutory redlines (§27 Contract Act, §26 Labour Act) in under two minutes.
+   - **Advocate** → the review request lands in this fixed demo lawyer's queue (`/lawyer/pending`, 3-hour SLA) → accept → submit certified review.
+   - **Enterprise Admin** → playbooks, member quotas, shared vault.
+   - **SuperAdmin is credential-only** (never one-click): use `superadmin@contractmind.ai` with the password provided in the submission's Judge Access Note.
+2. Instant entry is a **server-side presentation switch** on the demo deployment — when it is OFF, the same demo accounts sign in with their real passwords (also in the Judge Access Note). No code or password is ever committed to this repo.
+3. Deeper tour: [`/docs`](https://advotech-copilot.vercel.app/docs) (architecture + live system status), backend Swagger at [`/api/docs`](https://legal-copilot-backend-088i.onrender.com/api/docs), and [`FINAL_SUBMISSION_CHECKLIST.md`](FINAL_SUBMISSION_CHECKLIST.md) for the full submission pack.
 
 ---
 

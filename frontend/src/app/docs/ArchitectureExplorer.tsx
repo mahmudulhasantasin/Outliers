@@ -1219,12 +1219,12 @@ function TopologyGrid({
 // ── TOPOLOGY FLOW DATA (connector labels + return stream copy) ──
 const TOPOLOGY_FLOWS = {
   chat: {
-    connectorLabels: ["HTTPS / POST", "qa_graph.ainvoke", "hybrid_retriever", "Groq LLaMA 70B", "Gazette Verify"],
+    connectorLabels: ["HTTPS / POST", "qa_graph.ainvoke", "hybrid_retriever", "LLM waterfall", "Gazette Verify"],
     returnTitle: "RETURN STREAM: Verified Statutory Citations & Gazette Links via SSE Token Stream",
     returnSub: "100% Anti-Hallucination Grounding • Precedents from bdlaws.minlaw.gov.bd",
   },
   contract: {
-    connectorLabels: ["Upload Stream", "AST Parsing", "Missing Checks", "LLaMA 70B Scorer", "Statutory Match", "DOCX Memo Stream"],
+    connectorLabels: ["Upload Stream", "AST Parsing", "Missing Checks", "LLM Risk Scorer", "Statutory Match", "DOCX Memo Stream"],
     returnTitle: "RETURN STREAM: 30-Second Audit Memo · Severity Ranked Findings · DOCX Redlines",
     returnSub: "Executive Health Score (0-100) • Mandatory Statutory Compliance Validation",
   },
@@ -1255,15 +1255,15 @@ function getNodeBullets(node: ArchitectureNode): string[] {
     chat_ui: ["Client Sovereign PII", "Live SSE Token Stream", "Zero Raw Transit"],
     chat_gateway: ["Token Version Auth Guard", "Atomic Credit Ledger", "BOLA Security Layer"],
     chat_router: ["Intent Classification", "StateGraph Machine", "Art. 33 Safeguards"],
-    chat_retriever: ["3,547 Act Aliases", "Qdrant Hybrid Vectors", "Cosine Filter >= 0.78"],
-    chat_generator: ["Groq LLaMA 3.3 70B", "Grounded Reasoning", "Context-Only Synthesis"],
+    chat_retriever: ["3,791 Act Aliases", "Qdrant Hybrid Vectors", "Cosine Filter >= 0.78"],
+    chat_generator: ["Gemini 3-tier waterfall", "Grounded Reasoning", "Context-Only Synthesis"],
     chat_verifier: ["Official Gazette Check", "BDlaws Authentic URLs", "Zero Hallucination"],
 
     // Contract Audit
     contract_upload: ["Client Sovereignty", "Zero Raw Ingestion", "SHA-256 Checksum"],
     contract_extract: ["PDF/DOCX AST Parsing", "Structural Hierarchy", "Table Matrix Parser"],
     contract_classify: ["Clause Classification", "Missing Terms Alert", "Standard Playbook"],
-    contract_risk: ["LLaMA 70B Risk Scorer", "Severity Ranking", "Exposure Analysis"],
+    contract_risk: ["LLM Risk Scorer", "Severity Ranking", "Exposure Analysis"],
     contract_statute: ["Bangla Statute Match", "Section Verification", "Statutory Checks"],
     contract_grounding: ["Clause Pinpointer", "Citation Validation", "Confidence Scoring"],
     contract_export: ["Executive Audit Memo", "DOCX Redlines Stream", "Client PDF Delivery"],
@@ -1279,7 +1279,7 @@ function getNodeBullets(node: ArchitectureNode): string[] {
     mcp_client: ["Cursor IDE & Claude", "FastMCP Protocol Client", "Sub-second Tool Calls"],
     mcp_gateway: ["DNS Rebinding Shield", "Allowed Hosts Filter", "Stateless HTTP Transport"],
     mcp_statute: ["35K+ Sections (e5-small)", "Verbatim Section Scroll", "Act Table of Contents"],
-    mcp_shield: ["[রহিত] Repeal Detector", "Replacement Chain Map", "0% Phantom Citations"],
+    mcp_shield: ["[রহিত] Repeal Detector", "Replacement Chain Map", "Citation Verifier (94.4% grounded, benchmark)"],
     mcp_case_law: ["Supreme Court Verdicts", "10 Legal Topic Vectors", "Tier 1 Domain Filter"],
     mcp_delivery: ["Self-Contained POST Body", "Zero SSE Proxy Buffering", "Render-to-Render Safe"],
   };

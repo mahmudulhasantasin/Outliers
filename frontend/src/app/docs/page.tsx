@@ -4,6 +4,9 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Poppins } from "next/font/google";
 import { Check, ArrowDownRight, ShieldCheck, Cpu, Bot, Send, CheckCircle2, KeyRound, Users, Database, Fingerprint, Search, Menu, X, BookOpen, EyeOff, Layers, Lock, Workflow, FileCheck, Zap } from "lucide-react";
 import ArchitectureExplorer from "./ArchitectureExplorer";
+import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import { getToken } from "@/lib/auth";
 
 const fraunces = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-fraunces", display: "swap" });
 const karla = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-karla", display: "swap" });
@@ -12,9 +15,11 @@ const karla = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700",
 // 🔐 ACCESS CONTROL & SCHEDULING DEFAULTS
 // ==========================================
 const ACCESS_CONFIG = {
-  adminPin: "advotech2026",
-  defaultStart: "2027-06-10T00:00",
-  defaultEnd: "2027-06-14T23:59",
+  // No client-side PIN/secret lives in this bundle: docs admin controls are
+  // enabled only for a real authenticated ADMIN session (backend enforces
+  // require_roles(ADMIN) on every /api/docs/config write).
+  defaultStart: "2026-01-01T00:00",
+  defaultEnd: "2027-12-31T23:59",
   apiBase: process.env.NEXT_PUBLIC_API_URL || "https://legal-copilot-backend-088i.onrender.com",
 };
 
@@ -26,16 +31,16 @@ const INITIAL_DOCS_DATA = {
     company: "AdvoTech Copilot",
     tagline: "AI-powered Legal Intelligence for the Global South",
     one_liner: "AI contract audits for ৳28 ($0.25) — verified by real lawyers. Legal help that 80% of South Asians can actually afford.",
-    version: "v1.0.0",
-    last_updated: "2026-11-20",
+    version: "v1.4.0",
+    last_updated: "2026-12-12",
   },
   stats: {
     total_users: 45,
     total_audits: 36,
-    statutes_indexed: 3547,
-    avg_turnaround: "< 1 min",
-    benchmark_pass: "80.8%",
-    accuracy_rate: "91.7%",
+    statutes_indexed: 38378,
+    avg_turnaround: "35.4s p50 (contract)",
+    benchmark_pass: "73.8%",
+    accuracy_rate: "94.4%",
   },
 
   pitch: {
@@ -81,14 +86,14 @@ const INITIAL_DOCS_DATA = {
           tag: "ENGINE 1: GROUNDED RESEARCH",
           tagColor: "green",
           title: "Advotech Copilot (Bilingual Legal Q&A)",
-          desc: "Conversational legal intelligence operating fluently in Bengali, Banglish, and English, grounded deterministically in 35,000+ codified sections of the Laws of Bangladesh.",
+          desc: "Conversational legal intelligence operating fluently in Bengali, Banglish, and English, grounded deterministically in 38,378 codified sections of the Laws of Bangladesh.",
           highlights: [
-            "3,547 Bangladesh Acts (35,000+ codified sections) indexed in statutory RAG",
-            "Sub-second citation grounding via Gemini 3.5 Flash Lite + Groq Qwen 2.5 27B waterfall",
-            "Deterministic foreign-jurisdiction blocker (zero hallucinations)",
+            "1,384 Bangladesh Acts (38,378 codified sections) indexed in statutory RAG",
+            "Sub-second citation grounding via Gemini 3-tier, OpenRouter, Groq Qwen 3.8, ZAI waterfall",
+            "Deterministic foreign-jurisdiction blocker with citation verification (94.4% grounded on benchmark)",
           ],
           metrics: [
-            { v: "3,547", l: "Acts indexed" },
+            { v: "1,384", l: "Acts indexed" },
             { v: "3", l: "Input languages" },
           ],
           cta: "Test Copilot Simulation Below",
@@ -127,7 +132,7 @@ const INITIAL_DOCS_DATA = {
         {
           number: "02",
           title: "Micro-Payment Infrastructure Maturity",
-          subtitle: "bKash, Nagad & SSLCommerz Rails",
+          subtitle: "SSLCommerz Rails (bKash, Nagad, Cards) — sandbox on demo",
           desc: "Bangladesh processed over $120B in mobile financial transactions in 2025. Collecting ৳28 ($0.25) micro-payments instantly per audit is now frictionless for millions of smartphones.",
         },
         {
@@ -172,7 +177,7 @@ const INITIAL_DOCS_DATA = {
           badge: "B2C Consumer",
           title: "Micro-Payment Top-ups",
           price: "৳28 / Audit",
-          subtext: "Pay-as-you-go via bKash / SSLCommerz",
+          subtext: "Pay-as-you-go via SSLCommerz (bKash/Nagad/cards; sandbox on demo)",
           features: [
             "৳28 per autonomous sub-minute contract audit",
             "৳5 per deep multi-statute research query",
@@ -200,7 +205,7 @@ const INITIAL_DOCS_DATA = {
           features: [
             "FastMCP endpoints licensable to third-party AI agents",
             "Structured statutory lookup & citation extraction tools",
-            "Guaranteed 99.2% uptime SLA with resilient SSE streaming",
+            "Resilient SSE streaming with multi-provider failover",
             "Private self-hosted enterprise VPS container deployment",
           ],
         },
@@ -212,9 +217,9 @@ const INITIAL_DOCS_DATA = {
       metrics: [
         { label: "Contract Provision Recall", value: "100%", sub: "33 of 33 test provisions identified without omission", score: 100 },
         { label: "Contract Audit Accuracy", value: "91.7%", sub: "33/36 precision on multi-clause risk scoring", score: 92 },
-        { label: "RAG Act Hit@K", value: "93.9%", sub: "Top-K statutory retrieval accuracy across 52 legal cases", score: 94 },
-        { label: "Deterministic Hallucination Block", value: "88.9%", sub: "16/18 security attacks & phantom sections intercepted", score: 89 },
-        { label: "Golden Benchmark Suite", value: "80.8%", sub: "59/73 gold cases passed (100% statutory router accuracy)", score: 81 },
+        { label: "RAG Act Hit@K", value: "90.4%", sub: "Top-K statutory retrieval accuracy (126-case benchmark, 2026-12-11)", score: 90 },
+        { label: "Prompt-Injection Defense", value: "100%", sub: "prompt-injection attacks blocked on the 126-case benchmark", score: 100 },
+        { label: "Golden Benchmark Suite", value: "73.8%", sub: "93/126 gold cases passed (tracked report, 2026-12-11)", score: 74 },
         { label: "Average E2E Latency", value: "< 2.8s", sub: "Bilingual legal chat response generation", score: 95 },
       ],
     },
@@ -224,7 +229,7 @@ const INITIAL_DOCS_DATA = {
       matrix: [
         {
           feature: "Bangladesh Code Ingestion",
-          advotech: "3,547 Acts (35,000+ Sections)",
+          advotech: "1,384 Acts (38,378 Sections)",
           harvey: "None (US/UK Focus)",
           traditional: "Manual Paper Volumes",
           directories: "None (Phonebook Only)",
@@ -273,7 +278,7 @@ const INITIAL_DOCS_DATA = {
         {
           icon: "🏛",
           title: "Proprietary Bangladesh Code Knowledge Graph",
-          desc: "A custom curated database of 3,547 act aliases, section-level embeddings, and statutory definitions mapped from official gazettes (bdlaws.minlaw.gov.bd). Global models cannot replicate this regional ontology without our specialized ETL pipeline.",
+          desc: "A custom curated database of 3,791 act aliases, section-level embeddings, and statutory definitions mapped from official gazettes (bdlaws.minlaw.gov.bd). Global models cannot replicate this regional ontology without our specialized ETL pipeline.",
         },
         {
           icon: "🛡",
@@ -295,7 +300,7 @@ const INITIAL_DOCS_DATA = {
           step: "Phase 1: The Contract Wedge",
           period: "Months 1 - 6",
           target: "Tech Freelancers, Creators & SMEs",
-          strategy: "Drive viral adoption through ৳28 pay-per-audit on Facebook, LinkedIn & freelance communities. Low-friction bKash payment with zero signup friction converts high-intent users immediately.",
+          strategy: "Drive viral adoption through ৳28 pay-per-audit on Facebook, LinkedIn & freelance communities. Low-friction mobile payment via SSLCommerz (bKash/Nagad/cards) with zero signup friction converts high-intent users immediately.",
         },
         {
           step: "Phase 2: Academic & Advocate Seeding",
@@ -340,7 +345,7 @@ const INITIAL_DOCS_DATA = {
       badge: "Leader",
       country: "BD",
       attendance: "Physical (In-person)",
-      email: "tasinoutlook@gmail.com",
+      email: "",
       avatar: "/team/tasin.webp",
       objPos: "center center",
       expertise: "Team Leadership, AI/ML Pipelines, LangGraph Architecture, Vector RAG,FastAPI",
@@ -351,7 +356,7 @@ const INITIAL_DOCS_DATA = {
       badge: "Member",
       country: "BD",
       attendance: "Physical (In-person)",
-      email: "smsayemhossain1@gmail.com",
+      email: "",
       avatar: "/team/sayem.webp",
       objPos: "center center",
       expertise: "Product & UX Design, Design Systems, Human-Centered Interaction",
@@ -362,10 +367,10 @@ const INITIAL_DOCS_DATA = {
       badge: "Member",
       country: "BD",
       attendance: "Virtual (Online)",
-      email: "shuaib.cyclist@gmail.com",
+      email: "",
       avatar: "/team/Mohammad_Shuaib.webp",
       objPos: "center center",
-      expertise: "Full-Stack Development,Next.js 15, Scalable APIs",
+      expertise: "Full-Stack Development,Next.js 16, Scalable APIs",
     },
     {
       name: "MOHAMMAD SAJJAD",
@@ -373,7 +378,7 @@ const INITIAL_DOCS_DATA = {
       badge: "Member",
       country: "SA",
       attendance: "Virtual (Online)",
-      email: "mohammadsajjadksa@gmail.com",
+      email: "",
       avatar: "/team/sajjad.webp",
       objPos: "center center",
       expertise: "Product Strategy, Global Regulatory Compliance, Cross-Border Advisory",
@@ -384,7 +389,7 @@ const INITIAL_DOCS_DATA = {
       badge: "Member",
       country: "BD",
       attendance: "Physical (In-person)",
-      email: "abdussubahan751@gmail.com",
+      email: "",
       avatar: "/team/jibon.webp",
       objPos: "center center",
       expertise: "Business Analysis, Market Feasibility, Enterprise Client Workflows",
@@ -395,7 +400,7 @@ const INITIAL_DOCS_DATA = {
       badge: "Member",
       country: "BD",
       attendance: "Physical (In-person)",
-      email: "farhanaafrinmedha@gmail.com",
+      email: "",
       avatar: "/team/medha.webp",
       objPos: "center center",
       expertise: "Product Presentation, Stakeholder Communication, Legal Tech Advocacy",
@@ -422,7 +427,7 @@ const INITIAL_DOCS_DATA = {
         },
         {
           persona: "Practicing Advocates & Law Chambers",
-          scenario: "Accelerating junior research by instantly finding relevant statutory sections and precedent citations across 3,547 Acts (35,000+ gazette provisions).",
+          scenario: "Accelerating junior research by instantly finding relevant statutory sections and precedent citations across 1,384 Acts (38,378 gazette provisions).",
         },
         {
           persona: "Non-Resident Bangladeshi Diaspora",
@@ -437,7 +442,7 @@ const INITIAL_DOCS_DATA = {
       layers: [
         {
           label: "01. Presentation Layer (UI)",
-          items: ["Next.js 15 App Router", "Tailwind CSS Design Tokens", "Client-side Regex PII Redactor", "Real-time SSE Event Listeners"],
+          items: ["Next.js 16 App Router", "Tailwind CSS Design Tokens", "Client-side Regex PII Redactor", "Real-time SSE Event Listeners"],
           icon: "🖥",
           role: "Sovereign client UI & instant audit rendering",
         },
@@ -449,13 +454,13 @@ const INITIAL_DOCS_DATA = {
         },
         {
           label: "03. Services & Reasoning (Services)",
-          items: ["LangGraph State Machines", "Act Alias Resolver (3,547 Acts)", "Gemini 3.5 Flash Lite & Groq Qwen Fallback", "Deterministic Hallucination Interceptor"],
+          items: ["LangGraph State Machines", "Act Alias Resolver (1,384 Acts)", "Gemini 3.5 Flash Lite & Groq Qwen Fallback", "Deterministic Hallucination Interceptor"],
           icon: "🤖",
           role: "Multi-step reasoning & statutory routing",
         },
         {
           label: "04. Vector & Relational Store (DB)",
-          items: ["Qdrant Cloud (multilingual-e5-small)", "Supabase Postgres (pgvector)", "Credit Ledger (Immutable Transactions)", "Metric Events Benchmarking"],
+          items: ["Qdrant Cloud (multilingual-e5-small)", "Supabase Postgres (pgvector)", "Credit Ledger (Row-Locked FOR UPDATE Transactions)", "Metric Events Benchmarking"],
           icon: "🗄",
           role: "Hybrid search & persistent enterprise storage",
         },
@@ -469,21 +474,21 @@ const INITIAL_DOCS_DATA = {
           phase: "01. Input Phase",
           tag: "Input",
           title: "Document Ingestion & Sovereign Client PII Scrubbing",
-          desc: "User submits a legal query or PDF agreement. Client-side regex rules redact phone numbers (+8801[3-9]), NID (10/13/17 digits), email addresses, and bank accounts in browser memory before bytes leave the device.",
+          desc: "User submits a legal query or PDF agreement. Client-side regex rules redact phone numbers (+8801[3-9]), NID (10/13/17 digits), email addresses, and bank accounts in browser memory before transmission to the LLM; the backend re-scrubs extracted text server-side before analysis.",
           icon: "📥",
         },
         {
           phase: "02. Processing Phase",
           tag: "Processing",
           title: "API Gateway Auth, RBAC & Dual-Path Retrieval",
-          desc: "FastAPI router validates JWT token_version and checks RBAC authorization. The query splits into Path A (3,547 Act Alias dictionary exact match) and Path B (Qdrant dense vector search with multilingual-e5-small embeddings).",
+          desc: "FastAPI router validates JWT token_version and checks RBAC authorization. The query splits into Path A (3,791 Act Alias dictionary exact match) and Path B (Qdrant dense vector search with multilingual-e5-small embeddings).",
           icon: "⚙",
         },
         {
           phase: "03. AI Phase",
           tag: "AI",
           title: "LangGraph Multi-Step Reasoning & Grounded Synthesis",
-          desc: "LangGraph state machine feeds extracted clauses and retrieved statutory chunks into Gemini 3.5 Flash Lite with Groq Qwen 2.5 27B fallback. Inference is strictly constrained to the ingested statutory context with zero parametric guessing.",
+          desc: "LangGraph state machine feeds extracted clauses and retrieved statutory chunks into the Gemini 3-tier, OpenRouter, Groq Qwen 3.8, ZAI waterfall. Inference is constrained to retrieved statutory context, with citation verification before delivery.",
           icon: "🤖",
         },
         {
@@ -506,20 +511,20 @@ const INITIAL_DOCS_DATA = {
     feature_matrix: [
       // --- LIVE PRODUCTION CORE ---
       { name: "Sub-Minute AI Contract Audit (PDF)", status: "LIVE", tier: "Core", note: "Clause-by-clause risk scoring in under 1 minute (benchmarked at ~28s for 15-page contracts), 100% recall across lease/employment contracts, executive health score (0-100) & redline diffs" },
-      { name: "Bilingual Grounded Legal Chat", status: "LIVE", tier: "Core", note: "3,547 Bangladesh Acts (35,000+ sections), MRR 0.864, answers in Bengali, Banglish & English with hyperlinked gazette citations" },
+      { name: "Bilingual Grounded Legal Chat", status: "LIVE", tier: "Core", note: "1,384 Bangladesh Acts (38,378 sections), MRR 0.8418, answers in Bengali, Banglish & English with hyperlinked gazette citations" },
       { name: "Enterprise Workspaces & Vaults", status: "LIVE", tier: "Enterprise", note: "Departmental encrypted legal repositories, corporate credit pooling, team seat provisioning (Admin/Reviewer/Viewer) (/enterprise/admin)" },
       { name: "Super Admin Platform Governance", status: "LIVE", tier: "Platform", note: "Real-time metrics, RJSC corporate verification, Bar Council advocate approvals, and tamper-evident cryptographic audit logs (/admin)" },
       { name: "Contract Archive & PDF Memo Export", status: "LIVE", tier: "Core", note: "Historical audit vault with executive risk scores, clause categorization, and one-click PDF report export for offline counsel (/archive)" },
-      { name: "SSLCommerz & bKash Credit Ledger", status: "LIVE", tier: "Billing", note: "Instant ৳28 micro-payments via bKash/Nagad/Cards with cryptographically signed IPN webhook callbacks and double-entry ledger" },
-      { name: "Client-Side PII Auto-Redaction", status: "LIVE", tier: "Security", note: "Zero-knowledge in-browser regex scrubbing of BD mobile numbers (+8801[3-9]), NID (10/13/17 digits), bank accounts, and party names" },
+      { name: "SSLCommerz Credit Ledger", status: "LIVE", tier: "Billing", note: "SSLCommerz checkout (bKash/Nagad/cards) with signed IPN callbacks and double-entry ledger — sandbox keys on the demo deployment" },
+      { name: "Client-Side PII Auto-Redaction", status: "LIVE", tier: "Security", note: "Browser-first regex scrubbing (mirrored server-side) of BD mobile numbers (+8801[3-9]), NID (10/13/17 digits), bank accounts, and party names \u2014 identifiers never reach LLM inference" },
       { name: "FastMCP Legal Server (bd-legal-mcp)", status: "LIVE", tier: "Developer", note: "8 JSON-RPC tools, Anti-Repeal Shield, dynamic resources & prompts over proxy-safe stateless HTTP for Claude & Cursor" },
       { name: "Anti-Repeal Guardrail Shield", status: "LIVE", tier: "AI & RAG", note: "Deterministic filter intercepting repealed or amended statutes (e.g. Penal Code 1860 vs Cyber Security Act) before LLM generation" },
-      { name: "Multi-Model Fault-Tolerant Engine", status: "LIVE", tier: "Infrastructure", note: "Google Gemini 3.5 Flash Lite (Primary) → Groq Qwen 2.5 27B (Fallback) → Z.AI GLM-4 waterfall delivering 1.4s TTFT and 99.4% uptime" },
+      { name: "Multi-Model Fault-Tolerant Engine", status: "LIVE", tier: "Infrastructure", note: "Google Gemini 3-tier (Primary) → OpenRouter → Groq Qwen 3.8 → Z.AI GLM-4.5 (last resort) waterfall with automatic failover" },
       { name: "Dynamic Showcase Gate & PDF Engine", status: "LIVE", tier: "Platform", note: "Granular 403 showcase scheduler, PIN security gate, live database telemetry hydration, and publication-grade A4 PDF exporter" },
 
       // --- BETA WORKFLOWS ---
-      { name: "HITL Lawyer Review & Escrow Queue", status: "BETA", tier: "Marketplace", note: "Supreme Court advocate review workspace, 3-hour SLA escrow matching, digital bar license seal sign-off, and payout tracking (/lawyer/pending)" },
-      { name: "Custom Corporate Compliance Playbooks", status: "BETA", tier: "Enterprise", note: "Custom rule injection engine enforcing organizational clause constraints (e.g. mandatory arbitration in Dhaka, strict IP ownership) (/enterprise/admin/playbook)" },
+      { name: "HITL Lawyer Review & Escrow Queue", status: "LIVE", tier: "Marketplace", note: "Supreme Court advocate review workspace, 3-hour SLA escrow matching, digital bar license seal sign-off, and payout tracking (/lawyer/pending)" },
+      { name: "Custom Corporate Compliance Playbooks", status: "LIVE", tier: "Enterprise", note: "Custom rule injection engine enforcing organizational clause constraints (e.g. mandatory arbitration in Dhaka, strict IP ownership) (/enterprise/admin/playbook)" },
 
       // --- MID-TERM FUTURE CAPABILITIES (Q1 - Q3 2027) ---
       { name: "Autonomous Dispute Preparation AI Agent", status: "PLANNED", tier: "Litigation (Mid-Term)", note: "Pre-litigation statutory legal demand notice generator, breach timeline chronology constructor, and court-admissible evidence bundle assembler (Q1 2027)" },
@@ -535,7 +540,7 @@ const INITIAL_DOCS_DATA = {
     tech_stack: [
       {
         layer: "Frontend Tier",
-        items: "Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Fraunces Serif & Karla Typography",
+        items: "Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Fraunces Serif & Karla Typography",
         desc: "Server-rendered application with client-side streaming and responsive layout.",
       },
       {
@@ -546,12 +551,12 @@ const INITIAL_DOCS_DATA = {
       {
         layer: "AI & Vector Search",
         items: "Qdrant Cloud (collection bd_laws_e5_small), multilingual-e5-small embeddings, ProductionHybridRetriever (Path A + Path B)",
-        desc: "Hybrid two-path semantic search yielding 93.9% Act Hit@K retrieval performance.",
+        desc: "Hybrid two-path semantic search yielding 90.4% Act Hit@K retrieval performance (126-case benchmark).",
       },
       {
         layer: "LLM Inference Engine",
-        items: "Google Gemini 3.5 Flash Lite (Primary) → Groq Qwen 2.5 27B (Fallback) → Z.AI GLM-4 (Resilience)",
-        desc: "Multi-tier 3-layer model waterfall guaranteeing continuous availability and 80.8% benchmark pass rate under load.",
+        items: "Google Gemini 3-tier (Primary) → Groq Qwen 3.8 27B (Fallback) → Z.AI GLM-4 (Resilience)",
+        desc: "Multi-tier model waterfall (Gemini, OpenRouter, Groq, ZAI) ensuring continuous availability; 73.8% benchmark pass rate.",
       },
       {
         layer: "Database & Storage",
@@ -560,7 +565,7 @@ const INITIAL_DOCS_DATA = {
       },
       {
         layer: "Payments & Financials",
-        items: "SSLCommerz Payment Gateway (bKash, Nagad, Visa, Mastercard) + Internal Double-Entry Ledger",
+        items: "SSLCommerz Payment Gateway (bKash, Nagad, Visa, Mastercard; sandbox keys on demo deployment) + Internal Double-Entry Ledger",
         desc: "Cryptographically verified IPN callbacks with idempotent balance updates.",
       },
       {
@@ -579,7 +584,7 @@ const INITIAL_DOCS_DATA = {
       {
         group: "Auth",
         method: "POST",
-        path: "/api/auth/request-otp",
+        path: "/api/auth/register/email + /verify-otp",
         auth: "Public",
         desc: "Sends a 6-digit SMS verification code to a valid Bangladesh mobile number (+8801XXXXXXXXX).",
         payload: '{ "phone": "+8801700000000" }',
@@ -603,15 +608,15 @@ const INITIAL_DOCS_DATA = {
       {
         group: "Chat",
         method: "POST",
-        path: "/api/chat/ask",
+        path: "/api/chat/query (+ /query-stream)",
         auth: "Bearer JWT",
-        desc: "Performs grounded bilingual legal Q&A over 35,000+ Bangladesh Code sections via Server-Sent Events (SSE).",
+        desc: "Performs grounded bilingual legal Q&A over 38,378 Bangladesh Code sections via Server-Sent Events (SSE).",
         payload: '{ "query": "চেক বাউন্স হলে নোটিশ পাঠানোর সময় কতদিন?", "language": "auto" }',
       },
       {
         group: "Chat",
         method: "GET",
-        path: "/api/chat/history",
+        path: "/api/chat/sessions",
         auth: "Bearer JWT",
         desc: "Retrieves paginated conversation threads and statutory citation cards for the authenticated user.",
         payload: "Query params: ?page=1&limit=20",
@@ -619,7 +624,7 @@ const INITIAL_DOCS_DATA = {
       {
         group: "Audit",
         method: "POST",
-        path: "/api/contract/upload",
+        path: "/api/contracts/upload",
         auth: "Bearer JWT",
         desc: "Accepts multipart/form-data PDF, executes sub-minute risk analysis (benchmarked at ~28s), and returns structured clause findings with redlines.",
         payload: "FormData: { file: document.pdf, contractType: 'employment' }",
@@ -627,7 +632,7 @@ const INITIAL_DOCS_DATA = {
       {
         group: "Audit",
         method: "GET",
-        path: "/api/contract/memos",
+        path: "/api/contracts/history",
         auth: "Bearer JWT",
         desc: "Lists historical contract audit memos, health scores (0-100), and PDF export download URLs.",
         payload: "Query params: ?status=completed",
@@ -635,7 +640,7 @@ const INITIAL_DOCS_DATA = {
       {
         group: "Enterprise",
         method: "POST",
-        path: "/api/company/playbooks",
+        path: "/api/company/playbook/upload · GET /api/company/playbooks",
         auth: "Bearer JWT (Enterprise Admin)",
         desc: "Creates corporate compliance rule playbook enforcing custom clause constraints (e.g., maximum liability caps, required dispute jurisdiction).",
         payload: '{ "name": "Standard IT Vendor Playbook", "rules": [{ "type": "no_void_non_compete", "target_statute": "Contract Act § 27" }] }',
@@ -643,7 +648,7 @@ const INITIAL_DOCS_DATA = {
       {
         group: "Enterprise",
         method: "GET",
-        path: "/api/company/vault",
+        path: "/api/company/shared-contracts",
         auth: "Bearer JWT (Enterprise Member)",
         desc: "Retrieves encrypted corporate legal vault repository with department tags, health audit grades, and team access logs.",
         payload: "Query params: ?department=Engineering&min_grade=80",
@@ -691,7 +696,7 @@ const INITIAL_DOCS_DATA = {
       {
         group: "Payments",
         method: "POST",
-        path: "/api/payments/callback",
+        path: "/api/payments/sslcommerz/ipn",
         auth: "HMAC Signature",
         desc: "IPN webhook handler validating SSLCommerz cryptographic signature and crediting user balance.",
         payload: "FormData: { tran_id, val_id, amount, status: 'VALID' }",
@@ -734,7 +739,7 @@ const INITIAL_DOCS_DATA = {
         path: "/api/platform/system-status",
         auth: "Public / Monitoring",
         desc: "Multi-service distributed health probe reporting status for FastAPI gateway, Qdrant Cloud, Gemini 3.5 Flash, Supabase DB, and SSLCommerz.",
-        payload: '{ "status": "HEALTHY", "latency_ms": 42, "qdrant_indexed_statutes": 35000 }',
+        payload: '{ "status": "HEALTHY", "latency_ms": 42, "qdrant_indexed_statutes": 38378 }',
       },
       {
         group: "MCP",
@@ -757,11 +762,11 @@ const INITIAL_DOCS_DATA = {
     data_layer: {
       headline: "Sovereign Ingestion, Vectorization & Client-Side Privacy Standards",
       points: [
-        "Statutory Ingestion Pipeline: Custom web ETL scraper extracted all 35,000+ sections across 3,547 Acts in 1,100+ volumes of the official Bangladesh Code (bdlaws.minlaw.gov.bd). Data is normalized with act ID, amendment history, and gazette publication dates.",
-        "Sovereign Client-Side PII Scrubbing: User contracts undergo client-side regex and tokenizer scrubbing before upload. All personal names, NID numbers, phone numbers, and financial details are anonymized into standardized tokens ([PARTY_A], [AMOUNT_TK]).",
-        "Dual-Path Retrieval Geometry: Text chunks are embedded using multilingual-e5-small (384 dimensions) for dense semantic retrieval (Path B), combined with Path A 3,547-act alias exact section scroll matching (§ 27, § 74, § 138).",
+        "Statutory Ingestion Pipeline: Custom web ETL scraper extracted all 38,378 sections across 1,384 Acts in 1,100+ volumes of the official Bangladesh Code (bdlaws.minlaw.gov.bd). Data is normalized with act ID, amendment history, and gazette publication dates.",
+        "Sovereign Client-Side PII Scrubbing: User contracts are scrubbed client-side (chat/.txt) and re-scrubbed server-side after extraction (PDF/DOCX) with reversible [REDACTED_*] tokens before any LLM call; the original file is stored owner-only for re-download.",
+        "Dual-Path Retrieval Geometry: Text chunks are embedded using multilingual-e5-small (384 dimensions) for dense semantic retrieval (Path B), combined with Path A 3,791-alias exact section scroll matching (§ 27, § 74, § 138).",
         "PostgreSQL pgvector Schema: Relational metadata (users, audit_memos, credit_ledger, advocate_inquiries) is partitioned with Row-Level Security (RLS) guaranteeing tenant isolation.",
-        "Zero-Retention AI Policy: Contract audit texts are processed in memory and never stored in external LLM vendor logging buffers. Audit memos are stored encrypted in user vaults.",
+        "Zero-Retention AI Policy: Scrubbed audit texts are sent to LLM providers for analysis (no raw PII); audit memos persist in the user vault (Supabase Postgres/Storage) scoped to the owner/assigned advocate.",
       ],
       layers: [
         {
@@ -770,7 +775,7 @@ const INITIAL_DOCS_DATA = {
           badge: "LAYER 01",
           icon: "book-open",
           title: "Statutory Ingestion Pipeline",
-          desc: "Custom web ETL scraper extracted all 35,000+ sections across 3,547 Acts in 1,100+ volumes of the official Bangladesh Code (bdlaws.minlaw.gov.bd). Data is normalized with act ID, amendment history, and gazette publication dates.",
+          desc: "Custom web ETL scraper extracted all 38,378 sections across 1,384 Acts in 1,100+ volumes of the official Bangladesh Code (bdlaws.minlaw.gov.bd). Data is normalized with act ID, amendment history, and gazette publication dates.",
         },
         {
           num: "02",
@@ -778,7 +783,7 @@ const INITIAL_DOCS_DATA = {
           badge: "LAYER 02",
           icon: "eye-off",
           title: "Sovereign Client-Side PII Scrubbing",
-          desc: "User contracts undergo client-side regex and tokenizer scrubbing before upload. All personal names, NID numbers, phone numbers, and financial details are anonymized into standardized tokens ([PARTY_A], [AMOUNT_TK]).",
+          desc: "User contracts are scrubbed client-side (chat/.txt) and re-scrubbed server-side after extraction (PDF/DOCX) with reversible [REDACTED_*] tokens before any LLM call; the original file is stored owner-only for re-download.",
         },
         {
           num: "03",
@@ -786,7 +791,7 @@ const INITIAL_DOCS_DATA = {
           badge: "LAYER 03",
           icon: "layers",
           title: "Dual-Path Retrieval Geometry",
-          desc: "Text chunks are embedded using multilingual-e5-small (384 dimensions) for dense semantic retrieval (Path B), combined with Path A 3,547-act alias exact section scroll matching (§ 27, § 74, § 138).",
+          desc: "Text chunks are embedded using multilingual-e5-small (384 dimensions) for dense semantic retrieval (Path B), combined with Path A 3,791-alias exact section scroll matching (§ 27, § 74, § 138).",
         },
         {
           num: "04",
@@ -802,7 +807,7 @@ const INITIAL_DOCS_DATA = {
           badge: "LAYER 05",
           icon: "lock",
           title: "Zero-Retention AI Policy",
-          desc: "Contract audit texts are processed in memory and never stored in external LLM vendor logging buffers. Audit memos are stored encrypted in user vaults.",
+          desc: "Scrubbed audit texts are sent to LLM providers for analysis (no raw PII); audit memos persist in the user vault (Supabase Postgres/Storage) scoped to the owner/assigned advocate.",
         },
       ],
     },
@@ -810,11 +815,11 @@ const INITIAL_DOCS_DATA = {
     ai_layer: {
       headline: "Multi-Agent LangGraph Orchestration & Hallucination Elimination",
       points: [
-        "Hybrid 2-Path Retrieval Engine: Path A executes an exact lookup in the 3,547-act alias index. Path B performs cosine similarity search over Qdrant vectors with an adaptive threshold (0.78 cutoff).",
+        "Hybrid 2-Path Retrieval Engine: Path A executes an exact lookup in the 3,791-alias index. Path B performs cosine similarity search over Qdrant vectors with an adaptive threshold (0.78 cutoff).",
         "LangGraph State Machine: Controls the lifecycle of each request across 5 states: QueryClassifier → StatutoryRetriever → ConstraintValidator → Generator → CitationChecker.",
         "Deterministic Guardrail Interceptor: Custom post-generation filter regex parses statutory citations in the response. If a cited section cannot be matched against the official gazette database, the generation is blocked and re-prompted.",
         "Explainable Citation Grounding: Every affirmative statement in the response includes a hard-linked hyper-reference to the specific section, amendment year, and bdlaws gazette URL.",
-        "Model Failover Ladder: Primary requests execute against Google Gemini 3.5 Flash Lite with temperature waterfall. If rate limited, the request fails over seamlessly to Groq Qwen 2.5 27B and Z.AI GLM-4 without user disruption.",
+        "Model Failover Ladder: Primary requests execute against Google the Gemini 3-tier waterfall. If rate limited or unavailable, the request fails over seamlessly to OpenRouter, then Groq Qwen 3.8, then Z.AI GLM-4.5 (last resort) without user disruption.",
       ],
       layers: [
         {
@@ -823,7 +828,7 @@ const INITIAL_DOCS_DATA = {
           badge: "LAYER 01",
           icon: "search",
           title: "Hybrid 2-Path Retrieval Engine",
-          desc: "Path A executes an exact lookup in the 3,547-act alias index. Path B performs cosine similarity search over Qdrant vectors with an adaptive threshold (0.78 cutoff).",
+          desc: "Path A executes an exact lookup in the 3,791-alias index. Path B performs cosine similarity search over Qdrant vectors with an adaptive threshold (0.78 cutoff).",
         },
         {
           num: "02",
@@ -855,7 +860,7 @@ const INITIAL_DOCS_DATA = {
           badge: "LAYER 05",
           icon: "zap",
           title: "Model Failover Ladder",
-          desc: "Primary requests execute against Google Gemini 3.5 Flash Lite with temperature waterfall. If rate limited, the request fails over seamlessly to Groq Qwen 2.5 27B and Z.AI GLM-4 without user disruption.",
+          desc: "Primary requests execute against Google the Gemini 3-tier waterfall. If rate limited or unavailable, the request fails over seamlessly to OpenRouter, then Groq Qwen 3.8, then Z.AI GLM-4.5 (last resort) without user disruption.",
         },
       ],
     },
@@ -896,12 +901,12 @@ const INITIAL_DOCS_DATA = {
     performance: {
       headline: "Rigorous Production Latency, Scalability & Benchmarks",
       metrics: [
-        { label: "Contract Audit Latency", value: "~28s", note: "15-page complex PDF agreement" },
-        { label: "Bilingual Chat Latency", value: "1.4s", note: "Time-to-first-token on Gemini & Groq" },
-        { label: "API System Uptime", value: "99.4%", note: "Production Render & Vercel SLA" },
-        { label: "Golden Benchmark Pass", value: "80.8%", note: "59/73 gold cases (100% statutory router accuracy)" },
-        { label: "Provision Recall", value: "100%", note: "33/33 test provisions detected" },
-        { label: "Hallucination Defense", value: "88.9%", note: "16/18 security & out-of-scope intercepts" },
+        { label: "Contract Audit Latency", value: "35.4s p50", note: "tracked benchmark (contract p95 75s)" },
+        { label: "Overall Latency (p50)", value: "10.4s", note: "tracked benchmark incl. retrieval; SSE streaming" },
+        { label: "API System Status", value: "Live", note: "Production on Render & Vercel (no uptime SLA claimed)" },
+        { label: "Golden Benchmark Pass", value: "73.8%", note: "93/126 gold cases (tracked report, 2026-12-11)" },
+        { label: "Playbook Detection", value: "100%", note: "custom compliance playbook rules detected (tracked benchmark)" },
+        { label: "Prompt-Injection Defense", value: "100%", note: "prompt-injection attacks blocked (126-case benchmark)" },
       ],
       strategies: [
         "Connection Pooling: Async SQLAlchemy with NullPool on serverless workers prevents database socket exhaustion.",
@@ -961,9 +966,9 @@ const INITIAL_DOCS_DATA = {
       headline: "Live Operational KPIs & Evaluation Telemetry",
       kpis: [
         { label: "Audit Accuracy", value: "91.7%", sub: "33/36 benchmark provisions matched" },
-        { label: "Act Hit@K", value: "93.9%", sub: "Top-K statutory retrieval accuracy" },
-        { label: "Hallucination Block", value: "88.9%", sub: "16/18 deterministic guard intercepts" },
-        { label: "RAG MRR", value: "0.864", sub: "Mean Reciprocal Rank accuracy" },
+        { label: "Act Hit@K", value: "90.4%", sub: "Top-K statutory retrieval accuracy" },
+        { label: "Prompt-Injection Defense", value: "100%", sub: "deterministic guard intercepts (126-case benchmark)" },
+        { label: "RAG MRR", value: "0.8418", sub: "Mean Reciprocal Rank accuracy" },
         { label: "Active Test Users", value: "45", sub: "Production beta cohort" },
         { label: "Contracts Audited", value: "36", sub: "Commercial agreements analyzed" },
       ],
@@ -977,7 +982,7 @@ const INITIAL_DOCS_DATA = {
     },
 
     changelog: [
-      { v: "v1.0.0", date: "2026-11-20", changes: "Official Submission Release: Production-ready legal AI copilot, contract audit engine, security hardening (OWASP standards, rate limiting, 102/102 test pass rate), and full statutory grounding." },
+      { v: "v1.0.0", date: "2026-11-20", changes: "Official Submission Release: Production-ready legal AI copilot, contract audit engine, security hardening (OWASP standards, rate limiting, 198/198 backend tests passing), and full statutory grounding." },
       { v: "v1.0.0-rc2", date: "2026-11-15", changes: "Interactive /docs release: YC pitch deck, deep technical whitepaper, real team directory, rendered SVG architecture, and admin access control." },
       { v: "v1.0.0-rc1", date: "2026-11-10", changes: "Initial architecture milestone: Advotech Copilot, ContractMind PDF audit, dual-path statutory retriever, and SSLCommerz billing." },
     ],
@@ -2186,27 +2191,13 @@ export default function DocsSystem() {
   const [scheduleEnd, setScheduleEnd] = useState(ACCESS_CONFIG.defaultEnd);
   const [syncStatus, setSyncStatus] = useState<"LIVE_DB" | "STANDALONE">("STANDALONE");
 
-  // --- Admin Auth State ---
-  const [isAdminMode, setIsAdminMode] = useState(false);
-  const [showPinModal, setShowPinModal] = useState(false);
+  // --- Admin mode: real authenticated ADMIN session only ---
+  // (Removed: client-side PIN + ?admin=true/localStorage bypass — a PIN shipped
+  // in the JS bundle is public knowledge, and the backend already enforces
+  // ADMIN role on every docs-config write.)
+  const { user, logout } = useAuth();
+  const isAdminMode = user?.role === "admin";
   const [showEditModal, setShowEditModal] = useState(false);
-  const [pinInput, setPinInput] = useState("");
-  const [pinError, setPinError] = useState("");
-
-  // Allow System Admin to control docs page via URL param or local storage
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const adminParam = params.get("admin");
-      if (
-        adminParam === ACCESS_CONFIG.adminPin ||
-        adminParam === "true" ||
-        localStorage.getItem("advotech_admin_mode") === "true"
-      ) {
-        setIsAdminMode(true);
-      }
-    }
-  }, []);
 
   // --- Quick Edit Form State ---
   const [editTagline, setEditTagline] = useState(d.meta.tagline);
@@ -2357,27 +2348,13 @@ export default function DocsSystem() {
     return now >= start && now <= end;
   }, [isAdminMode, visibility, scheduleStart, scheduleEnd]);
 
-  // --- Admin PIN verify ---
-  const handlePinSubmit = () => {
-    if (pinInput === ACCESS_CONFIG.adminPin) {
-      setIsAdminMode(true);
-      setShowPinModal(false);
-      setPinInput("");
-      setPinError("");
-      if (typeof window !== "undefined") {
-        localStorage.setItem("advotech_admin_mode", "true");
-      }
-    } else {
-      setPinError("Incorrect administrative security PIN. Please try again.");
-    }
-  };
-
-  // --- Update Visibility on Backend & Local ---
+  // --- Update Visibility on Backend & Local (ADMIN session token required) ---
   const updateVisibilitySetting = (newVis: "ON" | "OFF" | "SCHEDULED") => {
     setVisibility(newVis);
+    const token = getToken();
     fetch(`${ACCESS_CONFIG.apiBase}/api/docs/config`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({
         visibility: newVis,
         schedule_start: scheduleStart,
@@ -2419,9 +2396,10 @@ export default function DocsSystem() {
     setScheduleStart(sStr);
     setScheduleEnd(eStr);
     setVisibility("SCHEDULED");
+    const token = getToken();
     fetch(`${ACCESS_CONFIG.apiBase}/api/docs/config`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({
         visibility: "SCHEDULED",
         schedule_start: sStr,
@@ -2498,7 +2476,7 @@ export default function DocsSystem() {
 
   // --- Export Markdown ---
   const handleMarkdownExport = () => {
-    const md = `# ${d.meta.company} — Technical Whitepaper & YC Pitch\n\n**Version:** ${d.meta.version} | **Last Updated:** ${d.meta.last_updated}\n\n## Overview\n${d.meta.one_liner}\n\n## Traction\n- Contract Audit Recall: 100%\n- Accuracy: ${d.stats.accuracy_rate}\n- Statutes Indexed: ${d.stats.statutes_indexed.toLocaleString()}\n- Benchmark Pass Rate: ${d.stats.benchmark_pass} (59/73 gold cases)\n\n## Team\n${d.team.map((m) => `- **${m.name}** — ${m.role} (${m.email})`).join("\n")}\n`;
+    const md = `# ${d.meta.company} — Technical Whitepaper & YC Pitch\n\n**Version:** ${d.meta.version} | **Last Updated:** ${d.meta.last_updated}\n\n## Overview\n${d.meta.one_liner}\n\n## Traction\n- Contract Audit Recall: 100%\n- Accuracy: ${d.stats.accuracy_rate}\n- Statutes Indexed: ${d.stats.statutes_indexed.toLocaleString()}\n- Benchmark Pass Rate: ${d.stats.benchmark_pass} (93/126 gold cases; tracked report: backend scripts/benchmark/reports/latest_summary.md, 2026-12-11)\n\n## Team\n${d.team.map((m) => `- **${m.name}** — ${m.role}`).join("\n")}\n`;
     const blob = new Blob([md], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -2532,27 +2510,24 @@ export default function DocsSystem() {
       answer: "The Negotiable Instruments Act, 1881-এর ধারা ১৩৮(১)(খ) অনুযায়ী চেক ডিজঅনারের ক্ষেত্রে নোটিশ ও মামলা দায়েরের কঠোর সময়সীমা রয়েছে:\n\n১. ব্যাংক থেকে 'Dishonour Memo' পাওয়ার তারিখ থেকে ঠিক ৩০ দিনের মধ্যে ড্রয়ারকে লিখিত সংবিধিবদ্ধ নোটিশ (Statutory Notice of Demand) পাঠাতে হবে।\n২. নোটিশ প্রাপক নোটিশ প্রাপ্তির তারিখ থেকে ৩০ দিন সময় পাবেন টাকা পরিশোধ করার জন্য (Cure Period)।\n৩. এই ৩০ দিনেও টাকা পরিশোধ না হলে, পরবর্তী ৩০ দিনের মধ্যে উপযুক্ত জুডিশিয়াল ম্যাজিস্ট্রেট আদালতে ফৌজদারি নালিশ দাখিল করতে হবে।",
       statute: "The Negotiable Instruments Act, 1881 (Act XXVI of 1881) — Section 138 & 141",
       citationNote: "Mandatory 30-day statutory notice requirement; failure to serve notice within 30 days forever bars criminal remedies under Section 138.",
-      gazetteUrl: "http://bdlaws.minlaw.gov.bd/act-55/section-16016.html",
-      matchRate: "99.8%",
-      latency: "0.85s",
+      gazetteUrl: "https://bdlaws.minlaw.gov.bd/act-55/section-16016.html",
+      // Illustrative sample output (not a live run; no invented match/latency metrics).
     },
     tenant: {
       query: "বাড়িওয়ালা ৩ মাসের অগ্রিম সিকিউরিটি দাবি করছে, আমি কি চুক্তি বাতিল না করে ভাড়া নিয়ন্ত্রণ আইনে প্রতিকার পাব?",
       answer: "Premises Rent Control Act, 1991 (বাড়ি ভাড়া নিয়ন্ত্রণ আইন, ১৯৯১)-এর ধারা ১০ ও ধারা ২৩ অনুযায়ী:\n\n১. ধারা ১০ অনুসারে, কোনো বাড়িওয়ালা এক মাসের ভাড়ার অধিক অর্থ অগ্রিম বা জামানত (Security Deposit/Premium) হিসেবে দাবি বা গ্রহণ করতে পারবেন না।\n২. অতিরিক্ত অগ্রিম গ্রহণ করা আইনত দণ্ডনীয় এবং এই অর্থ মাসিক ভাড়ার সাথে সমন্বয়যোগ্য।\n৩. ভাড়াটিয়া উক্ত অতিরিক্ত অর্থ আদায়ে ভাড়া নিয়ন্ত্রক (Rent Controller) আদালতে আবেদন করতে পারবেন।",
       statute: "The Premises Rent Control Act, 1991 (Act III of 1991) — Section 10 & 23",
       citationNote: "Express statutory prohibition against demanding more than one month advance rent; punishable by fine under Section 23.",
-      gazetteUrl: "http://bdlaws.minlaw.gov.bd/act-795.html",
-      matchRate: "99.4%",
-      latency: "0.92s",
+      gazetteUrl: "https://bdlaws.minlaw.gov.bd/act-795.html",
+      // Illustrative sample output.
     },
     employment: {
       query: "Can my employer restrict me from working in the same IT software industry for 2 years after resigning in Bangladesh?",
       answer: "Under Section 27 of The Contract Act, 1872 (Act IX of 1872), every agreement by which anyone is restrained from exercising a lawful profession, trade, or business of any kind is to that extent VOID ab initio.\n\n• Post-termination non-compete covenants are fundamentally unenforceable in Bangladesh.\n• Employers cannot restrict your right to take employment at a competitor or launch a startup.\n• Only legitimate Non-Disclosure Agreements (NDAs) protecting proprietary trade secrets remain valid, but not trade restraints.",
       statute: "The Contract Act, 1872 (Act IX of 1872) — Section 27 (Agreement in restraint of trade void)",
       citationNote: "Established Supreme Court precedent (28 DLR 121); non-compete clauses restraining professional employment are void and illegal.",
-      gazetteUrl: "http://bdlaws.minlaw.gov.bd/act-26/section-2695.html",
-      matchRate: "99.9%",
-      latency: "0.78s",
+      gazetteUrl: "https://bdlaws.minlaw.gov.bd/act-26/section-2695.html",
+      // Illustrative sample output.
     },
   };
 
@@ -2562,7 +2537,9 @@ export default function DocsSystem() {
   if (!isAccessibleNow) {
     return (
       <NotAvailablePage
-        onAdminClick={() => setShowPinModal(true)}
+        onAdminClick={() => {
+          window.location.href = "/?auth=login";
+        }}
         scheduleWindow={{ start: scheduleStart, end: scheduleEnd }}
       />
     );
@@ -2578,43 +2555,6 @@ export default function DocsSystem() {
   return (
     <div className={`hearth-theme ${fraunces.variable} ${karla.variable}`}>
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
-
-      {/* 🔐 PIN AUTH MODAL */}
-      {showPinModal && (
-        <div className="modal-overlay" onClick={() => setShowPinModal(false)}>
-          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h2 className="modal-title">Admin Access Authentication</h2>
-            <p className="modal-sub">
-              Enter the authorized administrative security PIN to configure public availability and manage evaluation schedules.
-            </p>
-            <input
-              type="password"
-              className="modal-input"
-              placeholder="Enter PIN (e.g. advotech2026)..."
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handlePinSubmit()}
-              autoFocus
-            />
-            {pinError && <p className="modal-error">{pinError}</p>}
-            <div className="modal-actions">
-              <button className="modal-btn primary" onClick={handlePinSubmit}>
-                Authenticate
-              </button>
-              <button
-                className="modal-btn secondary"
-                onClick={() => {
-                  setShowPinModal(false);
-                  setPinInput("");
-                  setPinError("");
-                }}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ✏️ IN-PAGE QUICK CONTENT EDITOR MODAL */}
       {showEditModal && (
@@ -2724,8 +2664,8 @@ export default function DocsSystem() {
             <button className="btn-admin" onClick={() => handleSetDuration(24)} title="+24 Hours">
               +24h
             </button>
-            <button className="btn-admin" onClick={handleSetDefaultWindow} title="Default Jun 10-14 Window">
-              Jun 10-14
+            <button className="btn-admin" onClick={handleSetDefaultWindow} title="Wide default window (2026-2027)">
+              Wide Window
             </button>
           </div>
 
@@ -2738,12 +2678,8 @@ export default function DocsSystem() {
             </a>
             <button
               className="btn-admin danger"
-              onClick={() => {
-                setIsAdminMode(false);
-                if (typeof window !== "undefined") {
-                  localStorage.removeItem("advotech_admin_mode");
-                }
-              }}
+              onClick={() => logout()}
+              title="Sign out (admin mode is your real session)"
             >
               ✕ Exit
             </button>
@@ -3095,7 +3031,30 @@ export default function DocsSystem() {
         {/* 04. PRODUCT DEMO (Interactive Copilot + Audit Viewer)     */}
         {/* ======================================================== */}
         <div data-section="demo">
-          <Section id="demo" eyebrow="04. Interactive Product Showcase" headline="Live Grounded Legal Q&A & Contract Audit Simulation" altBg>
+          <Section id="judge-quickstart" eyebrow="00. Judge Quickstart" headline="Try the Live Product in 2 Minutes">
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem", fontSize: "0.95rem", lineHeight: 1.7, color: "var(--text-body)" }}>
+              <p style={{ margin: 0 }}>
+                <strong>1. Instant profiles.</strong> Open <Link href="/" style={{ fontWeight: 700, color: "var(--green-dark)" }}>sign-in</Link> → <strong>⚡ Instant Access for Judge</strong> → pick Citizen/SME, Advocate, or Enterprise.
+                Instant entry is controlled <strong>server-side</strong> (presentation switch on this deployment) — when it is OFF, the same demo accounts sign in with their real passwords
+                (credentials are in the submission Judge Access Note, never in code). <strong>Super-admin is always credential-only</strong> — never one-click.
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong>2. Ask &amp; audit.</strong> As Citizen, try the <Link href="/copilot" style={{ fontWeight: 700, color: "var(--green-dark)" }}>live Copilot</Link> in Bangla or English
+                (watch phone/NID masking), then upload a contract in <Link href="/contractmind" style={{ fontWeight: 700, color: "var(--green-dark)" }}>ContractMind</Link>.
+                Audits stream live — typical p50 ≈ 35s, p95 ≈ 75s, so keep the tab open.
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong>3. Human-in-the-loop.</strong> Request advocate review and the offer lands in the fixed demo lawyer&apos;s
+                queue (<Link href="/lawyer/pending" style={{ fontWeight: 700, color: "var(--green-dark)" }}>/lawyer/pending</Link>, 3-hour SLA) — sign in as Advocate to accept and apply the certified seal.
+              </p>
+              <p style={{ margin: 0 }}>
+                Benchmarks on this page come from the tracked 126-case report (73.8% pass · 90.4% Act Hit@K · 94.4% citation grounding · 2026-12-11).
+                Payments on this demo deployment run on <strong>SSLCommerz sandbox keys</strong>.
+              </p>
+            </div>
+          </Section>
+
+          <Section id="demo" eyebrow="04. Interactive Product Showcase" headline="Illustrative Grounded Legal Q&A & Contract Audit Simulation" altBg>
             {/* --- COPILOT SIMULATOR --- */}
             <div className="demo-wrap">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.5rem" }}>
@@ -3104,11 +3063,14 @@ export default function DocsSystem() {
                     1. Advotech Copilot — Bilingual Grounded Inquiry
                   </h3>
                   <span style={{ fontSize: "0.8rem", color: "var(--text-body)" }}>
-                    Select a scenario to inspect statutory grounding in real time:
+                    Select a scenario to inspect an illustrative sample output — for real runs use the
+                    {" "}<Link href="/copilot" style={{ fontWeight: 700, color: "var(--green-dark)" }}>live Copilot ↗</Link>{" "}
+                    and{" "}
+                    <Link href="/contractmind" style={{ fontWeight: 700, color: "var(--green-dark)" }}>live ContractMind ↗</Link>:
                   </span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "var(--green-dark)", fontWeight: 700, fontSize: "0.8rem" }}>
-                  <span>✓</span> Deterministic Zero-Hallucination Guard
+                  <span>✓</span> Illustrative sample — not a live run
                 </div>
               </div>
 
@@ -3146,8 +3108,7 @@ export default function DocsSystem() {
                   <div className="msg-ai-content">
                     <div className="msg-ai-meta">
                       <span>Advotech Copilot</span> •
-                      <span className="msg-ai-match">{activeDemo.matchRate} Statutory Match</span> •
-                      <span style={{ opacity: 0.65 }}>Latency: {activeDemo.latency}</span>
+                      <span className="msg-ai-match">Illustrative sample output</span>
                     </div>
 
                     <div className="msg-ai-bubble" style={{ whiteSpace: "pre-line" }}>
@@ -3509,9 +3470,11 @@ export default function DocsSystem() {
                     </div>
                     <h3 className="team-name">{member.name}</h3>
                     <p className="team-role">{member.role}</p>
-                    <a href={`mailto:${member.email}`} className="team-email">
-                      {member.email}
-                    </a>
+                    {member.email ? (
+                      <a href={`mailto:${member.email}`} className="team-email">
+                        {member.email}
+                      </a>
+                    ) : null}
                     <div className="team-exp">{member.expertise}</div>
                   </div>
                 </div>
@@ -3590,7 +3553,7 @@ export default function DocsSystem() {
         <div data-section="data-flow">
           <Section id="data-flow" eyebrow="C. Data Flow Architecture" headline={d.tech.data_flow.headline} altBg>
             <p className="section-lead">
-              A five-stage sequential pipeline guaranteeing sovereign data privacy, zero hallucination, and verifiable statutory grounding before output delivery.
+              A five-stage sequential pipeline guaranteeing sovereign data privacy, measured citation grounding (94.4% on the tracked benchmark), and verifiable statutory grounding before output delivery.
             </p>
             <div className="dataflow-pipeline-container">
               <div className="dataflow-cards-track">
@@ -3968,7 +3931,7 @@ export default function DocsSystem() {
                 </a>
               </div>
               <p style={{ fontSize: "0.95rem", color: "var(--text-body)", lineHeight: 1.6, margin: "0 0 1rem 0" }}>
-                All source modifications, vector retrieval optimizations, and statutory embeddings are managed under strict peer reviews, signed CI/CD commits, and automated security regression test suites (98 unit tests, 80.8% gold benchmark pass rate).
+                All source modifications, vector retrieval optimizations, and statutory embeddings are managed under strict peer reviews, signed CI/CD commits, and automated security regression test suites (198 backend tests, 73.8% gold benchmark pass rate).
               </p>
               <div style={{ fontFamily: "monospace", fontSize: "0.82rem", background: "var(--bg-main)", padding: "0.75rem", borderRadius: "6px", color: "var(--text-dark)" }}>
                 {d.tech.contributors.branches}

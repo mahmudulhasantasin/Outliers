@@ -73,18 +73,18 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
     "title": "Bilingual Legal Copilot (Grounded Research)",
     "short_title": "Copilot Chat Flow",
     "icon": "💬",
-    "version": "v1.0.0",
-    "runtime": "FastAPI + LangGraph + Groq LLaMA 3.3 70B",
+    "version": "v1.4.0",
+    "runtime": "FastAPI + LangGraph + Gemini/OpenRouter/Groq/ZAI waterfall",
     "tagline": "LangGraph Multi-Node State Machine with Hybrid Qdrant Vector Retrieval & Verifier Guard",
     "design_pattern": "Stateful Autonomous Router + Guarded Context Synthesis",
-    "endpoint": "POST /api/chat/query · SSE /api/chat/stream",
+    "endpoint": "POST /api/chat/query · SSE /api/chat/query-stream",
     "metrics": {
       "latency": "1.2s - 2.8s",
-      "corpus_size": "35,000+ Codified Sections (3,547 Acts)",
-      "primary_model": "Groq LLaMA 3.3 70B Versatile",
-      "fallback_model": "GLM-4 & OpenRouter Fallback Ladder",
+      "corpus_size": "38,378 Codified Sections (1,384 Acts)",
+      "primary_model": "Gemini 3-tier waterfall (3.5 Flash Lite, 3 Flash Preview, 3.1 Flash Lite)",
+      "fallback_model": "OpenRouter (Muse Spark), Groq Qwen 3.8, ZAI GLM-4.5 (last resort)",
       "stages_count": 6,
-      "accuracy_score": "91.7% Precision (Hit@K 93.9%)",
+      "accuracy_score": "94.4% Citation Grounding (Hit@K 90.4%)",
       "supported_formats": "Bengali, Banglish & English Queries",
       "verification_method": "Deterministic Gazette Citation Cross-Check"
     },
@@ -99,9 +99,9 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
     "nodes": [
       {
         "id": "chat_ui",
-        "label": "Next.js 15 Client",
+        "label": "Next.js 16 Client",
         "layer": "01. Presentation",
-        "tech": "Next.js 15, Tailwind, Web Streams",
+        "tech": "Next.js 16, Tailwind, Web Streams",
         "role": "Client sovereign PII redaction and live token streaming",
         "status": "LIVE",
         "service_module": "frontend/src/app/copilot/page.tsx",
@@ -116,7 +116,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "communication": [
           "FastAPI Gateway via HTTPS / SSE"
         ],
-        "code_snippet": "const scrubbed = redactClientPII(rawPrompt);\nconst eventSource = new EventSource(`/api/chat/stream?session=${id}`);"
+        "code_snippet": "const scrubbed = redactClientPII(rawPrompt);\nconst eventSource = new EventSource(`/api/chat/query-stream?session=${id}`);"
       },
       {
         "id": "chat_gateway",
@@ -171,7 +171,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "label": "Dual-Path Hybrid Retriever",
         "layer": "04. Hybrid Retrieval",
         "tech": "Qdrant Cloud, e5-small, FastMCP",
-        "role": "Dense statutory embedding search + 3,547 Act Alias exact lookup",
+        "role": "Dense statutory embedding search + 3,791 Act Alias exact lookup",
         "status": "LIVE",
         "service_module": "app/services/retriever.py & app/services/query_analyzer.py",
         "inputs": [
@@ -183,7 +183,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
           "Official Gazette Metadata",
           "Case-law Precedents"
         ],
-        "description": "Path A executes exact dictionary match on 3,547 Bangladesh Acts and sections. Path B runs dense cosine similarity across 35,000+ vector chunks (threshold 0.78). Conditionally calls FastMCP if case-law is required.",
+        "description": "Path A executes exact dictionary match on 1,384 Bangladesh Acts and sections. Path B runs dense cosine similarity across 38,378 vector chunks (threshold 0.78). Conditionally calls FastMCP if case-law is required.",
         "communication": [
           "Qdrant Cloud",
           "MCP Precedent Server",
@@ -195,7 +195,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "id": "chat_llm",
         "label": "Grounded Legal Reasoner",
         "layer": "05. AI Synthesis",
-        "tech": "Groq LLaMA 3.3 70B, GLM-4 Fallback",
+        "tech": "Gemini 3-tier, OpenRouter, Groq fallback",
         "role": "Grounded bilingual legal synthesis with zero parametric guessing",
         "status": "LIVE",
         "service_module": "app/agents/qa_graph.py: generate_answer_node",
@@ -245,7 +245,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
       {
         "from_node": "chat_ui",
         "to_node": "chat_gateway",
-        "label": "HTTPS POST /api/chat/stream",
+        "label": "HTTPS POST /api/chat/query-stream",
         "flow_type": "primary",
         "data_payload": "Redacted Query + JWT Bearer"
       },
@@ -290,12 +290,12 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "step": 1,
         "stage": "Client Sovereign Redaction",
         "component_id": "chat_ui",
-        "component_name": "Next.js 15 PII Redactor",
+        "component_name": "Next.js 16 PII Redactor",
         "service_module": "frontend/src/app/copilot/page.tsx",
         "operation": "In-memory Regex scrubbing of BD Phone, NID, and financial identifiers prior to HTTPS transit.",
         "input_data": "Raw user query containing possible personal or corporate identifiers.",
         "output_data": "PII-sanitized query string with placeholder tokens ([REDACTED_NID], [REDACTED_PHONE]).",
-        "validation_check": "Zero sensitive PII transmitted across the public network boundary.",
+        "validation_check": "Scrubbed text only crosses to LLM providers; raw identifiers are redacted in-browser and re-scrubbed server-side.",
         "next_stage": "Gateway Authentication & Ledger Check",
         "code_reference": "const cleanQuery = rawText.replace(/(?:\\+8801|01)[3-9]\\d{8}/g, '[REDACTED_PHONE]');"
       },
@@ -331,18 +331,18 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "component_id": "chat_retriever",
         "component_name": "hybrid_retriever & vector_store",
         "service_module": "app/services/retriever.py & app/services/query_analyzer.py",
-        "operation": "Scans 3,547 Act Aliases for exact matches; queries Qdrant with e5-small embeddings (cosine threshold 0.78).",
+        "operation": "Scans 3,791 Act Aliases for exact matches; queries Qdrant with e5-small embeddings (cosine threshold 0.78).",
         "input_data": "Analyzed query, recognized statutory aliases, section numbers.",
         "output_data": "Ranked array of authentic statutory chunks with act_norm and section_norm metadata.",
         "validation_check": "Non-existent provision guard injected if cited section does not exist in official gazettes.",
-        "next_stage": "Grounded LLaMA 3.3 70B Multi-Step Synthesis",
+        "next_stage": "Grounded Multi-Step Synthesis (LLM waterfall)",
         "code_reference": "results = await hybrid_retriever.aretrieve(query, history=history, top_k=5)"
       },
       {
         "step": 5,
         "stage": "Grounded Bilingual Synthesis",
         "component_id": "chat_llm",
-        "component_name": "generate_answer_node & Groq LLaMA 3.3 70B",
+        "component_name": "generate_answer_node (LLM waterfall)",
         "service_module": "app/agents/qa_graph.py: generate_answer_node",
         "operation": "Multi-step reasoning strictly constrained to retrieved context chunks with zero parametric guessing.",
         "input_data": "Context payload of verified bdlaws sections + system prompt constraints.",
@@ -360,7 +360,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "operation": "Deterministic validator confirms every cited section exists in the official code, appending bdlaws links.",
         "input_data": "LLM draft response with cited_sections array.",
         "output_data": "Streamed Server-Sent Events (SSE) packets delivered to sovereign client UI.",
-        "validation_check": "100% citation accuracy; phantom sections stripped or flagged before display.",
+        "validation_check": "94.4% citation grounding on the tracked benchmark; unverified/phantom sections stripped or flagged before display.",
         "next_stage": "Delivery Complete (Session State Persisted)",
         "code_reference": "yield f'data: {json.dumps({\"chunk\": token, \"verified\": is_valid})}\\n\\n'"
       }
@@ -371,16 +371,16 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
     "title": "Autonomous Contract Audit Pipeline (AST & Verifier)",
     "short_title": "Contract Audit Pipeline",
     "icon": "📋",
-    "version": "v1.0.0",
+    "version": "v1.4.0",
     "runtime": "FastAPI + AST Clause Segmenter + LangGraph Map-Reduce",
     "tagline": "Hierarchical Clause Parsing, Missing Provision Gap Detection & Verbatim Quote Grounding",
     "design_pattern": "Multi-Stage Map-Reduce Pipeline with Verbatim Quote Grounding",
-    "endpoint": "POST /api/contract/upload · GET /api/contract/memos/{id}",
+    "endpoint": "POST /api/contracts/upload · GET /api/contracts/{id}",
     "metrics": {
       "latency": "18s - 32s (15-page agreement)",
       "corpus_size": "100% Verbatim Clause Coverage (AST)",
-      "primary_model": "Groq LLaMA 3.3 70B (Map-Reduce Batching)",
-      "fallback_model": "GLM-4 with Clause-Batched Fallback",
+      "primary_model": "Gemini 3-tier waterfall (Map-Reduce Batching)",
+      "fallback_model": "OpenRouter, Groq Qwen 3.8, ZAI GLM-4.5 fallback",
       "stages_count": 7,
       "accuracy_score": "91.7% Gold-Standard Contract Benchmark",
       "supported_formats": "PDF, DOCX, TXT (up to 100K chars)",
@@ -495,7 +495,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "id": "contract_audit",
         "label": "Perspective-Aware Risk Reasoner",
         "layer": "05. Risk Reasoning",
-        "tech": "Groq LLaMA 3.3 70B, Map-Reduce Clause Batcher",
+        "tech": "Gemini 3-tier waterfall, Map-Reduce Clause Batcher",
         "role": "Deep clause-by-clause risk identification and liability scoring",
         "status": "LIVE",
         "service_module": "app/agents/contract_graph.py: analyze_risk_node",
@@ -626,7 +626,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "operation": "Receives multipart file stream, verifies size limit (10MB / 100K chars), extracts text via pypdf/docx, and redacts PII.",
         "input_data": "Raw PDF/DOCX binary stream, JWT token, target perspective.",
         "output_data": "Sanitized contract text string, cryptographic SHA-256 hash.",
-        "validation_check": "MIME type whitelist, path-traversal prevention, zero plaintext PII.",
+        "validation_check": "MIME type whitelist, path-traversal prevention, scrubbed-text-only LLM input.",
         "next_stage": "Hierarchical AST Clause Segmentation",
         "code_reference": "text = await extract_text_from_upload(file)"
       },
@@ -665,7 +665,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "operation": "Queries Qdrant with dense vectors filtered by domain enactments (Contract Act 1872, Rent Control 1991, Labor Act 2006).",
         "input_data": "Classified domain, playbook rule definitions.",
         "output_data": "Relevant bdlaws statutory chunks and penalty thresholds.",
-        "validation_check": "Act normalization match against 3,547 Bangladesh Acts.",
+        "validation_check": "Act normalization match against 1,384 Bangladesh Acts.",
         "next_stage": "Perspective-Aware LLM Risk Analysis",
         "code_reference": "statute_state = await retrieve_statutes_node({'domain': domain})"
       },
@@ -715,7 +715,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
     "title": "Human-In-The-Loop (HITL) Lawyer Escalation",
     "short_title": "Lawyer HITL System",
     "icon": "⚖️",
-    "version": "v1.0.0",
+    "version": "v1.4.0",
     "runtime": "FastAPI + Weighted Match Engine + Escrow Ledger",
     "tagline": "Multi-Attribute Advocate Ranking, 3-Hour Timed SLA Window & Cryptographic Sign-Off",
     "design_pattern": "Automated Cascade Matching with Financial Escrow Settlement",
@@ -724,7 +724,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
       "latency": "3-Hour Timed Acceptance Window",
       "corpus_size": "Weighted Match Scoring (W_SPEC 40%, W_LOAD 35%, W_REP 15%)",
       "primary_model": "Supreme Court & High Court Advocates Pool",
-      "fallback_model": "Instant Judge Mode (Advocate Tanvir Ahmed)",
+      "fallback_model": "Demo-lawyer routing (seeded demo account)",
       "stages_count": 5,
       "accuracy_score": "100% Cryptographic Audit Trail",
       "supported_formats": "Audit Review, Redline Countersigning",
@@ -970,18 +970,18 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
     "title": "Bangladesh-Legal-MCP (FastMCP Server)",
     "short_title": "FastMCP Tools & Search",
     "icon": "⚡",
-    "version": "v1.0.0",
+    "version": "MCP SDK 1.30",
     "runtime": "FastMCP + Stateless HTTP + Qdrant Cloud (bd_laws_e5_small) + Tavily",
     "tagline": "8 Production Legal Tools, Dynamic Resources & Prompts over Proxy-Safe Stateless HTTP",
     "design_pattern": "Standardized MCP Tool Boundary with DNS Rebinding Protection & Anti-Repeal Shield",
     "endpoint": "https://bd-legal-mcp-server-z1ea.onrender.com (POST /mcp · GET /health)",
     "metrics": {
       "latency": "280ms (Statute) · 1.4s (Case Law)",
-      "corpus_size": "35,000+ Sections (8 Tools · 2 Resources · 2 Prompts)",
+      "corpus_size": "38,378 Sections (8 Tools · 2 Resources · 2 Prompts)",
       "primary_model": "intfloat/multilingual-e5-small + Qdrant Cloud Scroll",
       "fallback_model": "Tavily Tier-1 Gov + DDGS Region Fallback",
       "stages_count": 6,
-      "accuracy_score": "100% Gazette Grounded (0% Phantom Citations)",
+      "accuracy_score": "94.4% Gazette Grounded (tracked benchmark)",
       "supported_formats": "Cursor IDE, Claude Desktop, LangChain, OpenAI Swarm",
       "verification_method": "Anti-Repeal Shield ([রহিত] Check) + Gazette Matcher"
     },
@@ -1051,12 +1051,12 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "outputs": [
           "Ranked statute chunks with similarity scores, verbatim gazette text, table of contents"
         ],
-        "description": "Performs semantic dense search across 35,000+ sections (1,200+ acts from bdlaws.minlaw.gov.bd) with e5-small embeddings (query: prefix, min score 0.36, unfiltered fallback 0.42). Also provides verbatim exact section scrolling and act table of contents.",
+        "description": "Performs semantic dense search across 38,378 sections (1,384 acts from bdlaws.minlaw.gov.bd) with e5-small embeddings (query: prefix, min score 0.36, unfiltered fallback 0.42). Also provides verbatim exact section scrolling and act table of contents.",
         "communication": [
           "Qdrant Cloud Vector DB (bd_laws_e5_small)",
           "Act Normalizer"
         ],
-        "code_snippet": "@mcp.tool()\nasync def search_statutes(query: str, act_name: str = \"\", max_results: int = 5):\n    # Semantic e5-small search over 35,000+ sections\n@mcp.tool()\ndef get_statute_by_section(act_name: str, section_number: str):\n    # Exact verbatim text scroll from Qdrant\n@mcp.tool()\ndef list_act_sections(act_name: str, limit: int = 60):\n    # Act table of contents in numerical order"
+        "code_snippet": "@mcp.tool()\nasync def search_statutes(query: str, act_name: str = \"\", max_results: int = 5):\n    # Semantic e5-small search over 38,378 sections\n@mcp.tool()\ndef get_statute_by_section(act_name: str, section_number: str):\n    # Exact verbatim text scroll from Qdrant\n@mcp.tool()\ndef list_act_sections(act_name: str, limit: int = 60):\n    # Act table of contents in numerical order"
       },
       {
         "id": "mcp_shield",
@@ -1214,12 +1214,12 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "component_id": "mcp_statute",
         "component_name": "Statute Search & Scroll Engine",
         "service_module": "legal_mcp_server: search_statutes & get_statute_by_section",
-        "operation": "Runs semantic dense search (search_statutes via e5-small, cosine score >= 0.36) or exact verbatim text scroll (get_statute_by_section) across 35,000+ sections.",
+        "operation": "Runs semantic dense search (search_statutes via e5-small, cosine score >= 0.36) or exact verbatim text scroll (get_statute_by_section) across 38,378 sections.",
         "input_data": "Natural language query or act_name + section_number pair.",
         "output_data": "Ranked statutory sections with similarity scores, verbatim gazette text, or act table of contents.",
         "validation_check": "e5-small query: prefix; MIN_DENSE_SCORE >= 0.36; section_norm variant matching.",
         "next_stage": "Anti-Repealed Citation Shield & Replacement Resolver",
-        "code_reference": "@mcp.tool()\nasync def search_statutes(query: str, act_name: str = \"\", max_results: int = 5):\n    # Dense e5-small retrieval across 35,000+ codified sections"
+        "code_reference": "@mcp.tool()\nasync def search_statutes(query: str, act_name: str = \"\", max_results: int = 5):\n    # Dense e5-small retrieval across 38,378 codified sections"
       },
       {
         "step": 4,
