@@ -1,5 +1,10 @@
 # Final Submission Pack — Team Outliers (JusticeSphere AI)
 
+> **Form-field copy-paste source:** [`SUBMISSION_FORM_FIELDS.md`](SUBMISSION_FORM_FIELDS.md)
+> contains every CloudCamp dashboard field (AI Depth sections, MCP, builders, automation,
+> local LLMs, AI-DLC) with verified text + checkbox states. Edit that file first, paste
+> into the dashboard second — keep the two in sync.
+
 > **Deadline:** Final Submission closes **24 Dec 2026, 24:00 BST (UTC+6)**, server-side lock.
 > Only the **team leader** can Submit/Lock. Source of requirements: CloudCamp Bangladesh
 > Submission Rules v1.1 + official Congress KB (submission sections 1–8).
