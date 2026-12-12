@@ -976,6 +976,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
 
+    // Judge submission-pack links may carry ?demo_code=… — store it for this
+    // browser session, then scrub it from the address bar.
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const urlCode = params.get("demo_code");
+      if (urlCode) {
+        sessionStorage.setItem("demo_access_code", urlCode);
+        params.delete("demo_code");
+        const qs = params.toString();
+        window.history.replaceState({}, "", window.location.pathname + (qs ? `?${qs}` : ""));
+      }
+    }
+
     const demoSession = localStorage.getItem("app_auth_v2");
 
     if (demoSession) {
@@ -1027,42 +1040,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 
   const login = async (req: LoginRequest): Promise<UserProfile> => {
-    const cleanEmail = (req.email || '').trim().toLowerCase();
-
-    // ── Instant Evaluator / Judge Fast-Path Credential Recognition ──
-    if (
-      cleanEmail === 'superadmin@contractmind.ai' ||
-      cleanEmail === 'admin@outliers.ai' ||
-      cleanEmail === 'admin@contractmind.gov.bd'
-    ) {
-      return await loginAsDemoRole('admin');
-    }
-    if (
-      cleanEmail === 'advocate.tanvir@supremecourt.bd' ||
-      cleanEmail === 'lawyer@outliers.ai' ||
-      cleanEmail === 'shireen@supremecourt.bd'
-    ) {
-      return await loginAsDemoRole('lawyer');
-    }
-    if (
-      cleanEmail === 'legal.director@grameenphone.com' ||
-      cleanEmail === 'enterprise@outliers.ai' ||
-      cleanEmail === 'rahim@apexholdings.bd'
-    ) {
-      return await loginAsDemoRole('enterprise_admin');
-    }
-    if (
-      cleanEmail === 'demo.general@contractmind.ai' ||
-      cleanEmail === 'user@outliers.ai' ||
-      cleanEmail === 'judge@outliers.ai' ||
-      cleanEmail === 'tariqul@dhakatech.com'
-    ) {
-      return await loginAsDemoRole('general');
-    }
+    // No email-only fast paths: every account — demo profiles and the seeded
+    // judge-admin alike — signs in with its real password via the API.
+    // One-click judge demos use loginAsDemoRole() below (backend
+    // /api/auth/demo-login, access-code gated, non-admin roles only).
 
     if (typeof window !== "undefined") {
 
-      localStorage.clear();
+      clearAuth();
 
     }
 
@@ -1423,13 +1408,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // ── Demo shortcuts ──
 
   const loginAsDemoRole = async (role: "general" | "lawyer" | "enterprise_admin" | "admin"): Promise<UserProfile> => {
+    // Admin is credential-only (seeded judge-admin password from the private
+    // submission pack) — never issuable via one-click demo login.
+    if (role === "admin") {
+      throw new Error(
+        "Admin access is credential-only. Sign in with the judge-admin account (superadmin@contractmind.ai) using the password provided in the private submission pack."
+      );
+    }
+
     let mockProfile: UserProfile = DEMO_GENERAL;
     if (role === "lawyer") mockProfile = DEMO_LAWYER;
     else if (role === "enterprise_admin") mockProfile = DEMO_ENTERPRISE_ADMIN;
-    else if (role === "admin") mockProfile = DEMO_ADMIN;
+
+    // Judge access code: submission-pack link (?demo_code=…) stored at mount,
+    // otherwise prompt once per browser session. Never hardcoded in the client.
+    let accessCode: string | undefined;
+    if (typeof window !== "undefined") {
+      accessCode = sessionStorage.getItem("demo_access_code") || undefined;
+      if (!accessCode) {
+        const entered = window.prompt(
+          "Enter the judge demo access code (from your submission pack). Leave empty and press OK if demo login is open on this deployment."
+        );
+        if (entered === null) throw new Error("Demo login cancelled.");
+        accessCode = entered.trim() || undefined;
+        if (accessCode) sessionStorage.setItem("demo_access_code", accessCode);
+      }
+    }
 
     try {
-      const data = await loginDemo(role);
+      const data = await loginDemo(role, accessCode);
       const resolvedRole = normalizeUserRole(data.role);
       saveTokenResponse(data, resolvedRole);
 
@@ -1460,9 +1467,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsAuthenticated(true);
       return userProfile;
     } catch (err) {
-      console.warn("[Auth] Backend demo-login failed, falling back to local demo profile:", err);
-      persistDemo(mockProfile);
-      return mockProfile;
+      // No silent local-mock fallback: a failed backend demo login fails loudly
+      // with an actionable message (a local-only profile cannot call the API).
+      if (err instanceof Error && err.message === "Demo login cancelled.") throw err;
+      const detail =
+        err instanceof ApiError ? err.detail : err instanceof Error ? err.message : "Demo login failed.";
+      throw new Error(
+        `Demo login unavailable: ${detail} — check the demo access code / backend connection, then retry.`
+      );
     }
   };
 

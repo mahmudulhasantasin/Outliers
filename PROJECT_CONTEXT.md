@@ -135,8 +135,7 @@ advotech-tsn/ (Repository Root)
             ├── api.ts                       # Fetch HTTP client with Bearer auth & 90s AbortController
             ├── apiServices.ts               # Typed service layer (30+ backend endpoints)
             ├── auth.ts                      # Local storage token & role persistence utilities
-            ├── dispatcher.ts                # Client-side 5-factor advocate matching algorithm
-            ├── piiMasker.ts                 # In-browser regex & entity PII redactor
+            ├── piiMasker.ts                 # In-browser regex & entity PII redactor (mirrors backend scrubber)
             ├── markdownContractGenerator.ts # Legal memorandum & audit markdown formatter
             └── utils.ts                     # Tailwind clsx + twMerge utility (`cn`)
 ```
@@ -286,8 +285,8 @@ Executes entirely in the user's browser before any text is sent to the backend:
 - **National ID / Tax Identifiers**: Masked to prevent identity leakage.
 - **Known Corporate Entities**: Redacts known party names in demo documents (e.g., "Nexus Technologies Ltd.", "শামীম আহমেদ").
 
-### 6.2 Advocate Dispatch Algorithm (`src/lib/dispatcher.ts`)
-A multi-factor client-side simulation matching the backend Python engine (`algorithm.py`):
+### 6.2 Advocate Dispatch Algorithm (backend)
+Implemented server-side in the backend's `app/services/lawyer_assignment.py`: ranked matching over approved advocates plus the 3-hour offer lifecycle (accept/decline/expiry rotation and SLA breach handling). Scores combine specialization match, current load (`1 - active/max`), reputation, newcomer and high-risk-experience boosts. (A former unused client-side simulation file was removed; the backend engine is authoritative.) The weighted 5-factor illustration:
 
 $$\text{Final Score} = 0.40 \cdot S_{\text{domain}} + 0.20 \cdot S_{\text{rating}} - 0.20 \cdot S_{\text{workload}} + 0.15 \cdot S_{\text{affinity}} + 0.10 \cdot S_{\text{urgency}}$$
 
@@ -506,8 +505,8 @@ The API client (`src/lib/api.ts`) communicates with the FastAPI backend either t
 
 ## 12. Known Technical Debt & Immediate Roadmap
 
-1. **Re-enable TypeScript Type Checks**: Currently `ignoreBuildErrors: true` is enabled in `next.config.ts`. Re-enabling strict build checks will ensure compile-time safety.
+1. **Type Checks**: `next.config.ts` does not suppress build errors; `npm run typecheck` (strict TS) runs in CI alongside lint, the Node-based PII-masker smoke tests (`npm test`), and the production build.
 2. **Decompose Monolithic Pages**: Refactor large page files (`page.tsx` 166 KB, `admin/page.tsx`, `enterprise/admin/page.tsx`) into modular feature slices.
-3. **Automated Testing Suite**: Introduce Vitest and React Testing Library for core unit tests (especially `dispatcher.ts`, `piiMasker.ts`, and context reducers) and Playwright for end-to-end user flows.
+3. **Expand Automated Testing**: Backend pytest suite is extensive; frontend currently covers `piiMasker.ts` smoke tests in CI — add broader component/E2E coverage (Playwright) over time.
 4. **Data Fetching Layer**: Migrate from bare `useEffect` calls to `@tanstack/react-query` to gain request deduplication, background revalidation, and unified caching.
 

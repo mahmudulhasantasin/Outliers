@@ -44,7 +44,7 @@ npm run build
 - `/copilot` — Zero-hallucination statutory research copilot with Bangladesh Code citations
 - `/contractmind` — Contract PDF upload, client-side PII scrubbing, and statutory risk audit
 - `/archive` — Historical contract audits, compliance scores, and redlined DOCX exports
-- `/pricing` — Platform credit packages and bKash payment gateway
+- `/pricing` — Platform credit packages and SSLCommerz checkout (sandbox keys on the demo deployment)
 - `/admin` — System administrator control center (KYC verification, payout reconciliation)
 - `/enterprise/admin` — Enterprise workspace (compliance playbooks, member quotas, encrypted vault)
 - `/lawyer/pending` — Certified advocate HITL queue and digital review sign-off portal

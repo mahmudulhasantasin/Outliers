@@ -7,7 +7,7 @@
 [![Backend](https://img.shields.io/badge/Backend-FastAPI_0.115+-009688?logo=fastapi&logoColor=white)](https://github.com/mahmudulhasantasin/legal-copilot-backend)
 [![Vector DB](https://img.shields.io/badge/Qdrant-Cloud-DC382D?logo=qdrant&logoColor=white)](https://qdrant.tech/)
 [![Payments](https://img.shields.io/badge/FinTech-SSLCommerz_v4-0070BA)](https://sslcommerz.com/)
-[![FastMCP](https://img.shields.io/badge/MCP-FastMCP_2.0-8A2BE2)](https://modelcontextprotocol.io/)
+[![FastMCP](https://img.shields.io/badge/MCP-FastMCP-8A2BE2)](https://modelcontextprotocol.io/)
 [![License](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
 
 > **Sovereign AI Legal Intelligence, Autonomous Contract Defense & Verified Human-in-the-Loop (HITL) Advocate Marketplace for Bangladesh Law.**  
@@ -26,7 +26,7 @@
   - [4. Human-in-the-Loop (HITL) Advocate Marketplace](#4-human-in-the-loop-hitl-advocate-marketplace)
   - [5. Enterprise Compliance OS & Playbooks](#5-enterprise-compliance-os--playbooks)
   - [6. FinTech Micro-Payments & Atomic Credit Ledger](#6-fintech-micro-payments--atomic-credit-ledger)
-  - [7. FastMCP 2.0 Protocol (Cursor & Claude Desktop)](#7-fastmcp-20-protocol-cursor--claude-desktop)
+  - [7. FastMCP Protocol (Cursor & Claude Desktop)](#7-fastmcp-20-protocol-cursor--claude-desktop)
 - [RBAC & Role Routing Matrix](#-rbac--role-routing-matrix)
 - [Benchmark Performance & Evaluation Metrics](#-benchmark-performance--evaluation-metrics)
 - [Security Architecture & Production Hardening](#-security-architecture--production-hardening)
@@ -55,7 +55,7 @@ In South Asia and emerging economies like Bangladesh, legal protection is an una
 - **Interactive Technical Whitepaper & Docs**: [https://advotech-copilot.vercel.app/docs](https://advotech-copilot.vercel.app/docs)
 - **Backend API Service**: [https://legal-copilot-backend-088i.onrender.com](https://legal-copilot-backend-088i.onrender.com)
 - **Backend GitHub Repository**: [mahmudulhasantasin/legal-copilot-backend](https://github.com/mahmudulhasantasin/legal-copilot-backend)
-- **FastMCP 2.0 Server Protocol**: [https://bd-legal-mcp-server-z1ea.onrender.com/mcp](https://bd-legal-mcp-server-z1ea.onrender.com/mcp)
+- **FastMCP Server Protocol**: [https://bd-legal-mcp-server-z1ea.onrender.com/mcp](https://bd-legal-mcp-server-z1ea.onrender.com/mcp)
 - **FastMCP Health Probe**: [https://bd-legal-mcp-server-z1ea.onrender.com/health](https://bd-legal-mcp-server-z1ea.onrender.com/health)
 
 ---
@@ -78,12 +78,12 @@ graph TD
     Auditor --> Retriever
 
     Retriever --> Qdrant[("Qdrant Cloud\nbd_laws_e5_small (384d Cosine)")]
-    Retriever --> Gazette[("Bangladesh Code Corpus\n38,378 Sections / 1,385+ Acts")]
+    Retriever --> Gazette[("Bangladesh Code Corpus\n38,378 Sections / 1,384 Acts")]
 
     Copilot --> AntiRepeal{"Deterministic\nCitation Verifier"}
     Auditor --> AntiRepeal
 
-    AntiRepeal -->|Verified Active Statute| Waterfall["LLM Waterfall Chain\nGemini 3.5 Flash Lite -> OpenRouter -> Groq Qwen"]
+    AntiRepeal -->|Verified Active Statute| Waterfall["LLM Waterfall Chain\nGemini (3-tier) -> OpenRouter -> Groq -> ZAI last-resort"]
     AntiRepeal -->|Repealed or Unverified| Intercept["Deterministic Warning\n& Abstention Guard"]
 
     Waterfall --> Output["Grounded Citations\n(bdlaws.minlaw.gov.bd gazette URLs)"]
@@ -105,7 +105,7 @@ graph TD
 - **Stamp Duty Advisory**: Provides statutory stamp duty guidance referencing the **Stamp Act 1899**.
 
 ### 2. Legal Chat Copilot & Dual-Path Statutory RAG
-- **Corpus Breadth**: 38,378 sections across 1,385+ Bangladesh Acts (3,791 bilingual aliases) from the Ministry of Law legislative archive ([bdlaws.minlaw.gov.bd](http://bdlaws.minlaw.gov.bd)).
+- **Corpus Breadth**: 38,378 sections across 1,384 Bangladesh Acts (3,791 bilingual aliases) from the Ministry of Law legislative archive ([bdlaws.minlaw.gov.bd](http://bdlaws.minlaw.gov.bd)).
 - **Dual-Path Fusion**:
   - **Path A (Deterministic Alias Scroll)**: Matches colloquial and Bengali names (e.g. *পেনাল কোড*, *ডিজিটাল নিরাপত্তা আইন*, *শ্রম আইন*) to canonical gazette IDs.
   - **Path B (Dense Vector Similarity)**: Qdrant Cloud semantic search using `multilingual-e5-small` embeddings merged with Path A targeted section scroll.
@@ -134,11 +134,11 @@ graph TD
 - **Encrypted Legal Vault**: Centralized repository for company agreements with granular access permissions.
 
 ### 6. FinTech Micro-Payments & Atomic Credit Ledger
-- **SSLCommerz v4 Gateway**: Native checkout supporting bKash, Nagad, Upay, Visa, and Mastercard with IPN MD5 hash verification.
+- **SSLCommerz v4 Gateway**: Native checkout supporting bKash, Nagad, Upay, Visa, and Mastercard with IPN MD5 hash verification. The congress demo deployment runs on sandbox keys; live merchant keys are a paperwork step, not a code change.
 - **Atomic Concurrency Protection**: All credit consumption, deductions, and refunds utilize pessimistic database row locks (`SELECT ... FOR UPDATE`), mathematically preventing double-spending.
 - **Micro-Pricing**: Enables ৳28 micro-queries and fractional pay-as-you-go auditing.
 
-### 7. FastMCP 2.0 Protocol (Cursor & Claude Desktop)
+### 7. FastMCP Protocol (Cursor & Claude Desktop)
 Developers and corporate legal teams can integrate Bangladesh law directly into **Cursor IDE** and **Claude Desktop** via our stateless FastMCP server:
 ```json
 // Claude Desktop: claude_desktop_config.json
@@ -195,7 +195,7 @@ Evaluated against our 126-case full benchmark suite (`scripts/benchmark/reports/
 | **DoS Prevention** | 1MB chunked stream consumption with upload byte caps (20MB contract / 10MB proof) | ✅ Hardened |
 | **AI Prompt Defense** | Strict XML delimiters fencing untrusted data; deterministic output leak scrubbers | ✅ Hardened |
 | **CORS Policy** | Whitelist limited strictly to verified `advotech-copilot*.vercel.app` domains | ✅ Hardened |
-| **HTTP Headers** | OWASP response headers enforced (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`) | ✅ Hardened |
+| **HTTP Headers** | OWASP response headers enforced (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, HSTS) | ✅ Hardened |
 | **Concurrency Safety** | Pessimistic row locking (`SELECT ... FOR UPDATE`) prevents double-spending race conditions | ✅ Hardened |
 
 ---

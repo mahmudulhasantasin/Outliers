@@ -355,16 +355,15 @@ function _buildContractUploadFormData(
     let clientRedactions = 0;
 
     if (piiMaskEnabled && file.name.toLowerCase().endsWith(".txt")) {
-      try {
-        const rawText = await file.text();
-        const masked = maskPii(rawText, true);
-        clientRedactions = masked.stats.totalRedactions;
-        fileToUpload = new File([masked.redactedText], file.name, {
-          type: file.type || "text/plain",
-        });
-      } catch (e) {
-        console.warn("Client PII masking failed before contract upload:", e);
-      }
+      // Fail-closed: if client-side masking throws, NEVER upload the raw file.
+      // (PDF/DOCX binaries are scrubbed by the backend after text extraction;
+      // plain-text uploads get the sovereign browser-side pass here.)
+      const rawText = await file.text();
+      const masked = maskPii(rawText, true);
+      clientRedactions = masked.stats.totalRedactions;
+      fileToUpload = new File([masked.redactedText], file.name, {
+        type: file.type || "text/plain",
+      });
     }
 
     const formData = new FormData();
@@ -390,7 +389,18 @@ function _buildContractUploadFormData(
 
     if (supportingFiles && supportingFiles.length > 0) {
       for (const sf of supportingFiles.slice(0, 3)) {
-        formData.append("supporting_files", sf);
+        if (piiMaskEnabled && sf.name.toLowerCase().endsWith(".txt")) {
+          // Same fail-closed rule as the main document above.
+          const sfText = await sf.text();
+          const sfMasked = maskPii(sfText, true);
+          clientRedactions += sfMasked.stats.totalRedactions;
+          formData.append(
+            "supporting_files",
+            new File([sfMasked.redactedText], sf.name, { type: sf.type || "text/plain" })
+          );
+        } else {
+          formData.append("supporting_files", sf);
+        }
       }
     }
 
@@ -2395,12 +2405,19 @@ export async function subscribeNewsletter(email: string): Promise<NewsletterResp
 
 
 
-/** 
+/**
  * Fast-access demo authentication for hackathon evaluation (POST /api/auth/demo-login)
- * Auto-provisions and returns a valid JWT token for the requested role.
+ * Auto-provisions and returns a valid JWT token for the requested
+ * non-admin role (general | lawyer | enterprise_admin). When the deployment
+ * sets a DEMO_ACCESS_CODE, judges pass it here (from the submission-pack link
+ * `?demo_code=…` or the on-screen prompt); it is never hardcoded in the client.
+ * Admin is credential-only and intentionally not demo-issuable.
  */
-export async function loginDemo(role: string): Promise<TokenResponse> {
-  return api.post<TokenResponse>("/api/auth/demo-login", { role });
+export async function loginDemo(role: string, accessCode?: string): Promise<TokenResponse> {
+  return api.post<TokenResponse>("/api/auth/demo-login", {
+    role,
+    ...(accessCode ? { access_code: accessCode } : {}),
+  });
 }
 
 // ──────────────────────────────────────────────────────────

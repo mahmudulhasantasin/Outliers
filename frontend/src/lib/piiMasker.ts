@@ -1,6 +1,14 @@
 /**
  * Client-Side Sovereign PII Masking Utility
  * Performs deterministic regex and entity redaction in the browser before any analysis.
+ *
+ * Patterns intentionally mirror the backend scrubber
+ * (legal-copilot-backend `app/services/ingestion.py::sanitize_pii`) so both
+ * layers agree: ASCII + Bengali (০-৯) digits, spaced/dashed BD numbers,
+ * longest-first ordering (financial -> intl/BD phone -> NID lengths) with
+ * digit-boundary guards so longer runs are never partially eaten. Generic
+ * unprefixed digit runs (amounts, case numbers, years) are NOT redacted —
+ * only specific BD/intl phone shapes and exact NID lengths (10/13/17).
  */
 
 export interface PiiRedactionResult {
@@ -42,6 +50,7 @@ export function maskPii(text: string, enabled: boolean = true): PiiRedactionResu
   let phonesCount = 0;
   let nidsCount = 0;
   let namesCount = 0;
+  let financialsCount = 0;
 
   // 1. Email Redaction
   const emailRegex = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
@@ -50,28 +59,40 @@ export function maskPii(text: string, enabled: boolean = true): PiiRedactionResu
     return "[REDACTED_EMAIL]";
   });
 
-  // 2. Phone Redaction (Bangladesh & International patterns)
-  const phoneRegex = /(\+?880\s?1[3-9]\d{8}|01[3-9]\d{8}|\+?[1-9]\d{1,14})/g;
-  result = result.replace(phoneRegex, (match) => {
-    if (match.length >= 7 && !match.startsWith("1872") && !match.startsWith("2006")) {
-      phonesCount++;
-      return "[REDACTED_PHONE]";
-    }
-    return match;
+  // 2. Financial cards: grouped 4-4-4-4 (optional separators) or contiguous 16 digits
+  const financialRegex =
+    /(?<![\d\u09e6-\u09ef])(?:[\d\u09e6-\u09ef]{4}[\s-]?){3}[\d\u09e6-\u09ef]{4}(?![\d\u09e6-\u09ef])|(?<![\d\u09e6-\u09ef])[\d\u09e6-\u09ef]{16}(?![\d\u09e6-\u09ef])/g;
+  result = result.replace(financialRegex, () => {
+    financialsCount++;
+    return "[REDACTED_FINANCIAL]";
   });
 
-  // 3. Bangladeshi National ID (NID) Redaction
-  // Handles: 10-digit Smart NID, 13-digit NID, 17-digit old NID (birth year + 13 digits)
-  const nidRegex = /\b((19\d{2}|20\d{2})\d{13}|\d{17}|\d{13}|\d{10})\b/g;
-  result = result.replace(nidRegex, (match) => {
-    if (match.startsWith("1872") || match.startsWith("2006000000")) {
-      return match;
-    }
+  // 3. International phone (+country code …) — plus-prefixed only, so plain
+  //    amounts/case numbers are never mistaken for phone numbers.
+  const intlPhoneRegex = /\+\s?[\d\u09e6-\u09ef]{1,3}(?:[\s-]?[\d\u09e6-\u09ef]){6,14}(?![\d\u09e6-\u09ef])/g;
+  result = result.replace(intlPhoneRegex, () => {
+    phonesCount++;
+    return "[REDACTED_PHONE]";
+  });
+
+  // 4. Bangladesh mobile: 880- or 0-prefixed, then 1 + operator digit [3-9]
+  //    (or ৩-৯) + 8 subscriber digits with optional grouping separators.
+  const bdPhoneRegex =
+    /(?<![\d\u09e6-\u09ef])((?:\+?[\d\u09e6-\u09ef]{3}|[\d\u09e6-\u09ef])[\s-]?[\d\u09e6-\u09ef][3-9\u09e9-\u09ef](?:[\s-]?[\d\u09e6-\u09ef]){8})(?![\d\u09e6-\u09ef])/g;
+  result = result.replace(bdPhoneRegex, () => {
+    phonesCount++;
+    return "[REDACTED_PHONE]";
+  });
+
+  // 5. Bangladeshi National ID: exact 17/13/10 digit runs (ASCII or Bengali).
+  const nidRegex =
+    /(?<![\d\u09e6-\u09ef])(?:[\d\u09e6-\u09ef]{17}|[\d\u09e6-\u09ef]{13}|[\d\u09e6-\u09ef]{10})(?![\d\u09e6-\u09ef])/g;
+  result = result.replace(nidRegex, () => {
     nidsCount++;
     return "[REDACTED_NID]";
   });
 
-  // 4. Known Entity / Person Names
+  // 6. Known Entity / Person Names
   for (const name of KNOWN_ENTITIES) {
     if (result.includes(name)) {
       const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -91,7 +112,7 @@ export function maskPii(text: string, enabled: boolean = true): PiiRedactionResu
       phonesCount,
       nidsCount,
       namesCount,
-      totalRedactions: emailsCount + phonesCount + nidsCount + namesCount,
+      totalRedactions: emailsCount + phonesCount + financialsCount + nidsCount + namesCount,
     },
   };
 }

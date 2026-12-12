@@ -106,10 +106,14 @@ async function executeRequest(
         throw new ApiError(499, "Request stopped by user.");
       }
       const timeoutSec = Math.round(effectiveTimeout / 1000);
-      console.error(`[API Timeout] ${method} ${fullUrl} exceeded ${timeoutSec}s`);
+      if (process.env.NODE_ENV === "development") {
+        console.error(`[API Timeout] ${method} ${fullUrl} exceeded ${timeoutSec}s`);
+      }
       throw new ApiError(408, `Request timed out after ${timeoutSec}s. AI model might be busy.`);
     }
-    console.error(`[API Network Error] ${method} ${fullUrl}:`, netErr);
+    if (process.env.NODE_ENV === "development") {
+      console.error(`[API Network Error] ${method} ${fullUrl}:`, netErr);
+    }
     throw new ApiError(0, "Network connection error. Please verify backend connectivity.");
   } finally {
     clearTimeout(timeoutId);
@@ -160,10 +164,12 @@ async function executeRequest(
     } catch {
       /* noop */
     }
-    if (res.status >= 500) {
-      console.error(`[API Error] ${res.status} ${fullUrl}:`, detail);
-    } else {
-      console.warn(`[API Notice ${res.status}] ${fullUrl}:`, detail);
+    if (process.env.NODE_ENV === "development") {
+      if (res.status >= 500) {
+        console.error(`[API Error] ${res.status} ${fullUrl}:`, detail);
+      } else {
+        console.warn(`[API Notice ${res.status}] ${fullUrl}:`, detail);
+      }
     }
     throw new ApiError(res.status, detail);
   }

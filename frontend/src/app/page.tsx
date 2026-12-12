@@ -58,7 +58,7 @@ const demoRoles = [
   { key: "general", img: "/general-user.png", name: "Tariqul Islam", role: { en: "Citizen / SME", bn: "নাগরিক / SME" }, desc: "500 Credits • Full Copilot" },
   { key: "lawyer", img: "/lawyer.png", name: "Advocate Shireen", role: { en: "Advocate", bn: "আইনজীবী" }, desc: "Supreme Court • Queue & Seal" },
   { key: "enterprise_admin", icon: Landmark, name: "Rahim Chowdhury", role: { en: "Enterprise", bn: "এন্টারপ্রাইজ" }, desc: "Apex Holdings • Playbooks" },
-  { key: "admin", icon: ShieldCheck, name: "System Admin", role: { en: "SuperAdmin", bn: "অ্যাডমিন" }, desc: "Verifications & Audit Controls" },
+  { key: "admin", icon: ShieldCheck, name: "System Admin", role: { en: "SuperAdmin", bn: "অ্যাডমিন" }, desc: "Credential-only • Judge password" },
 ] as const;
 import GradientWaves from "@/components/effects/GradientWaves";
 import DitherVeil from "@/components/effects/DitherVeil";
@@ -98,6 +98,18 @@ export default function LandingAndAuthPage() {
   const [demoMenuOpen, setDemoMenuOpen] = useState(false);
 
   const handleQuickDemoLogin = async (role: "general" | "lawyer" | "enterprise_admin" | "admin") => {
+    // Admin is credential-only (never one-click): prefill the judge-admin
+    // email and let the reviewer type the password from the submission pack.
+    if (role === "admin") {
+      setIsSignUp(false);
+      setLoginEmail("superadmin@contractmind.ai");
+      setAuthError(
+        isBn
+          ? "অ্যাডমিন পাসওয়ার্ড দিয়ে লগ ইন করুন — পাসওয়ার্ডটি আপনার জাজ সাবমিশন প্যাকে দেওয়া হয়েছে।"
+          : "Admin access is credential-only — enter the judge-admin password provided in your submission pack."
+      );
+      return;
+    }
     setAuthError("");
     setDemoLoadingRole(role);
     try {
