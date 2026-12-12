@@ -110,6 +110,24 @@ export default function LandingAndAuthPage() {
       );
       return;
     }
+    // Instant demo is a SERVER-side presentation switch (never client-flippable):
+    // when OFF, demo accounts sign in with their real passwords instead.
+    if (demoLoginAvailable === false) {
+      setIsSignUp(false);
+      setLoginEmail(
+        role === "lawyer"
+          ? "advocate.tanvir@supremecourt.bd"
+          : role === "enterprise_admin"
+            ? "legal.director@grameenphone.com"
+            : "demo.general@contractmind.ai"
+      );
+      setAuthError(
+        isBn
+          ? "ইনস্ট্যান্ট ডেমো এখন সার্ভারে বন্ধ — এই অ্যাকাউন্টের পাসওয়ার্ড দিয়ে সাইন ইন করুন (পাসওয়ার্ড সাবমিশন প্যাকে দেওয়া আছে)।"
+          : "Instant demo is currently OFF on the server — sign in with this demo account's password (provided in the submission pack)."
+      );
+      return;
+    }
     setAuthError("");
     setDemoLoadingRole(role);
     try {
@@ -142,6 +160,8 @@ export default function LandingAndAuthPage() {
   const [mounted, setMounted] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [instantJudgeMode, setInstantJudgeMode] = useState(false);
+  // Server-side instant-demo switch (null = unknown yet; backend still decides).
+  const [demoLoginAvailable, setDemoLoginAvailable] = useState<boolean | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const googleSignInBtnRef = useRef<HTMLDivElement>(null);
   const googleSignUpBtnRef = useRef<HTMLDivElement>(null);
@@ -309,7 +329,10 @@ export default function LandingAndAuthPage() {
   useEffect(() => {
     setMounted(true);
     getPlatformSystemStatus()
-      .then((st) => setInstantJudgeMode(Boolean(st?.instant_judge_mode)))
+      .then((st) => {
+        setInstantJudgeMode(Boolean(st?.instant_judge_mode));
+        setDemoLoginAvailable(Boolean(st?.demo_login_available));
+      })
       .catch(() => {});
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -324,7 +347,10 @@ export default function LandingAndAuthPage() {
   useEffect(() => {
     if (showAuthModal) {
       getPlatformSystemStatus()
-        .then((st) => setInstantJudgeMode(Boolean(st?.instant_judge_mode)))
+        .then((st) => {
+          setInstantJudgeMode(Boolean(st?.instant_judge_mode));
+          setDemoLoginAvailable(Boolean(st?.demo_login_available));
+        })
         .catch(() => {});
     }
   }, [showAuthModal]);

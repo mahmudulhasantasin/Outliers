@@ -1420,19 +1420,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (role === "lawyer") mockProfile = DEMO_LAWYER;
     else if (role === "enterprise_admin") mockProfile = DEMO_ENTERPRISE_ADMIN;
 
-    // Judge access code: submission-pack link (?demo_code=…) stored at mount,
-    // otherwise prompt once per browser session. Never hardcoded in the client.
+    // Instant entry is one click: no prompt. If the deployment requires a
+    // demo access code, judges arrive via the submission-pack link
+    // (?demo_code=…) which AuthProvider stores in sessionStorage at mount.
+    // When the server presentation switch is ON without a code, the backend
+    // issues the demo session directly. The switch is server-side only —
+    // this button can never enable it.
     let accessCode: string | undefined;
     if (typeof window !== "undefined") {
       accessCode = sessionStorage.getItem("demo_access_code") || undefined;
-      if (!accessCode) {
-        const entered = window.prompt(
-          "Enter the judge demo access code (from your submission pack). Leave empty and press OK if demo login is open on this deployment."
-        );
-        if (entered === null) throw new Error("Demo login cancelled.");
-        accessCode = entered.trim() || undefined;
-        if (accessCode) sessionStorage.setItem("demo_access_code", accessCode);
-      }
     }
 
     try {

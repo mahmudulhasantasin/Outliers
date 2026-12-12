@@ -15,9 +15,14 @@
 - [ ] **Backend GitHub repo public** (`legal-copilot-backend`): currently private → validates as
       RESTRICTED/FAIL. Either make it public, or keep private AND attach the Judge Access Note (§4).
 - [ ] **Render env set for presentation mode** (values never committed):
-      `DEMO_ACCESS_CODE=<private>`, `INSTANT_JUDGE_MODE=true`,
-      `ADMIN_DEMO_PASSWORD=<strong private>`; optional `ENVIRONMENT=production` **only together with**
-      a strong `SECRET_KEY` (app refuses to boot otherwise). Restart/redeploy after setting.
+      `ENABLE_DEMO_LOGIN=true` (server-side instant switch ON),
+      `DEMO_PASSWORD=<private>` (seeds real demo-account passwords in DB),
+      `ADMIN_DEMO_PASSWORD=<strong private>` (credential-only judge-admin),
+      `INSTANT_JUDGE_MODE=true` (fixed demo-lawyer routing);
+      optional `DEMO_ACCESS_CODE=<private>` extra gate for instant entry;
+      optional `ENVIRONMENT=production` **only together with** a strong `SECRET_KEY`
+      (app refuses to boot otherwise). Restart/redeploy after setting, and turn
+      `ENABLE_DEMO_LOGIN` OFF after the congress.
 - [ ] **Demo link validates PASS without login** — open in incognito; landing + `/docs` must load.
 - [ ] **Reconcile numbers spoken/shown in video before upload:** citation grounding is
       **94.4%** in the tracked benchmark (`backend/scripts/benchmark/reports/latest_summary.md`),
@@ -89,13 +94,15 @@ certified review seal.
 | YouTube demo (3–5 min, Unlisted/Public) | **TODO — paste URL; must be non-Private with thumbnail** | FAIL blocks ranking if Private |
 
 **Judge Access Note (draft — paste in dashboard; add private values there ONLY):**
-"Demo profiles are one-click from the sign-in modal ('Instant Access for Judge'). This deployment
-is access-code gated: open the app via our submission-pack link `https://advotech-copilot.vercel.app/?demo_code=<CODE>`
-(the code is then stored for your session and removed from the address bar), or enter the code when
-prompted after clicking a demo profile. Profiles: Citizen/SME, Advocate (fixed demo lawyer — review
-requests route straight to this queue), Enterprise Admin. **Super-admin is credential-only** (no
-one-click): sign in at the modal with `superadmin@contractmind.ai` and the password provided in this
-note's private companion message to the judging panel. Backend repo: <public link / access instructions>."
+"Demo profiles are one-click from the sign-in modal ('Instant Access for Judge') while the
+presentation deployment's server-side instant switch is ON. Profiles: Citizen/SME, Advocate
+(fixed demo lawyer — review requests route straight to this queue), Enterprise Admin. The same
+demo accounts also have real passwords (seeded in DB) if you prefer manual email+password sign-in —
+credentials are in this note's private companion message. <If an access code is configured, judges
+instead open `https://advotech-copilot.vercel.app/?demo_code=<CODE>`.>
+**Super-admin is credential-only** (never one-click): sign in at the modal with
+`superadmin@contractmind.ai` and the password provided in the private companion message.
+Backend repo: <public link>."
 
 ## 5) Data & AI Provenance
 

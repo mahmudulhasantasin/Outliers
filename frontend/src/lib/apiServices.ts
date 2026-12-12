@@ -2427,6 +2427,8 @@ export async function loginDemo(role: string, accessCode?: string): Promise<Toke
 export interface PlatformSystemStatus {
   instant_judge_mode: boolean;
   judge_lawyer_name: string;
+  /** Server-side presentation switch: instant (passwordless) demo entry ON/OFF. */
+  demo_login_available?: boolean;
 }
 
 export interface AdminApprovedLawyer {
