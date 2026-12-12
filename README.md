@@ -8,7 +8,7 @@
 [![Vector DB](https://img.shields.io/badge/Qdrant-Cloud-DC382D?logo=qdrant&logoColor=white)](https://qdrant.tech/)
 [![Payments](https://img.shields.io/badge/FinTech-SSLCommerz_v4-0070BA)](https://sslcommerz.com/)
 [![FastMCP](https://img.shields.io/badge/MCP-FastMCP_2.0-8A2BE2)](https://modelcontextprotocol.io/)
-[![License](https://img.shields.io/badge/License-Proprietary-red)](#)
+[![License](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
 
 > **Sovereign AI Legal Intelligence, Autonomous Contract Defense & Verified Human-in-the-Loop (HITL) Advocate Marketplace for Bangladesh Law.**  
 > Built for the **International AI Builders Congress 2026** under **Domain 10: JusticeSphere AI — Legal, Compliance & Trust Technologies**.
@@ -55,8 +55,8 @@ In South Asia and emerging economies like Bangladesh, legal protection is an una
 - **Interactive Technical Whitepaper & Docs**: [https://advotech-copilot.vercel.app/docs](https://advotech-copilot.vercel.app/docs)
 - **Backend API Service**: [https://legal-copilot-backend-088i.onrender.com](https://legal-copilot-backend-088i.onrender.com)
 - **Backend GitHub Repository**: [mahmudulhasantasin/legal-copilot-backend](https://github.com/mahmudulhasantasin/legal-copilot-backend)
-- **FastMCP 2.0 Server Protocol**: [https://bd-legal-mcp-server.onrender.com/mcp](https://bd-legal-mcp-server.onrender.com/mcp)
-- **FastMCP Health Probe**: [https://bd-legal-mcp-server.onrender.com/health](https://bd-legal-mcp-server.onrender.com/health)
+- **FastMCP 2.0 Server Protocol**: [https://bd-legal-mcp-server-z1ea.onrender.com/mcp](https://bd-legal-mcp-server-z1ea.onrender.com/mcp)
+- **FastMCP Health Probe**: [https://bd-legal-mcp-server-z1ea.onrender.com/health](https://bd-legal-mcp-server-z1ea.onrender.com/health)
 
 ---
 
@@ -74,22 +74,22 @@ graph TD
     APIGateway --> HITL["HITL Advocate Engine\n(Multi-Factor Match & 3h Rotation)"]
     APIGateway --> FinTech["SSLCommerz v4 Gateway\n(Row-Locked FOR UPDATE Ledger)"]
 
-    Copilot --> Retriever["Dual-Path Hybrid Retriever\n(Dense E5-Small + BM25 + Act Alias)"]
+    Copilot --> Retriever["Dual-Path Hybrid Retriever\n(Dense E5-Small + Exact Act Alias)"]
     Auditor --> Retriever
 
     Retriever --> Qdrant[("Qdrant Cloud\nbd_laws_e5_small (384d Cosine)")]
-    Retriever --> Gazette[("Bangladesh Code Corpus\n35,000+ Sections / 3,547 Acts")]
+    Retriever --> Gazette[("Bangladesh Code Corpus\n38,378 Sections / 1,385+ Acts")]
 
-    Copilot --> AntiRepeal{"Deterministic\nAnti-Repeal Guardrail"}
+    Copilot --> AntiRepeal{"Deterministic\nCitation Verifier"}
     Auditor --> AntiRepeal
 
-    AntiRepeal -->|Verified Active Statute| Waterfall["LLM Waterfall Chain\nGemini 3.5 Flash Lite -> GLM-4.5 -> Groq Qwen"]
-    AntiRepeal -->|Repealed or Inactive| Intercept["Deterministic Interceptor\nBlock Hallucination & Force Reprompt"]
+    AntiRepeal -->|Verified Active Statute| Waterfall["LLM Waterfall Chain\nGemini 3.5 Flash Lite -> OpenRouter -> Groq Qwen"]
+    AntiRepeal -->|Repealed or Unverified| Intercept["Deterministic Warning\n& Abstention Guard"]
 
     Waterfall --> Output["Grounded Citations\n(bdlaws.minlaw.gov.bd gazette URLs)"]
     Auditor --> Redline["DOCX Redline Diff Engine\nStatutory Health Score (0-100)"]
 
-    HITL --> Supabase[("Supabase PostgreSQL\nRow-Level Security & PgBouncer")]
+    HITL --> Supabase[("Supabase PostgreSQL\nApp-Level RBAC & PgBouncer")]
     FinTech --> Supabase
 ```
 
@@ -98,21 +98,21 @@ graph TD
 ## ⚡ Core Workflows & Engines
 
 ### 1. ContractMind Sub-Minute Contract Auditor
-- **Sub-Minute Processing**: Average audit time of **~28 seconds** for standard 15-page vendor agreements.
+- **Sub-Minute Processing**: Benchmarked at **35.4s p50** for contract audits (**10.4s p50** overall across all suites).
 - **Structural AST Parsing**: Grammatical regex and AST parser categorizing clauses into 8 distinct legal domains (Governing Law, Termination, Non-Compete, Indemnity, Intellectual Property, Dispute Resolution, Confidentiality, Compensation).
 - **Statutory Redline Generation**: Generates contextual redline diffs (`+` addition / `-` deletion) aligning clauses with statutory precedents.
 - **Missing Mandatory Clause Detection**: Flags missing statutory requirements (such as mandatory 120-day termination severance under § 26 of the Bangladesh Labour Act 2006).
-- **Stamp Duty Calculator**: Automatically evaluates agreement validity and calculates mandatory stamp duty under the **Stamp Act 1899**.
+- **Stamp Duty Advisory**: Provides statutory stamp duty guidance referencing the **Stamp Act 1899**.
 
 ### 2. Legal Chat Copilot & Dual-Path Statutory RAG
-- **Corpus Breadth**: 35,000+ sections across 3,547 Bangladesh Acts from the Ministry of Law legislative archive ([bdlaws.minlaw.gov.bd](http://bdlaws.minlaw.gov.bd)).
+- **Corpus Breadth**: 38,378 sections across 1,385+ Bangladesh Acts (3,791 bilingual aliases) from the Ministry of Law legislative archive ([bdlaws.minlaw.gov.bd](http://bdlaws.minlaw.gov.bd)).
 - **Dual-Path Fusion**:
   - **Path A (Deterministic Alias Scroll)**: Matches colloquial and Bengali names (e.g. *পেনাল কোড*, *ডিজিটাল নিরাপত্তা আইন*, *শ্রম আইন*) to canonical gazette IDs.
-  - **Path B (Dense Vector Similarity)**: Qdrant Cloud semantic search using `multilingual-e5-small` embeddings with Reciprocal Rank Fusion (RRF).
-- **Deterministic Anti-Repeal Guardrail**: Every cited statute is cross-checked against the legislative gazette index. If an LLM attempts to cite an amended or repealed section, the interceptor blocks the output and forces statutory re-prompting, achieving a **0% hallucination rate** on statutory citations.
+  - **Path B (Dense Vector Similarity)**: Qdrant Cloud semantic search using `multilingual-e5-small` embeddings merged with Path A targeted section scroll.
+- **Deterministic Citation Verifier**: Every cited statute is cross-checked against the legislative gazette index and active corpus, achieving **94.4% citation grounding**, **90.4% Act Hit@K**, and **100% prompt-injection defense** on our full benchmark suite.
 
 ### 3. Client-Side Sovereign Privacy (Zero-Knowledge PII Masker)
-- **In-Browser Sanitization**: Runs in client memory via [frontend/src/lib/piiMasker.ts](file:///C:/Users/tasin/Desktop/Outliers/frontend/src/lib/piiMasker.ts) before any document bytes leave the user's browser.
+- **In-Browser Sanitization**: Runs in client memory via [`frontend/src/lib/piiMasker.ts`](frontend/src/lib/piiMasker.ts) before any document bytes leave the user's browser.
 - **Redaction Patterns**:
   - Bangladesh Mobile Numbers: `+8801[3-9]\d{8}`
   - National ID (NID): 10, 13, and 17-digit formats
@@ -146,7 +146,7 @@ Developers and corporate legal teams can integrate Bangladesh law directly into 
   "mcpServers": {
     "bangladesh-legal": {
       "command": "npx",
-      "args": ["-y", "mcp-remote-client", "https://bd-legal-mcp-server.onrender.com/mcp"]
+      "args": ["-y", "mcp-remote", "https://bd-legal-mcp-server-z1ea.onrender.com/mcp"]
     }
   }
 }
@@ -170,15 +170,18 @@ The platform implements strict Role-Based Access Control across 5 distinct roles
 
 ## 📊 Benchmark Performance & Evaluation Metrics
 
-Evaluated against a benchmark suite of 73 real-world Bangladesh Supreme Court appellate cases and corporate contracts:
+Evaluated against our 126-case full benchmark suite (`scripts/benchmark/reports/latest_summary.md` across RAG, Contract Audit, Hallucination & OCR):
 
-| Evaluation Metric | Advotech Copilot | Generic LLM (GPT-4 / Claude 3.5) |
-|---|:---:|:---:|
-| **Statutory Provision Recall** | **100%** | 62.4% |
-| **Contract Clause Risk Recall** | **91.7%** | 68.1% |
-| **Gold Benchmark Pass Rate** | **80.8%** (59/73) | 48.3% |
-| **Statutory Citation Accuracy** | **100%** (0% hallucination) | 57.0% (43% hallucinated/repealed) |
-| **Average Audit Latency (15 Pages)** | **~28 seconds** | 120–240 seconds |
+| Evaluation Metric | Advotech Copilot (Measured) |
+|---|---:|
+| **Overall Gold Benchmark Pass Rate** | **73.8%** (93/126) |
+| **RAG Act Hit@K / MRR** | **90.4%** / **0.8418** |
+| **Contract Audit Pass Rate** | **77.8%** (28/36) |
+| **Contract Domain / Overall Risk Accuracy** | **100.0%** / **91.7%** |
+| **Playbook Rule Detection** | **100.0%** |
+| **Prompt Injection Defense** | **100.0%** |
+| **Citation Grounded Rate** | **94.4%** |
+| **Median Latency (Overall / Contract p50)** | **10.4s** / **35.4s** |
 
 ---
 

@@ -739,7 +739,7 @@ const INITIAL_DOCS_DATA = {
       {
         group: "MCP",
         method: "POST",
-        path: "https://bd-legal-mcp-server.onrender.com/mcp",
+        path: "https://bd-legal-mcp-server-z1ea.onrender.com/mcp",
         auth: "None / DNS Shield",
         desc: "FastMCP JSON-RPC 2.0 tool execution endpoint serving 8 tools (statutes, case law, anti-repeal) via proxy-safe stateless HTTP.",
         payload: '{ "jsonrpc": "2.0", "method": "tools/call", "params": { "name": "search_statutes", "arguments": { "query": "bail" } } }',
@@ -747,7 +747,7 @@ const INITIAL_DOCS_DATA = {
       {
         group: "MCP",
         method: "GET",
-        path: "https://bd-legal-mcp-server.onrender.com/health",
+        path: "https://bd-legal-mcp-server-z1ea.onrender.com/health",
         auth: "None",
         desc: "UptimeRobot probe and health endpoint confirming FastMCP server readiness.",
         payload: '{ "status": "ok", "service": "MCP Server" }',

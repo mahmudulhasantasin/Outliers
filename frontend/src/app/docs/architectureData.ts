@@ -974,7 +974,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
     "runtime": "FastMCP + Stateless HTTP + Qdrant Cloud (bd_laws_e5_small) + Tavily",
     "tagline": "8 Production Legal Tools, Dynamic Resources & Prompts over Proxy-Safe Stateless HTTP",
     "design_pattern": "Standardized MCP Tool Boundary with DNS Rebinding Protection & Anti-Repeal Shield",
-    "endpoint": "https://bd-legal-mcp-server.onrender.com (POST /mcp · GET /health)",
+    "endpoint": "https://bd-legal-mcp-server-z1ea.onrender.com (POST /mcp · GET /health)",
     "metrics": {
       "latency": "280ms (Statute) · 1.4s (Case Law)",
       "corpus_size": "35,000+ Sections (8 Tools · 2 Resources · 2 Prompts)",
@@ -1012,7 +1012,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "communication": [
           "FastMCP Security Gateway via HTTPS POST"
         ],
-        "code_snippet": "{\n  \"mcpServers\": {\n    \"bd-legal\": {\n      \"url\": \"https://bd-legal-mcp-server.onrender.com/mcp\"\n    }\n  }\n}"
+        "code_snippet": "{\n  \"mcpServers\": {\n    \"bd-legal\": {\n      \"url\": \"https://bd-legal-mcp-server-z1ea.onrender.com/mcp\"\n    }\n  }\n}"
       },
       {
         "id": "mcp_gateway",
@@ -1028,14 +1028,14 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "outputs": [
           "Validated tool/resource dispatch context, /health response"
         ],
-        "description": "Enforces DNS rebinding protection with allowed_hosts ('bd-legal-mcp-server.onrender.com', 'localhost:*'). Operates in stateless_http=True and json_response=True mode for 100% proxy resilience. Exposes GET /health for UptimeRobot monitoring.",
+        "description": "Enforces DNS rebinding protection with allowed_hosts ('bd-legal-mcp-server-z1ea.onrender.com', 'localhost:*'). Operates in stateless_http=True and json_response=True mode for 100% proxy resilience. Exposes GET /health for UptimeRobot monitoring.",
         "communication": [
           "MCP Client",
           "Statute Engine",
           "Anti-Repeal Shield",
           "Case Law Engine"
         ],
-        "code_snippet": "security = TransportSecuritySettings(\n    enable_dns_rebinding_protection=True,\n    allowed_hosts=[\"bd-legal-mcp-server.onrender.com\", \"localhost:*\"],\n    allowed_origins=[\"https://bd-legal-mcp-server.onrender.com\", \"http://localhost:*\"]\n)\nmcp = FastMCP(\"Bangladesh-Legal-MCP\", transport_security=security, json_response=True, stateless_http=True)"
+        "code_snippet": "security = TransportSecuritySettings(\n    enable_dns_rebinding_protection=True,\n    allowed_hosts=[\"bd-legal-mcp-server-z1ea.onrender.com\", \"localhost:*\"],\n    allowed_origins=[\"https://bd-legal-mcp-server-z1ea.onrender.com\", \"http://localhost:*\"]\n)\nmcp = FastMCP(\"Bangladesh-Legal-MCP\", transport_security=security, json_response=True, stateless_http=True)"
       },
       {
         "id": "mcp_statute",
@@ -1188,12 +1188,12 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "component_id": "mcp_gateway",
         "component_name": "FastMCP Security Gateway",
         "service_module": "legal_mcp_server: TransportSecuritySettings",
-        "operation": "Validates incoming request origin against TransportSecuritySettings allowed_hosts, preventing DNS rebinding exploits on bd-legal-mcp-server.onrender.com.",
+        "operation": "Validates incoming request origin against TransportSecuritySettings allowed_hosts, preventing DNS rebinding exploits on bd-legal-mcp-server-z1ea.onrender.com.",
         "input_data": "HTTP POST request with Host header and JSON-RPC 2.0 initialize payload.",
         "output_data": "Sanitized session context with allowed host validation.",
         "validation_check": "TransportSecuritySettings allowlist check; reject unauthorized DNS rebinding headers.",
         "next_stage": "Stateless HTTP Routing & Health Check",
-        "code_reference": "security = TransportSecuritySettings(\n    enable_dns_rebinding_protection=True,\n    allowed_hosts=[\"bd-legal-mcp-server.onrender.com\", \"localhost:*\"],\n    allowed_origins=[\"https://bd-legal-mcp-server.onrender.com\", \"http://localhost:*\"]\n)"
+        "code_reference": "security = TransportSecuritySettings(\n    enable_dns_rebinding_protection=True,\n    allowed_hosts=[\"bd-legal-mcp-server-z1ea.onrender.com\", \"localhost:*\"],\n    allowed_origins=[\"https://bd-legal-mcp-server-z1ea.onrender.com\", \"http://localhost:*\"]\n)"
       },
       {
         "step": 2,
