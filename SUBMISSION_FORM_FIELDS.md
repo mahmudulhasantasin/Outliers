@@ -113,7 +113,7 @@ Dev-time assignment (build process only, not in product runtime): Claude and Cha
 ```
 Custom dual-path hybrid retriever (ProductionHybridRetriever, app/services/retriever.py) engineered for Bangladesh statutory law:
 
-Data sources: 38,378 sections / 1,384 Acts from official bdlaws gazettes, 3,791 bilingual aliases (Bengali + English names resolved to canonical gazette IDs, Bengali-digit numerals normalized).
+Data sources: 38,378 sections / 1,384 Acts (3,791 bilingual aliases; Bengali + English names resolved to canonical gazette IDs, Bengali-digit numerals normalized). Provenance: base corpus from HuggingFace dataset Ashik2380/bdlaws (43,071 section rows / 1,469 acts across all 56 BDLaws volumes — itself scraped from official bdlaws.minlaw.gov.bd by the dataset creator), supplemented by direct team scraping of bdlaws.minlaw.gov.bd for missing/new Acts (backend scripts/scrape_bdlaws_act.py, scripts/update_laws_batch.py).
 
 Chunking & index: one chunk per statutory section (variable length by section), contract clauses segmented by AST structure. Embeddings: multilingual-e5-small (384d) via Qdrant Cloud inference, collection bd_laws_e5_small.
 
@@ -373,6 +373,7 @@ Our primary build methodology was vibe coding: agentic IDEs (Antigravity, OpenCo
 
 ```
 CORRECTIONS vs previous dashboard entry (screenshot audit):
+- Dataset provenance (clarified 2026-12-13 by team): PRIMARY base = HuggingFace Ashik2380/bdlaws (43,071 rows / 1,469 acts, itself scraped from bdlaws.minlaw.gov.bd) — NOT Kaggle, and NOT originally scraped by us; our own bdlaws scraping (scrape_bdlaws_act.py / update_laws_batch.py) supplements missing/new Acts. Ultimate official source remains bdlaws.minlaw.gov.bd
 - Corpus "3,547 Acts/statutes"               -> 38,378 sections / 1,384 Acts (aliases 3,525 -> 3,791)
 - "Gemini 2.5, DeepSeek, Qwen 2.5 waterfall" -> Gemini 3.5 Flash Lite -> OpenRouter (Muse) -> Groq Qwen 3.8 27B -> ZAI GLM; DeepSeek/Qwen/R1 etc = local Ollama dev-time eval only (§16)
 - D3.js ticked                               -> UNTICK (hand-rolled React SVG charts, no chart library)
@@ -395,7 +396,7 @@ CORRECTIONS vs previous dashboard entry (screenshot audit):
 ☑ Internal (own DB / app data)          → Supabase PostgreSQL app data via SQLAlchemy asyncpg (backend app/models/)
 ☑ External APIs (paid/free)             → Qdrant Cloud (vector search + embedding inference), Gemini/OpenRouter/Groq/ZAI LLM APIs, Tavily + DuckDuckGo (MCP judgement search), SSLCommerz, Google OAuth, SMTP/Gmail email
 ☑ Public Web (scraping)                 → bdlaws.minlaw.gov.bd (Ministry of Law gazette statutes)
-☑ Open Datasets (Kaggle, HF, gov)       → GOV open data only (bdlaws). No Kaggle/HF dataset is used; Hugging Face only hosts the embedding model intfloat/multilingual-e5-small, served via Qdrant Cloud inference
+☑ Open Datasets (Kaggle, HF, gov)       → PRIMARY base corpus: HuggingFace dataset Ashik2380/bdlaws ("Bangladesh Laws (BDLaws) Dataset", 43,071 section rows / 1,469 acts, all 56 volumes) + official gov source bdlaws.minlaw.gov.bd supplemented by our own scraping. No Kaggle dataset used. (Separately, Hugging Face also hosts the embedding MODEL intfloat/multilingual-e5-small served via Qdrant inference — model, not dataset)
 ☑ User Uploads / Bulk Import            → contract uploads (pdf/docx/doc/png/jpg/jpeg/txt), enterprise playbooks (pdf/docx/doc/txt/md), lawyer proof, avatar, voice audio
 ☐ IoT / Sensor / Streaming              → blank (not used)
 ☐ Third-party / Partner Data            → blank (no data-broker/partner dataset; external APIs above are services, not datasets)
@@ -403,8 +404,10 @@ CORRECTIONS vs previous dashboard entry (screenshot audit):
 ```
 
 ```
-1. Sovereign Government Legal Data (gov / web scraping):
-- bdlaws.minlaw.gov.bd (Ministry of Law, Justice and Parliamentary Affairs, Bangladesh): gazette Acts scraped, structured, and vectorized into the live corpus of 38,378 sections across 1,384 Acts, with 3,791 bilingual aliases (act_aliases.json) resolving Bengali/Banglish/colloquial names to canonical gazette IDs. Tracked in git for reproducibility: 142 individual Act JSONs (5,298 sections) under data/laws/ plus scripts/scrape_bdlaws_act.py and scripts/reingest_small.py; the full merged corpus (data/laws/all_bangladesh_laws.json) is gitignored for size and hosted live in Qdrant Cloud (bd_laws_e5_small, 384d cosine).
+1. Sovereign Government Legal Data — provenance chain (official gazette -> HF dataset -> our supplement):
+- Ultimate source: bdlaws.minlaw.gov.bd (Ministry/Legislative and Parliamentary Affairs Division, Bangladesh official gazette portal).
+- BASE dataset (primary): HuggingFace Ashik2380/bdlaws — "Bangladesh Laws (BDLaws) Dataset" (https://huggingface.co/datasets/Ashik2380/bdlaws): 43,071 section rows / 1,469 unique acts-regulations across all 56 BDLaws volumes (100 repealed), one row per section (bdlaws.jsonl; fields incl. act_name/act_no/published_date/section_text/repealed). The dataset creator scraped it from bdlaws.minlaw.gov.bd in two batches (volumes 1-26 and 27-56) and published it on Hugging Face (HF license field: unknown; underlying texts are BD government gazette publications — official portal prevails, verify before redistribution per dataset card).
+- OUR supplement: as needed (missing in-force Acts, new 2026 Acts/ordinances, amendments), we scraped bdlaws.minlaw.gov.bd directly with our own pipeline (backend scripts/scrape_bdlaws_act.py + scripts/update_laws_batch.py) and cleaned/filtered base+supplement into the live corpus: 38,378 sections / 1,384 Acts with 3,791 bilingual aliases (act_aliases.json) resolving Bengali/Banglish/colloquial names to canonical gazette IDs. Tracked in git for reproducibility of the supplement: 142 individual Act JSONs (5,298 sections) under data/laws/ plus the scrape/reingest scripts; the full merged corpus (data/laws/all_bangladesh_laws.json) is gitignored for size and hosted live in Qdrant Cloud (bd_laws_e5_small, 384d cosine).
 2. First-party application data (own DB): users/RBAC, chat sessions/messages, uploaded contracts + audit memos, lawyer profiles/applications, enterprises + playbooks, payments/credit ledger, metric_events (backend app/models/).
 3. User uploads: contracts (pdf/docx/doc/png/jpg/jpeg/txt), playbook policies (pdf/docx/doc/txt/md), lawyer proofs, avatars, voice-mode audio.
 4. Evaluation fixtures (not product data): handcrafted 126-case gold benchmark datasets under backend scripts/benchmark/datasets/ (rag 55 / contract 36 / hallucination 18 / ocr 17), incl. generated OCR fixture documents.
@@ -427,7 +430,7 @@ CORRECTIONS vs previous dashboard entry (screenshot audit):
 
 ```
 Scrapers / crawlers used:
-Custom Python scraper (backend scripts/scrape_bdlaws_act.py), one Act per run: requests.Session + BeautifulSoup4 (html.parser) over bdlaws.minlaw.gov.bd act/section pages, polite 0.6s delay between sections (DELAY_SECONDS), 3 retries with linear backoff (sleep 2s/4s/6s+), identified User-Agent. Output: structured section JSON (id/act/section/title/text) per Act in data/laws/, later vectorized by scripts/reingest_small.py. Corpus scale: 38,378 sections / 1,384 Acts (3,791 aliases).
+Two-layer provenance: (1) BASE corpus — the HuggingFace dataset Ashik2380/bdlaws was scraped by its creator from bdlaws.minlaw.gov.bd (two batches: volumes 1-26 and 27-56, all 56 volumes; 43,071 section rows / 1,469 acts) and published on Hugging Face; we took that dataset as our primary base. (2) OUR supplement scraping — custom Python scraper (backend scripts/scrape_bdlaws_act.py), one Act per run: requests.Session + BeautifulSoup4 (html.parser) over bdlaws.minlaw.gov.bd act/section pages, polite 0.6s delay between sections (DELAY_SECONDS), 3 retries with linear backoff (sleep 2s/4s/6s+), identified User-Agent; batch update pipeline in scripts/update_laws_batch.py (build DOCX act list -> scrape -> merge -> aliases -> Qdrant). Output: structured section JSON (id/act/section/title/text) per Act in data/laws/, later vectorized by scripts/reingest_small.py. Live corpus scale after cleaning/filtering base+supplement: 38,378 sections / 1,384 Acts (3,791 aliases).
 Availability/repeal tracking: backend scripts/update_laws_batch.py + MCP check_act_status tool detect repealed/replaced Acts (e.g. Digital Security Act 2018 -> Cyber Security Act 2023 chain).
 
 MCP servers for data access:
@@ -558,7 +561,7 @@ Embeddings / model serving:
 - bangladesh-legal MCP server (FastMCP, backend app/services/mcp_server.py; deployed: https://bd-legal-mcp-server-z1ea.onrender.com/mcp) exposes the verified corpus — 38,378 sections / 1,384 Acts — to external AI clients (Cursor, Claude Desktop) via 8 public legal tools (search_statutes, get_statute_by_section, list_act_sections, verify_legal_citation, check_act_status, search_case_law_by_topic, search_live_bd_judgements, get_corpus_stats); 3 additional internal tools (send_legal_email, query_supabase_readonly, get_supabase_contract_status) stay disabled unless ENABLE_MCP_INTERNAL_TOOLS=true. Embeddings for production retrieval are served by Qdrant Cloud inference (multilingual-e5-small), not a self-hosted model server.
 ```
 
-**Evidence index (both repos):** corpus counts — backend `README.md` §1 + `data/laws/act_aliases.json` (3,791 keys) + `scripts/benchmark/reports/latest_summary.md`; scraper/OCR — `scripts/scrape_bdlaws_act.py`, `app/services/ingestion.py`, `app/services/sandbox_parser.py`; MCP tools — `app/services/mcp_server.py` (`@mcp.tool` definitions); storage — `app/models/`, `app/services/vector_store.py`, `app/api/contract.py` (Supabase Storage signed URLs); viz — `frontend/package.json` (no chart/zod deps), `frontend/src/components/admin/charts.tsx`; voice — `app/services/voice.py`, `app/api/chat.py` (`/transcribe`); payments — `app/api/payments.py` (MD5 + Order Validation API); cron — `app/services/cron.py`.
+**Evidence index (both repos):** base dataset — HuggingFace [Ashik2380/bdlaws](https://huggingface.co/datasets/Ashik2380/bdlaws) (43,071 rows / 1,469 acts / 56 volumes, `bdlaws.jsonl`, HF license: unknown — verify terms, official bdlaws portal prevails); corpus counts — backend `README.md` §1 + `data/laws/act_aliases.json` (3,791 keys) + `scripts/benchmark/reports/latest_summary.md`; scraper/OCR — `scripts/scrape_bdlaws_act.py`, `app/services/ingestion.py`, `app/services/sandbox_parser.py`; MCP tools — `app/services/mcp_server.py` (`@mcp.tool` definitions); storage — `app/models/`, `app/services/vector_store.py`, `app/api/contract.py` (Supabase Storage signed URLs); viz — `frontend/package.json` (no chart/zod deps), `frontend/src/components/admin/charts.tsx`; voice — `app/services/voice.py`, `app/api/chat.py` (`/transcribe`); payments — `app/api/payments.py` (MD5 + Order Validation API); cron — `app/services/cron.py`.
 
 ---
 

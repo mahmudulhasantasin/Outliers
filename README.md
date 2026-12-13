@@ -109,7 +109,7 @@ graph TD
 - **Stamp Duty Advisory**: Provides statutory stamp duty guidance referencing the **Stamp Act 1899**.
 
 ### 2. Legal Chat Copilot & Dual-Path Statutory RAG
-- **Corpus Breadth**: 38,378 sections across 1,384 Bangladesh Acts (3,791 bilingual aliases) from the Ministry of Law legislative archive ([bdlaws.minlaw.gov.bd](http://bdlaws.minlaw.gov.bd)).
+- **Corpus Breadth & provenance**: 38,378 sections across 1,384 Bangladesh Acts (3,791 bilingual aliases) in the live corpus. Base dataset: HuggingFace [`Ashik2380/bdlaws`](https://huggingface.co/datasets/Ashik2380/bdlaws) (43,071 section rows / 1,469 acts across all 56 BDLaws volumes — itself scraped by its creator from the official Ministry of Law archive, [bdlaws.minlaw.gov.bd](http://bdlaws.minlaw.gov.bd)); missing/new Acts were then supplemented by direct team scraping of bdlaws.minlaw.gov.bd (backend `scripts/scrape_bdlaws_act.py`, `scripts/update_laws_batch.py`).
 - **Dual-Path Fusion**:
   - **Path A (Deterministic Alias Scroll)**: Matches colloquial and Bengali names (e.g. *পেনাল কোড*, *ডিজিটাল নিরাপত্তা আইন*, *শ্রম আইন*) to canonical gazette IDs.
   - **Path B (Dense Vector Similarity)**: Qdrant Cloud semantic search using `multilingual-e5-small` embeddings merged with Path A targeted section scroll.
