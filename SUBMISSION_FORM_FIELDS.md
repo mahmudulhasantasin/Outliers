@@ -364,8 +364,201 @@ Our primary build methodology was vibe coding: agentic IDEs (Antigravity, OpenCo
 
 2. Persistent Context Memory (.context-engine/ + .agents/skills/): PROJECT_CONTEXT.md and project_map.md act as the memory bank — updated whenever architecture, module boundaries, or APIs change, and intentionally kept free of secrets. Specialist skills live in .agents/skills/ (e.g. incremental-context workflow for feature work, debugging, and refactors).
 
-3. Review Gates: No change ships on an agent's say-so. Frontend CI runs ESLint + strict TypeScript + PII-masker tests + production build on every push; backend CI runs the 198-test pytest suite; AI behaviour changes are gated on the tracked 126-case benchmark report before merging.
+3. Review Gates: No change ships on an agent's say-so. Frontend CI runs ESLint + strict TypeScript + PII-masker tests + production build on every push; backend CI runs the 198-test pytest suite (198 cases = 181 test functions + 19 parametrized expansions, verified by counting `tests/`); AI behaviour changes are gated on the tracked 126-case benchmark report before merging.
 ```
+
+## 19. Data Lifecycle & Engineering (CORRECTED 2026-12-13 — verified against both repos)
+
+> **How to use:** paste the ticks/text below into the dashboard "Data Lifecycle & Engineering" section, replacing the previous entries. Backend = `mahmudulhasantasin/legal-copilot-backend`, frontend = this repo. Every number/tick below was checked against code on 2026-12-13.
+
+```
+CORRECTIONS vs previous dashboard entry (screenshot audit):
+- Corpus "3,547 Acts/statutes"               -> 38,378 sections / 1,384 Acts (aliases 3,525 -> 3,791)
+- "Gemini 2.5, DeepSeek, Qwen 2.5 waterfall" -> Gemini 3.5 Flash Lite -> OpenRouter (Muse) -> Groq Qwen 3.8 27B -> ZAI GLM; DeepSeek/Qwen/R1 etc = local Ollama dev-time eval only (§16)
+- D3.js ticked                               -> UNTICK (hand-rolled React SVG charts, no chart library)
+- Redis/Cache ticked                         -> UNTICK (no Redis; in-memory rate limiter/caches only)
+- Deep Learning (PyTorch/TF/JAX) ticked      -> UNTICK (no DL framework in requirements; e5-small embeddings served by Qdrant Cloud inference)
+- Synthetic/AI-generated ticked (as source)  -> UNTICK as product data source (generated files = benchmark fixtures only)
+- Speech-to-Text unticked                    -> TICK (Groq Whisper whisper-large-v3 + Gemini fallback, voice mode)
+- Audio format unticked                      -> TICK (voice-mode audio upload/transcription)
+- YAML + JSONL ticked                        -> UNTICK (no YAML/JSONL app data; JSON + CSV-export + PDF/DOCX/TXT/MD/HTML/Images/Audio only)
+- OCR implied Tesseract                      -> Chrome Lens OCR (chrome-lens-py) after pdf2image/pypdfium2 rendering
+- MCP "7 tools / 3,547 corpus"               -> 11 tools (8 public legal + 3 internal gated OFF by default), 38,378 sections / 1,384 Acts
+- "Next.js 14 real-time dashboards"          -> Next.js 16 dashboards fetching backend aggregates on page load (no websocket real-time)
+- Scraper tools Playwright/Puppeteer/Scrapy  -> custom Python BeautifulSoup4 + Requests (none of those three used)
+- Zod client validation (if present)         -> NOT used (no zod dependency; TypeScript types + Pydantic backend contracts)
+```
+
+### 1. Data Sources
+
+```
+☑ Internal (own DB / app data)          → Supabase PostgreSQL app data via SQLAlchemy asyncpg (backend app/models/)
+☑ External APIs (paid/free)             → Qdrant Cloud (vector search + embedding inference), Gemini/OpenRouter/Groq/ZAI LLM APIs, Tavily + DuckDuckGo (MCP judgement search), SSLCommerz, Google OAuth, SMTP/Gmail email
+☑ Public Web (scraping)                 → bdlaws.minlaw.gov.bd (Ministry of Law gazette statutes)
+☑ Open Datasets (Kaggle, HF, gov)       → GOV open data only (bdlaws). No Kaggle/HF dataset is used; Hugging Face only hosts the embedding model intfloat/multilingual-e5-small, served via Qdrant Cloud inference
+☑ User Uploads / Bulk Import            → contract uploads (pdf/docx/doc/png/jpg/jpeg/txt), enterprise playbooks (pdf/docx/doc/txt/md), lawyer proof, avatar, voice audio
+☐ IoT / Sensor / Streaming              → blank (not used)
+☐ Third-party / Partner Data            → blank (no data-broker/partner dataset; external APIs above are services, not datasets)
+☐ Synthetic / AI-generated Data         → blank as a product/core data source (generated files exist only as benchmark fixtures, e.g. OCR test fixtures)
+```
+
+```
+1. Sovereign Government Legal Data (gov / web scraping):
+- bdlaws.minlaw.gov.bd (Ministry of Law, Justice and Parliamentary Affairs, Bangladesh): gazette Acts scraped, structured, and vectorized into the live corpus of 38,378 sections across 1,384 Acts, with 3,791 bilingual aliases (act_aliases.json) resolving Bengali/Banglish/colloquial names to canonical gazette IDs. Tracked in git for reproducibility: 142 individual Act JSONs (5,298 sections) under data/laws/ plus scripts/scrape_bdlaws_act.py and scripts/reingest_small.py; the full merged corpus (data/laws/all_bangladesh_laws.json) is gitignored for size and hosted live in Qdrant Cloud (bd_laws_e5_small, 384d cosine).
+2. First-party application data (own DB): users/RBAC, chat sessions/messages, uploaded contracts + audit memos, lawyer profiles/applications, enterprises + playbooks, payments/credit ledger, metric_events (backend app/models/).
+3. User uploads: contracts (pdf/docx/doc/png/jpg/jpeg/txt), playbook policies (pdf/docx/doc/txt/md), lawyer proofs, avatars, voice-mode audio.
+4. Evaluation fixtures (not product data): handcrafted 126-case gold benchmark datasets under backend scripts/benchmark/datasets/ (rag 55 / contract 36 / hallucination 18 / ocr 17), incl. generated OCR fixture documents.
+```
+
+### 2. Acquisition Methods
+
+```
+☑ Web Scrapers (Playwright, Puppeteer, Scrapy)  → TICK CATEGORY ONLY with clarification in text: actual stack is custom Python BeautifulSoup4 + Requests (Playwright/Puppeteer/Scrapy are NOT used and are not in requirements.txt); if the dashboard tick implies those named tools, untick this and rely on the text box
+☑ MCP Servers for data access                   → our own bd-legal MCP server (FastMCP, backend app/services/mcp_server.py): 11 tools = 8 public legal tools + 3 internal tools gated OFF unless ENABLE_MCP_INTERNAL_TOOLS=true
+☑ Automated Flows (n8n, Airflow, cron, webhooks)→ APScheduler cron jobs (backend app/services/cron.py: HITL 15-min rotation, SLA 1-hour checks, payment expiry) + SSLCommerz IPN webhooks. n8n/Airflow NOT used
+☐ RSS / Atom Feeds                               → blank (not used)
+☑ OCR (Tesseract, Donut, Textract)               → TICK CATEGORY with correction: actual OCR is Google Chrome Lens via chrome-lens-py after pdf2image (Poppler) / pypdfium2 page rendering (Tesseract/Donut/Textract NOT used)
+☑ AI Extraction (LLM parsing of unstructured)    → LLM clause segmentation + playbook rule extraction (LangGraph contract graph; playbook parser)
+☑ Bulk Upload (CSV/XLSX/PDF intake)              → document intake is PDF/DOCX/DOC/PNG/JPG/JPEG/TXT (+ MD for playbooks); CSV/XLSX intake is NOT supported (CSV exists only as admin payments/payouts EXPORT)
+☑ API Pull / SDK integrations                    → Qdrant client, Gemini/OpenRouter/Groq/ZAI SDKs, SSLCommerz Order Validation API, Tavily search (MCP), Supabase client
+☐ Email Inbox / Inbound Parsing                  → blank (outbound OTP/notification email only; no inbound email parsing)
+☑ Speech-to-Text (Whisper, Deepgram)             → Groq Whisper (whisper-large-v3; STT_PROVIDER=auto) with Gemini fallback for voice mode (backend app/services/voice.py, POST /api/chat/transcribe). Deepgram NOT used. [Previous entry had this unticked — tick it]
+```
+
+```
+Scrapers / crawlers used:
+Custom Python scraper (backend scripts/scrape_bdlaws_act.py), one Act per run: requests.Session + BeautifulSoup4 (html.parser) over bdlaws.minlaw.gov.bd act/section pages, polite 0.6s delay between sections (DELAY_SECONDS), 3 retries with linear backoff (sleep 2s/4s/6s+), identified User-Agent. Output: structured section JSON (id/act/section/title/text) per Act in data/laws/, later vectorized by scripts/reingest_small.py. Corpus scale: 38,378 sections / 1,384 Acts (3,791 aliases).
+Availability/repeal tracking: backend scripts/update_laws_batch.py + MCP check_act_status tool detect repealed/replaced Acts (e.g. Digital Security Act 2018 -> Cyber Security Act 2023 chain).
+
+MCP servers for data access:
+bd-legal-mcp-server (backend app/services/mcp_server.py, FastMCP from the `mcp` package, pinned mcp<2.0.0): 11 registered tools. Public (8): search_statutes, get_statute_by_section, list_act_sections, verify_legal_citation, check_act_status, search_case_law_by_topic, search_live_bd_judgements, get_corpus_stats. Internal, disabled unless ENABLE_MCP_INTERNAL_TOOLS=true (3): send_legal_email, query_supabase_readonly (validated read-only SELECT), get_supabase_contract_status. Deployed endpoint: https://bd-legal-mcp-server-z1ea.onrender.com/mcp
+
+Bulk upload & OCR intake:
+Contract upload accepts .pdf/.docx/.doc/.png/.jpg/.jpeg/.txt (backend app/api/contract.py); playbooks accept .pdf/.docx/.doc/.txt/.md (app/api/company.py). Ingestion (app/services/ingestion.py): pypdf text layer is trusted only when a page passes digital-text quality heuristics; every other page (scanned/Bengali/garbled/low-quality, max 50 pages) is rendered via pdf2image/Poppler or pypdfium2 and OCR'd with Chrome Lens (chrome-lens-py, _run_hybrid_ocr), falling back to the pypdf text if OCR returns empty. Untrusted documents are also parsed via the sandboxed parser path (app/services/sandbox_parser.py).
+```
+
+### 3. Parsing, Formats & Cleaning
+
+```
+Formats handled (raw formats):
+☑ JSON  ☑ CSV (admin payments/payouts export only — no CSV intake)  ☐ XLSX  ☑ PDF  ☐ Parquet  ☐ Avro
+☐ XML (no raw-XML intake; DOCX is parsed via python-docx)  ☐ YAML  ☐ JSONL  ☑ Markdown  ☑ HTML  ☑ Images (png/jpg/jpeg uploads + rendered PDF pages)  ☑ Audio (voice-mode uploads)  ☐ Video  ☐ Protobuf
+[Previous entry ticked YAML + JSONL and left Audio unticked — reverse those]
+```
+
+```
+Parsers used:
+- pypdf (PdfReader): embedded text-layer extraction, trusted per-page only after quality heuristics (control-char/alpha/language checks in app/services/ingestion.py)
+- python-docx: native DOCX text/table extraction
+- BeautifulSoup4 (html.parser): bdlaws HTML section parsing (scripts/scrape_bdlaws_act.py)
+- Chrome Lens (chrome-lens-py): OCR for scanned/Bengali/garbled pages after pdf2image/pypdfium2 rendering
+- csv.writer: admin CSV exports (backend app/api/admin.py /export/payments.csv, /export/payouts.csv)
+
+Formatters / converters:
+- Unicode NFC normalization + Bengali-digit transliteration: app/services/legal_normalizer.py (unicodedata.normalize("NFC", ...), BN->EN digit mapping) — standardizes Bengali conjuncts/digits before alias matching, retrieval, and evaluation
+- Markdown is the LLM output + memo format (rendered in frontend MarkdownViewer; DOCX redline export generated server-side)
+
+Data cleaning & enrichment:
+- Legal entity/alias resolution (act_aliases.json): 3,791 aliases resolve informal, colloquial, misspelled Bengali/Banglish statute names to canonical Act IDs (backend app/services/legal_normalizer.py)
+- PII scrubbing before LLM calls (browser masker + backend re-scrub; see §10) and per-page text-trust decisions in ingestion (see §2)
+
+Schema validation:
+- Pydantic v2: FastAPI request/response contracts, SQLAlchemy DB models, and LangGraph state schemas across the backend (backend requirements pydantic>=2.8)
+- Zod is NOT used (no zod dependency in frontend/package.json; frontend validation = TypeScript types + runtime guards + tests)
+```
+
+### 4. Storage Targets
+
+```
+☑ Relational (Postgres, MySQL)        → PostgreSQL via Supabase (SQLAlchemy asyncio + asyncpg) — MySQL not used
+☐ NoSQL (Mongo, Dynamo, Firestore)    → blank (not used)
+☑ Vector DB (pgvector, Pinecone, Weaviate) → Qdrant Cloud (collection bd_laws_e5_small, 384d, cosine) — pgvector/Pinecone/Weaviate not used
+☑ Object Storage (S3, R2, GCS)        → Supabase Storage bucket for original contract files/proofs/avatars (S3-compatible; access via short-lived signed URLs)
+☐ Data Warehouse (BigQuery, Snowflake, DuckDB) → blank
+☐ Lakehouse (Delta, Iceberg, Hudi)    → blank
+☐ Graph DB (Neo4j, ArangoDB)          → blank (LangGraph state is in-process graph orchestration, not a graph DB)
+☐ Cache / KV (Redis, Memcached)       → blank — NOT used (rate limiter and caches are in-memory; backend app/core/rate_limit.py notes Redis only as a future shared-store option)
+```
+
+```
+1. Relational schema (Supabase PostgreSQL, backend app/models/): users (RBAC roles, token_version, OTP lockout fields), chat_sessions/messages, contracts (storage_path, file_hash, soft-delete) + contract_memos (clauses_json, missing_provisions, overall_risk/risk_score, HITL status, lawyer_signature), lawyer_profiles (Bar Council credentials, rating, wallet), enterprises + company_playbooks (extracted rules), payments (reference_code, val_id, bank_tran_id, status) + credit_transactions ledger, metric_events, docs_config, inquiries, system_config.
+2. Vector store: Qdrant Cloud bd_laws_e5_small — 38,378 statute sections, multilingual-e5-small dense vectors (384d cosine) merged with the deterministic alias path at query time (backend app/services/vector_store.py). Production query embeddings use Qdrant server-side inference (app/config.py EMBED_MODEL=intfloat/multilingual-e5-small); the local fastembed (ONNX) path exists only in the offline scripts/reingest_small.py and is commented out of requirements.txt.
+3. Files: originals/proofs/avatars in Supabase Storage; downloads served via signed URLs after owner/enterprise/assigned-lawyer/admin checks (backend app/api/contract.py).
+```
+
+### 5. Visualization (open source preferred)
+
+```
+ALL listed library boxes BLANK (Recharts / Chart.js / D3.js / Plotly / Apache ECharts / Vega / Observable / Superset / Metabase / Grafana / Kibana / Streamlit / Dash — none are dependencies of this project; check frontend/package.json)
+Custom tags kept: Custom SVG Visualizations (React / Next.js) · OGL WebGL & Framer Motion (landing hero/animation, not charting)
+[Previous entry ticked D3.js — UNTICK it]
+```
+
+```
+Visualization details:
+Hand-rolled, zero-chart-library SVG visualizations in React (frontend/src/components/admin/charts.tsx — e.g. DonutChart built from SVG circle stroke-dasharray geometry), styled with the project's Tailwind design tokens. No D3/Chart.js/Recharts dependency is bundled.
+
+Dashboards & reports:
+Role-based Next.js 16 dashboards — Super-Admin (/admin: platform revenue, payment/payout reconciliation incl. CSV exports, lawyer/enterprise verification queues), Enterprise Admin (credits, members, playbooks, audit logs), Lawyer (/lawyer/pending, archive + earnings). Dashboards fetch backend aggregate APIs on page load/interaction (no websocket "real-time" feed); contract audit memos export as Markdown/print-PDF and annotated DOCX redlines.
+```
+
+### 6. Insights — AI, ML & Non-AI
+
+```
+☐ Classical ML (scikit-learn, XGBoost, LightGBM)     → blank (no classical ML models; matching/risk scoring are explicit heuristics)
+☐ Deep Learning (PyTorch, TensorFlow, JAX)          → blank [UNTICK vs previous entry: no PyTorch/TensorFlow/JAX in requirements.txt; the pretrained multilingual-e5-small embedding model is served by Qdrant Cloud inference, and hosted LLM APIs are called as services. fastembed/ONNX appears only in the offline reingest script]
+☑ LLM Inference / RAG over data                      → LangGraph RAG copilot + ContractMind auditor over the 38,378-section corpus
+☐ Forecasting (Prophet, statsmodels, NeuralProphet)  → blank
+☐ Anomaly Detection                                  → blank (SLA-breach flags are deterministic timers, not ML anomaly detection)
+☐ Clustering / Segmentation                          → blank
+☑ Rule Engine / Heuristics (non-AI)                  → deterministic alias resolution, citation/repeal verifier, playbook enforcement, weighted HITL matching, AST clause segmentation
+☐ Statistical Analysis                               → blank as a modelling component (benchmark pass-rates/latency percentiles are evaluation reporting only — see §9; no statistical/PR forecasting models)
+```
+
+```
+AI / ML details:
+- Production LLM waterfall (cloud APIs only): Google Gemini 3.5 Flash Lite primary (Gemini tier ladder) -> OpenRouter (meta/muse-ember-1.1:free) -> Groq Qwen 3.8 27B -> ZAI GLM last resort. [Corrects previous "Gemini 2.5, DeepSeek, Qwen 2.5 waterfall" entry]
+- Embeddings: pretrained intfloat/multilingual-e5-small (384d) served via Qdrant Cloud inference for production queries (backend app/config.py, app/services/vector_store.py); dense vectors are merged with the deterministic 3,791-alias exact-match path (dual-path retrieval).
+- Local models (dev-time evaluation only, §16): DeepSeek-R1 8B, Gemma 2 9B, Llama 3.1 8B, Qwen 2.5 7B via Ollama quick benchmark (17 cases each, Dec 2026). No local LLM serves production traffic.
+
+Non-AI analytics:
+- Deterministic legal rule engine: 3,791-entry act_aliases.json resolves colloquial/misspelled Bengali/Banglish statute names to canonical IDs; statutory repeal/status verifier flags repealed acts and replacement chains (e.g. Digital Security Act 2018 -> Cyber Security Act 2023) before answering.
+- Deterministic contract heuristics: 8-domain clause segmentation with quote-grounded findings, missing-clause detection, and weighted risk scoring; enterprise playbook rules enforced clause-by-clause.
+- HITL dispatch ranking: weighted multi-factor score (specialization, rating, workload, affinity, urgency) with 3-hour offer rotation (backend app/services/lawyer_assignment.py).
+
+How are insights delivered to users?
+1. Interactive streaming interface: token-streamed Markdown answers with clickable statutory citation chips (canonical Act/section links to bdlaws gazette URLs) and color-coded risk severity badges.
+2. Role-based dashboards: citizen/enterprise contract risk reports with redline diffs (+/- clauses), lawyer review workspace with earnings, and enterprise compliance views (playbook violations, member quotas, audit logs).
+```
+
+### 7. Pipelines & Orchestration
+
+```
+Orchestration:
+- LangGraph multi-node StateGraphs (backend app/agents/qa_graph.py legal copilot + app/agents/contract_graph.py ContractMind auditor): cyclic graph orchestration coordinating retrieval, verification, generation, and audit nodes with deterministic guardrails between LLM steps.
+
+Scheduling / Triggers:
+- APScheduler AsyncIOScheduler (backend app/services/cron.py) with IntervalTrigger jobs: HITL offer expiry/rotation (15-min cycle), SLA breach checks (hourly), pending-payment expiry (24h). Plus event-driven triggers: SSLCommerz IPN/success webhooks, OTP email dispatch.
+
+Streaming / Real-time:
+- Server-Sent Events (SSE): FastAPI StreamingResponse streams copilot answers token-by-token to the Next.js client (backend app/api/chat.py query-stream), with client-side PII masking before transmission. Dashboards are request/response (see §5), not websocket streams.
+```
+
+### 8. Outbound — APIs & Distribution
+
+```
+Outbound APIs:
+- FastAPI REST API: fully typed endpoints (165 operations, 12 routers), documented via OpenAPI/Swagger at /api/docs and /api/openapi.json (backend app/main.py). Authenticated by HS256 JWT (tv-claim revocation); role-based access per endpoint.
+
+Webhooks & exports:
+- SSLCommerz IPN webhook (backend app/api/payments.py): MD5 verify_sign signature checked (verify_ipn_signature) AND re-validated against the SSLCommerz Order Validation API — POST body alone is never trusted; success/IPN callbacks grant credits idempotently (val_id).
+- Exports: admin CSV (payments/payouts), contract DOCX redline download, signed-URL original-file downloads, Markdown/print-PDF audit memos.
+
+Embeddings / model serving:
+- bangladesh-legal MCP server (FastMCP, backend app/services/mcp_server.py; deployed: https://bd-legal-mcp-server-z1ea.onrender.com/mcp) exposes the verified corpus — 38,378 sections / 1,384 Acts — to external AI clients (Cursor, Claude Desktop) via 8 public legal tools (search_statutes, get_statute_by_section, list_act_sections, verify_legal_citation, check_act_status, search_case_law_by_topic, search_live_bd_judgements, get_corpus_stats); 3 additional internal tools (send_legal_email, query_supabase_readonly, get_supabase_contract_status) stay disabled unless ENABLE_MCP_INTERNAL_TOOLS=true. Embeddings for production retrieval are served by Qdrant Cloud inference (multilingual-e5-small), not a self-hosted model server.
+```
+
+**Evidence index (both repos):** corpus counts — backend `README.md` §1 + `data/laws/act_aliases.json` (3,791 keys) + `scripts/benchmark/reports/latest_summary.md`; scraper/OCR — `scripts/scrape_bdlaws_act.py`, `app/services/ingestion.py`, `app/services/sandbox_parser.py`; MCP tools — `app/services/mcp_server.py` (`@mcp.tool` definitions); storage — `app/models/`, `app/services/vector_store.py`, `app/api/contract.py` (Supabase Storage signed URLs); viz — `frontend/package.json` (no chart/zod deps), `frontend/src/components/admin/charts.tsx`; voice — `app/services/voice.py`, `app/api/chat.py` (`/transcribe`); payments — `app/api/payments.py` (MD5 + Order Validation API); cron — `app/services/cron.py`.
 
 ---
 
