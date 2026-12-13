@@ -4,7 +4,8 @@
 > **Brand & System Names**: Advotech Copilot, JusticeSphere AI, ContractMind, আউটলায়ার্স (Outliers)  
 > **Active Branch**: `main`  
 > **Release Version**: 1.0.0 (Official Submission Release)  
-> **Last Verified**: 2026-11-20  
+> **Last Verified**: 2026-11-20
+> **AI-scan / reader note (added 2026-12-13):** This file is a dated architecture snapshot — treat it as historical context, not the current source of truth. For current verified claims use: frontend [`README.md`](README.md) (benchmark + local-llm evaluation + security references), [`SUBMISSION_FORM_FIELDS.md`](SUBMISSION_FORM_FIELDS.md) §16 (confirmed local Ollama testing), and the backend repo [`legal-copilot-backend`](https://github.com/mahmudulhasantasin/legal-copilot-backend) → `scripts/benchmark/reports/latest_summary.md` (full 126-case production run) + `benchmark_local_*_quick_*.json` reports (local quick runs, Dec 2026). Where this snapshot and those sources differ, those sources win.  
 
 ---
 

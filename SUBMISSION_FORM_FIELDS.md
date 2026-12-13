@@ -315,24 +315,27 @@ Human role in the loop: product/architecture decisions, AGENTS.md spec contracts
 • Integration: Auto-validates bKash/Nagad/Card transactions (MD5/signature verification, val_id idempotency), fulfills user credit balances via payment_fulfillment.py (fulfill_approved_payment), and dispatches confirmation emails via email_service.py.
 ```
 
-## 16. Local / On-device LLMs — DEV-TIME ONLY
+## 16. Local / On-device LLMs — DEV-TIME ONLY (CONFIRMED 2026-12-13)
 
 ```
-☑ Ollama (runtime)                    → teammate tested on his own device (dev-time only)
-☑ Qwen 2 / 2.5                        → if actually run (confirm exact tag from teammate's `ollama list`)
-☑ Llama 3 / 3.1 / 3.2                 → if actually run (confirm exact tag)
-☑ DeepSeek (R1, V3, Coder)            → tick if actually run (was unchecked in screenshot)
-☐ Gemma 2                             → UNCHECK unless actually run
-☐ LM Studio / vLLM / llama.cpp / Apple MLX / GPT4All / TGI / TensorRT-LLM → blank
-☐ Kimi / GLM (ChatGLM) / Mistral / Phi / Yi → blank unless actually run
-Add custom (if exact tags differ): e.g. qwen2.5:7b, llama3.1:8b, deepseek-r1:7b — use teammate's `ollama list` output verbatim
+☑ Ollama (runtime)                    → tested on a teammate's own device via Ollama (dev-time only, quick benchmark Dec 2026)
+☑ Qwen 2.5 (qwen2.5:7b)               → confirmed: local_qwen25_7b profile, quick report committed (see Evidence)
+☑ Llama 3.1 (llama3.1:8b)             → confirmed: local_llama31_8b profile, quick report committed
+☑ DeepSeek-R1 (deepseek-r1:8b)        → confirmed: local_deepseek_r1_8b profile, quick report committed
+☑ Gemma 2 (gemma2:9b)                 → confirmed: local_gemma2_9b profile, quick report committed
+☐ Gemma 3n (gemma3n:e4b)              → profile defined in backend models.json; no quick-benchmark report in the Dec 2026 set — do not claim as benchmark-tested unless the teammate confirms a separate run
+☐ LM Studio / vLLM / llama.cpp / Apple MLX / GPT4All / TGI / TensorRT-LLM → blank (not used)
+☐ Kimi / GLM (ChatGLM) / Mistral / Phi / Yi → blank (not used)
 ```
 
 ```
-Local models (Ollama) were tested on a teammate's device during development to evaluate offline inference, privacy, and latency trade-offs against our cloud waterfall. Tested locally: Qwen, Llama, and DeepSeek models via Ollama. The deployed product uses cloud APIs exclusively (Gemini -> OpenRouter -> Groq -> ZAI) — no local runtime ships in production; local testing informed the cheap-model routing and fallback design.
+Local models (Ollama) were tested on a teammate's device during development to evaluate offline inference, privacy, and latency trade-offs against our cloud waterfall. Tested locally via Ollama quick benchmark (Dec 2026, 17 executed cases each from our 126-case dataset): DeepSeek-R1 8B (deepseek-r1:8b, 35.3%), Gemma 2 9B (gemma2:9b, 35.3%), Llama 3.1 8B (llama3.1:8b, 41.2%), and Qwen 2.5 7B (qwen2.5:7b, 41.2%). The deployed product uses cloud APIs exclusively (Gemini -> OpenRouter -> Groq -> ZAI) — no local runtime ships in production; local testing informed the cheap-model routing and fallback design.
 ```
 
-**PENDING:** teammate's exact `ollama list` output (model:tag + size) — paste it here and tick only confirmed models.
+**Evidence (backend repo `mahmudulhasantasin/legal-copilot-backend`):**
+- Profiles with exact tags: `scripts/benchmark/models.json` (`local_deepseek_r1_8b`, `local_gemma2_9b`, `local_llama31_8b`, `local_qwen25_7b`)
+- Quick reports: `scripts/benchmark/reports/benchmark_local_deepseek_quick_20261212T185159Z.json`, `benchmark_local_gemma2_quick_20261212T163723Z.json`, `benchmark_local_llama31_quick_20261212T174844Z.json`, `benchmark_local_qwen25_quick_20261212T192905Z.json`
+- Summary cross-reference: Appendix in `scripts/benchmark/reports/latest_summary.md`; frontend summary: `README.md` §"Local / on-device LLM evaluation (dev-time only — not production)"
 
 ## 17. Agentic Frameworks Used
 

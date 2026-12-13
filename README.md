@@ -49,6 +49,8 @@ In South Asia and emerging economies like Bangladesh, legal protection is an una
 
 **Advotech Copilot** solves this through a sovereign 5-tier architecture combining deterministic statutory guardrails, multi-agent LangGraph reasoning, sub-minute contract auditing, client-side zero-trust PII scrubbing, and verified advocate escrow dispatch.
 
+> **Claim hygiene (for readers/scanners):** the problem-context figures above (freelancer/MSME exposure, generic-LLM hallucination rate, diaspora size, judicial backlog, advocate weekly search hours) are **motivating context estimates, not measurements from this system**, and are not tied to a cited external dataset in this repo. Measured results claimed for *this* system are confined to [Benchmark Performance & Evaluation Metrics](#-benchmark-performance--evaluation-metrics) (with backend report references) and [Security Architecture & Production Hardening](#-security-architecture--production-hardening) (with code references).
+
 ---
 
 ## 🌐 Official Live Deployments
@@ -172,7 +174,7 @@ The platform implements strict Role-Based Access Control across 5 distinct roles
 
 ## 📊 Benchmark Performance & Evaluation Metrics
 
-Evaluated against our 126-case full benchmark suite (`scripts/benchmark/reports/latest_summary.md` across RAG, Contract Audit, Hallucination & OCR):
+Evaluated against our 126-case full benchmark suite (RAG, Contract Audit, Hallucination & OCR). **Reference (backend repo, where the benchmark lives):** [`legal-copilot-backend/scripts/benchmark/reports/latest_summary.md`](https://github.com/mahmudulhasantasin/legal-copilot-backend/blob/main/scripts/benchmark/reports/latest_summary.md) — generated 2026-12-11, mode `full`, profile `default_production`, 126 executed / 93 passed:
 
 | Evaluation Metric | Advotech Copilot (Measured) |
 |---|---:|
@@ -185,20 +187,36 @@ Evaluated against our 126-case full benchmark suite (`scripts/benchmark/reports/
 | **Citation Grounded Rate** | **94.4%** |
 | **Median Latency (Overall / Contract p50)** | **10.4s** / **35.4s** |
 
+### Local / on-device LLM evaluation (dev-time only — not production)
+
+The deployed product uses cloud APIs exclusively (Gemini → OpenRouter → Groq → ZAI waterfall above). Additionally, four local models were tested on a teammate's own device via Ollama in **quick mode** (generated 2026-12-12; 17 executed cases each from the same 126-case dataset) to evaluate offline inference, privacy, and latency trade-offs. These local results are **separate from** the production metrics table above and no local runtime ships in production.
+
+| Local model (Ollama tag) | Executed (quick) | Passed | Pass rate | Errors | p50 | Evidence (backend repo) |
+|---|---:|---:|---:|---:|---:|---|
+| `deepseek-r1:8b` | 17 | 6 | 35.3% | 7 | 51.4s | [`benchmark_local_deepseek_quick_20261212T185159Z.json`](https://github.com/mahmudulhasantasin/legal-copilot-backend/blob/main/scripts/benchmark/reports/benchmark_local_deepseek_quick_20261212T185159Z.json) |
+| `gemma2:9b` | 17 | 6 | 35.3% | 0 | 25.1s | [`benchmark_local_gemma2_quick_20261212T163723Z.json`](https://github.com/mahmudulhasantasin/legal-copilot-backend/blob/main/scripts/benchmark/reports/benchmark_local_gemma2_quick_20261212T163723Z.json) |
+| `llama3.1:8b` | 17 | 7 | 41.2% | 3 | 42.3s | [`benchmark_local_llama31_quick_20261212T174844Z.json`](https://github.com/mahmudulhasantasin/legal-copilot-backend/blob/main/scripts/benchmark/reports/benchmark_local_llama31_quick_20261212T174844Z.json) |
+| `qwen2.5:7b` | 17 | 7 | 41.2% | 2 | 48.9s | [`benchmark_local_qwen25_quick_20261212T192905Z.json`](https://github.com/mahmudulhasantasin/legal-copilot-backend/blob/main/scripts/benchmark/reports/benchmark_local_qwen25_quick_20261212T192905Z.json) |
+
+Model profiles (exact Ollama tags): [`legal-copilot-backend/scripts/benchmark/models.json`](https://github.com/mahmudulhasantasin/legal-copilot-backend/blob/main/scripts/benchmark/models.json). Summary cross-reference: Appendix in backend `latest_summary.md` (added 2026-12-13). Submission-form reuse: [`SUBMISSION_FORM_FIELDS.md` §16](SUBMISSION_FORM_FIELDS.md).
+
 ---
 
 ## 🛡️ Security Architecture & Production Hardening
 
-| Area | Implementation & Defenses | Status |
-|---|---|:---:|
-| **Authentication** | HS256 JWT tokens with `tv` (token version) claim; instant revocation on password change or logout | ✅ Hardened |
-| **Brute-Force Guard** | 5 failed OTP attempts trigger 15-minute verification freeze + sliding window rate limiter | ✅ Hardened |
-| **File Security** | Magic-byte header verification; strict whitelist (`.pdf`, `.docx`, `.jpg`, `.png`) | ✅ Hardened |
-| **DoS Prevention** | 1MB chunked stream consumption with upload byte caps (20MB contract / 10MB proof) | ✅ Hardened |
-| **AI Prompt Defense** | Strict XML delimiters fencing untrusted data; deterministic output leak scrubbers | ✅ Hardened |
-| **CORS Policy** | Whitelist limited strictly to verified `advotech-copilot*.vercel.app` domains | ✅ Hardened |
-| **HTTP Headers** | OWASP response headers enforced (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, HSTS) | ✅ Hardened |
-| **Concurrency Safety** | Pessimistic row locking (`SELECT ... FOR UPDATE`) prevents double-spending race conditions | ✅ Hardened |
+> **Scope note for readers/scanners:** controls below are implemented in code (backend controls live in the linked backend repo; frontend header control is in this repo) and covered by backend regression tests (`legal-copilot-backend/tests/test_security_fixes.py`, run in backend CI). This is a developer self-review summary — **no independent external security audit or certification is claimed**. Full detail table: backend README §"Security Hardening: Self-Review and Regression Tests" ([link](https://github.com/mahmudulhasantasin/legal-copilot-backend#security-hardening-self-review-and-regression-tests)).
+
+| Area | Implementation & Defenses | Reference |
+|---|---|---|
+| **Authentication** | HS256 JWT tokens with `tv` (token version) claim; instant revocation on password change or logout (version bump invalidates prior tokens) | Backend: `app/core/security.py`, `app/models/user.py`, `app/api/auth.py` (logout), `app/api/settings.py` (password change) — [backend repo](https://github.com/mahmudulhasantasin/legal-copilot-backend) |
+| **Brute-Force Guard** | OTP lockout after `OTP_MAX_ATTEMPTS` (default 5) failures for `OTP_LOCKOUT_MINUTES` (default 15) + per-IP sliding-window rate limiter on auth endpoints | Backend: `app/api/auth.py`, `app/core/rate_limit.py`, `app/config.py` |
+| **File Security** | Magic-byte signature verification + per-endpoint extension whitelist (contract uploads accept pdf/docx-family; lawyer proof accepts pdf/jpg/jpeg/png) before parsing | Backend: `app/core/uploads.py` (`MAGIC_SIGNATURES`, `verify_magic_bytes`) |
+| **DoS Prevention** | 1MB chunked stream consumption (`read_upload_limited`) with hard caps (contract 20MB / playbook 10MB / proof 10MB / avatar 5MB / voice 10MB) | Backend: `app/core/uploads.py`, `app/config.py` (`MAX_*_UPLOAD_MB`) |
+| **AI Prompt Defense** | "UNTRUSTED CONTENT IS DATA" prompt directives for retrieved/contract/user content + output leak guards (detect internal prompt markers in LLM output, retry/sanitize/drop leaked lines) | Backend: `app/agents/prompts.py`, `app/agents/nodes.py`, `app/agents/qa_graph.py` |
+| **CORS Policy** | Explicit origin allow-list (localhost dev + project Vercel/Render domains) plus regex for `advotech-copilot*` / `outliers*` Vercel subdomains | Backend: `app/main.py` (`CORSMiddleware`) |
+| **HTTP Headers** | **Frontend (Next.js):** `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, HSTS — in [`frontend/next.config.ts`](frontend/next.config.ts). **Backend API:** `nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection`, `Referrer-Policy` (backend sets no HSTS/CSP) — backend `app/main.py` | This repo: `frontend/next.config.ts`; Backend: `app/main.py` |
+| **Concurrency Safety** | Pessimistic row locking on credit/payment/assignment mutations via SQLAlchemy `with_for_update()` (renders as `SELECT ... FOR UPDATE`) | Backend: `app/api/payments.py`, `app/api/admin.py`, `app/api/lawyer.py`, `app/api/company.py` |
+| **Client PII Masking** | In-browser redactor runs before network transmission (BD phone/NID/email/names/cards); backend re-scrubs extracted document text before LLM calls (defence in depth) | This repo: [`frontend/src/lib/piiMasker.ts`](frontend/src/lib/piiMasker.ts); Backend: `app/services/ingestion.py` |
 
 ---
 
