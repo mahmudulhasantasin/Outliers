@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Clean, light-forward charts — semantic slate/emerald/sky palette.
@@ -83,7 +84,7 @@ export function HairlineMeter({ label, value, max, amount }: { label: string; va
   );
 }
 
-// Clean emerald/slate dual-series daily bar chart for revenue vs payouts.
+// Recharts dual-series daily bar chart for revenue vs payouts (admin cashflow trend).
 export function TrendBarChart({
   series,
   revenueLabel = "Revenue",
@@ -112,33 +113,43 @@ export function TrendBarChart({
         <span>Peak: ৳{maxVal.toLocaleString()}</span>
         <span>Last {visible.length} days</span>
       </div>
-      <div className="h-36 flex items-end gap-1 pt-2 border-b border-(--text-primary)/10">
-        {visible.map((point) => {
-          const revH = Math.max(point.revenue_bdt > 0 ? 5 : 2, Math.round((point.revenue_bdt / maxVal) * 100));
-          const payH = Math.max(point.payouts_bdt > 0 ? 5 : 0, Math.round((point.payouts_bdt / maxVal) * 100));
-          return (
-            <div
-              key={point.date}
-              title={`${point.date}\n${revenueLabel}: ৳${point.revenue_bdt.toLocaleString()}\n${payoutLabel}: ৳${point.payouts_bdt.toLocaleString()}`}
-              className="flex-1 h-full flex items-end justify-center gap-0.5 group cursor-default"
-            >
-              <div
-                className={`w-full max-w-[10px] rounded-t-sm transition-all ${
-                  point.revenue_bdt > 0
-                    ? "bg-emerald-600/80 dark:bg-emerald-400/80 group-hover:bg-emerald-600"
-                    : "bg-(--text-primary)/10"
-                }`}
-                style={{ height: `${revH}%` }}
-              />
-              {payH > 0 && (
-                <div
-                  className="w-full max-w-[6px] rounded-t-sm bg-slate-400/80 group-hover:bg-slate-500 transition-all"
-                  style={{ height: `${payH}%` }}
-                />
-              )}
-            </div>
-          );
-        })}
+      <div className="h-56 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={visible} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="22%">
+            <CartesianGrid stroke="rgba(148,163,184,0.25)" strokeDasharray="3 3" vertical={false} />
+            <XAxis
+              dataKey="date"
+              tick={{ fontSize: 10, fill: "currentColor" }}
+              minTickGap={28}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              width={48}
+              tick={{ fontSize: 10, fill: "currentColor" }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(v: number) =>
+                v >= 1000 ? `৳${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : `৳${v}`
+              }
+            />
+            <Tooltip
+              formatter={(value) => [`৳${Number(value ?? 0).toLocaleString()}`]}
+              cursor={{ fill: "rgba(148,163,184,0.12)" }}
+              contentStyle={{
+                backgroundColor: "rgba(15,23,42,0.92)",
+                border: "none",
+                borderRadius: 8,
+                color: "#fff",
+                fontSize: 12,
+              }}
+              labelStyle={{ color: "#fff", fontWeight: 600 }}
+              itemStyle={{ color: "#fff" }}
+            />
+            <Bar dataKey="revenue_bdt" name={revenueLabel} fill="#059669" radius={[3, 3, 0, 0]} maxBarSize={16} />
+            <Bar dataKey="payouts_bdt" name={payoutLabel} fill="#94A3B8" radius={[3, 3, 0, 0]} maxBarSize={12} />
+          </BarChart>
+        </ResponsiveContainer>
       </div>
       <div className="flex items-center justify-between text-[10px] font-mono text-(--text-muted)">
         <span>{visible[0]?.date}</span>

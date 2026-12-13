@@ -13,6 +13,7 @@
 - **Frameworks & Core Libraries**: Next.js 16.4.3 (App Router), React 19.3.0, React-DOM 19.3.0
 - **Styling & Design System**: Tailwind CSS v4 (`@tailwindcss/turbopack`), `clsx`, `tailwind-merge`, CSS custom properties for dual-theme mode (Light/Dark)
 - **Animation & Graphics**: Framer Motion 14.0.0, GSAP 3.15.0, OGL 1.0.11 (minimal WebGL)
+- **Data Viz**: Recharts 3.11 (admin `TrendBarChart` in `src/components/admin/charts.tsx`) + hand-rolled SVG (`DonutChart`, `HairlineMeter`, same file)
 - **Icons**: Lucide React (`lucide-react` 1.52.0), HugeIcons (`@hugeicons/react` 1.1.10, `@hugeicons/core-free-icons` 4.3.5)
 - **Runtime & Build Tools**: Node.js 20+, Next.js Turbopack, ESLint 9 (`eslint-config-next` 16.4.0)
 

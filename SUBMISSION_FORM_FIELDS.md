@@ -376,7 +376,7 @@ CORRECTIONS vs previous dashboard entry (screenshot audit):
 - Dataset provenance (clarified 2026-12-13 by team): PRIMARY base = HuggingFace Ashik2380/bdlaws (43,071 rows / 1,469 acts, itself scraped from bdlaws.minlaw.gov.bd) — NOT Kaggle, and NOT originally scraped by us; our own bdlaws scraping (scrape_bdlaws_act.py / update_laws_batch.py) supplements missing/new Acts. Ultimate official source remains bdlaws.minlaw.gov.bd
 - Corpus "3,547 Acts/statutes"               -> 38,378 sections / 1,384 Acts (aliases 3,525 -> 3,791)
 - "Gemini 2.5, DeepSeek, Qwen 2.5 waterfall" -> Gemini 3.5 Flash Lite -> OpenRouter (Muse) -> Groq Qwen 3.8 27B -> ZAI GLM; DeepSeek/Qwen/R1 etc = local Ollama dev-time eval only (§16)
-- D3.js ticked                               -> UNTICK (hand-rolled React SVG charts, no chart library)
+- D3.js ticked                               -> UNTICK D3 (not a dependency); TICK Recharts instead — implemented 2026-12-13 in charts.tsx TrendBarChart (Donut/Hairline remain hand-rolled SVG)
 - Redis/Cache ticked                         -> UNTICK (no Redis; in-memory rate limiter/caches only)
 - Deep Learning (PyTorch/TF/JAX) ticked      -> UNTICK (no DL framework in requirements; e5-small embeddings served by Qdrant Cloud inference)
 - Synthetic/AI-generated ticked (as source)  -> UNTICK as product data source (generated files = benchmark fixtures only)
@@ -492,14 +492,15 @@ Schema validation:
 ### 5. Visualization (open source preferred)
 
 ```
-ALL listed library boxes BLANK (Recharts / Chart.js / D3.js / Plotly / Apache ECharts / Vega / Observable / Superset / Metabase / Grafana / Kibana / Streamlit / Dash — none are dependencies of this project; check frontend/package.json)
-Custom tags kept: Custom SVG Visualizations (React / Next.js) · OGL WebGL & Framer Motion (landing hero/animation, not charting)
-[Previous entry ticked D3.js — UNTICK it]
+☑ Recharts                                  → IMPLEMENTED 2026-12-13 (frontend/package.json "recharts": "^3.11.3"; used by TrendBarChart in frontend/src/components/admin/charts.tsx — admin Daily Revenue vs Payouts bar chart over backend daily_series, replacing the previous hand-rolled div bars)
+☐ Chart.js / D3.js / Plotly / Apache ECharts / Vega-Vega-Lite / Observable / Superset / Metabase / Grafana / Kibana / Streamlit / Dash → blank (not used; no such dependencies in frontend/package.json)
+Custom tags kept: Custom SVG Visualizations (React / Next.js — DonutChart + HairlineMeter in the same charts.tsx remain hand-rolled SVG) · OGL WebGL & Framer Motion (landing hero/animation, not charting)
+[Previous entry ticked D3.js — UNTICK it: D3 is not a dependency; the ticked library is Recharts, implemented as described above]
 ```
 
 ```
 Visualization details:
-Hand-rolled, zero-chart-library SVG visualizations in React (frontend/src/components/admin/charts.tsx — e.g. DonutChart built from SVG circle stroke-dasharray geometry), styled with the project's Tailwind design tokens. No D3/Chart.js/Recharts dependency is bundled.
+Mixed visualization stack in React (frontend/src/components/admin/charts.tsx), styled with the project's Tailwind design tokens: (1) Recharts (open-source, dependency in frontend/package.json) powers TrendBarChart — the admin Daily Revenue vs Payouts dual-series bar chart (ResponsiveContainer + BarChart, emerald/slate, BDT tooltip) over the backend financials daily_series in /admin; (2) hand-rolled SVG remains for DonutChart (SVG circle stroke-dasharray geometry) and HairlineMeter KPI bars in the same file. No D3/Chart.js/other chart library is bundled.
 
 Dashboards & reports:
 Role-based Next.js 16 dashboards — Super-Admin (/admin: platform revenue, payment/payout reconciliation incl. CSV exports, lawyer/enterprise verification queues), Enterprise Admin (credits, members, playbooks, audit logs), Lawyer (/lawyer/pending, archive + earnings). Dashboards fetch backend aggregate APIs on page load/interaction (no websocket "real-time" feed); contract audit memos export as Markdown/print-PDF and annotated DOCX redlines.
