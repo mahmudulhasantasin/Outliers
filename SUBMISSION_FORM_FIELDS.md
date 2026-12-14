@@ -83,7 +83,7 @@ Add another tool: SHA-256 audit result cache (document+playbook key reuse)
 ➕ Add custom: OpenRouter — Muse Spark (meta/muse-ember-1.1:free)  → runtime Tier-2
 ☑ Claude          → dev-time coding assistant only (not production runtime)
 ☑ ChatGPT         → dev-time coding/design only
-☑ DeepSeek        → keep ONLY if team actually used it dev-time; otherwise UNCHECK
+☑ DeepSeek        → dev-time LOCAL Ollama evaluation only (deepseek-r1:8b quick benchmark, §16) — NOT production runtime
 ☐ Llama           → UNCHECK (removed from runtime chain)
 ☐ Kimi / Mistral / Grok → blank
 ```
@@ -566,4 +566,4 @@ Embeddings / model serving:
 
 ---
 
-*Last updated: 2026-12-13 · Keep this file and the dashboard in sync — edit here first, then paste there. Judge Access Note (passwords) is dashboard-only, never in this repo.*
+*Last updated: 2026-12-14 · Keep this file and the dashboard in sync — edit here first, then paste there. Judge Access Note (passwords) is dashboard-only, never in this repo. 2026-12-14 verification pass: demo video published Public (youtu.be/T4wyDfv2hTo); demo-account email+password logins live-verified for all 4 roles (values in Render env + dashboard Judge Access fields only); frontend/backend `/docs` re-verified login-free (HTTP 200); code-reference index added to `FINAL_SUBMISSION_CHECKLIST.md` §9 (backend `c592351`, frontend `2e86a8d`).*

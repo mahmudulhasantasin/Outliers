@@ -14,22 +14,27 @@
 
 ## ⛔ Gaps to close before locking (leader checklist)
 
-**Done (verified live 2026-12-12):**
+**Done (verified live 2026-12-12; re-verified 2026-12-14):**
 - [x] Backend GitHub repo is **public** (`legal-copilot-backend`) — validates PASS.
+      Frontend repo (`mahmudulhasantasin/Outliers`) is also **public** — validates PASS.
 - [x] Render presentation env set by team leader (values never committed):
       `ENABLE_DEMO_LOGIN=true`, `DEMO_PASSWORD`, `ADMIN_DEMO_PASSWORD`, `INSTANT_JUDGE_MODE=true`.
       Live-verified: `demo_login_available: true`; instant login works for general/lawyer/
       enterprise_admin; admin instant is blocked (403, credential-only).
-- [x] Demo link + `/docs` load without login (HTTP 200).
+- [x] Demo credentials live-verified 2026-12-14: email+password login succeeds for
+      General / Lawyer / Enterprise Admin (demo password) and Super Admin (admin password);
+      one-click demo-login succeeds for the three non-admin roles. Values live **only** in
+      Render env + the dashboard Judge Access Note — never in this repo.
+- [x] Demo link + `/docs` load without login (HTTP 200; re-verified 2026-12-14, both the
+      frontend whitepaper `/docs` and the backend `/docs`).
 - [x] Landing-page stats reconciled to the tracked benchmark (94.4% verified citations,
       38,378 statutes, 35.4s contract-audit p50) in code and READMEs.
+- [x] **YouTube demo published as Public** (2026-12-14): https://youtu.be/T4wyDfv2hTo
+      (oEmbed + watch-page verified: title "AdvoTech Copilot", not Private/Unlisted, playable
+      without login). Spoken numbers double-checked: 94.4% citations, 38,378 sections,
+      LLM order Gemini → OpenRouter → Groq → ZAI last-resort.
 
 **Still open:**
-- [ ] **YouTube demo uploaded as Unlisted/Public** (NOT Private): 3–5 min recommended,
-      playable without login, thumbnail pullable. A Private/FAIL video = Incomplete = non-rankable.
-      Paste URL in §4 below and re-run link validation. (Final video already recorded from the
-      updated script; old `VIDEO_SCRIPT.md` removed from repo — double-check the spoken numbers:
-      94.4% citations, 38,378 sections, LLM order Gemini → OpenRouter → Groq → ZAI last-resort.)
 - [ ] **Judge Access Note pasted in dashboard** (§4 draft) with the private values
       (demo password; admin password or its private companion delivery) — judge+admin visible only.
 - [ ] **NRB / mentor involvement** disclosed truthfully in §5 (if none, state none — do not invent).
@@ -42,14 +47,30 @@
 ## 1) Basics
 
 - **Project name:** JusticeSphere AI — Advotech Copilot (ContractMind)
-- **One-line pitch:** Sovereign AI legal intelligence for Bangladesh law — a zero-hallucination
-  legal copilot, sub-minute contract auditor, and verified advocate marketplace in one platform.
+- **One-line pitch:** Sovereign AI legal intelligence for Bangladesh law — a citation-verified
+  legal copilot, contract auditor (median 35.4s on the tracked benchmark; large/scanned
+  contracts take longer), and verified advocate marketplace in one platform.
 - **Domain:** Domain 10 — JusticeSphere AI (Legal, Compliance & Trust Technologies)
-- **Challenge:** *Leader to select the exact challenge title shown in the team dashboard.*
-- **Public summary:** Advotech Copilot grounds every answer in official Ministry of Law gazettes
-  (38,378 sections / 1,384 Acts), audits contracts clause-by-clause against Bangladesh statutes
-  with protective redlines, escalates high-risk matters to verified Bar Council advocates under a
-  3-hour SLA, and redacts personal data in the browser before anything reaches the cloud.
+- **Challenge:** ContractMind (locked in dashboard for finalist submissions).
+- **Public summary:** Advotech Copilot addresses asymmetric legal risk for freelancers, MSMEs,
+  enterprises, and 8.7M Bangladeshi workers abroad (IOM–UN DESA, 2024). Built on an asynchronous
+  FastAPI + Next.js 16 architecture, it unites three pillars: a bilingual Legal Copilot, the
+  ContractMind contract auditor, and a verified advocate marketplace. Dual-path retrieval —
+  exact alias scroll (3,791 aliases) plus dense Qdrant search (multilingual-e5-small) — grounds
+  answers across 38,378 Bangladesh Code sections (1,384 Acts), reinforced by live precedent search
+  and 8 public tools on our own MCP server, with deterministic anti-repeal guardrails and citation
+  verification. ContractMind segments clauses, checks them against Bangladesh statutes, flags
+  missing mandatory provisions and stamp-duty issues, and produces a 0–100 risk score with
+  quote-grounded redlines and DOCX export. On the tracked 126-case benchmark it achieves a 73.8%
+  overall pass rate (93/126), 94.4% citation grounding, and 91.7% overall risk accuracy, with a
+  median contract-audit time of 35.4s (p50 on benchmark contracts; large or scanned contracts can
+  take longer depending on length, OCR, and provider latency). High-risk matters escalate to
+  Bar-Council-verified advocates under a 3-hour offer window with 3-day SLA protection and
+  multi-channel payouts. For enterprises, uploaded company playbooks are extracted into compliance
+  rules and enforced as a second pass on every team audit, with shared credit pools, member quotas,
+  shared vault, and role-based access. PII is scrubbed in the browser and again server-side before
+  any LLM call, payments run through the SSLCommerz gateway (bKash, Nagad, cards), and the backend
+  suite passes 198 tests in CI.
 - **Primary team language:** English + Bangla (bilingual UI; Bangla-first legal retrieval)
 
 **Team (Team Outliers):** Mahmudul Hasan Tasin (Lead, AI/ML & Backend) · SM Sayem Hossain (UX)
@@ -60,14 +81,20 @@
 
 - **User:** Bangladeshi freelancers, MSMEs/SMEs and corporate HR/procurement teams who sign
   contracts they cannot afford to have lawyers review; and advocates drowning in manual research.
-- **Problem today:** (1) Predatory clauses (void non-competes §27 Contract Act 1872, unlawful
-  termination §26 Labour Act 2006, uncapped indemnities) go unchecked because consultation costs
-  ৳35,000–100,000+; (2) generic LLMs hallucinate Bangladeshi statutes; (3) diaspora workers have
-  no affordable access to verified local advocates; (4) 4M+ court backlog makes manual research slow.
+- **Problem today:** (1) 4.64M cases pending across Bangladesh's judiciary (as of 31 March 2026,
+  Parliament via The Daily Star) with manual research over 1,384 Acts; (2) predatory clauses
+  (void non-competes §27 Contract Act 1872, unlawful termination §26 Labour Act 2006, uncapped
+  indemnities, one-sided IP terms) signed unchecked because chamber review is slow and priced
+  beyond most freelancers/MSMEs; (3) generic LLMs invent statutory sections and cite repealed law
+  (e.g. Digital Security Act 2018 after its replacement by Cyber Security Act 2023) with no gazette
+  verification; (4) 8.7M Bangladeshi workers abroad (IOM Migration Snapshot 2024, UN DESA data;
+  4.9M+ in Western Asia/GCC) face wage theft with little affordable access to verified advocates.
 - **Why existing solutions fail:** Generic chatbots invent sections and cite repealed/foreign law;
   traditional chambers are slow, opaque and priced for enterprises only.
-- **Measurable outcome changed:** Contract review from days → under 2 minutes at ~1/10 cost;
-  every cited statute verified verbatim against the gazette before answering.
+- **Measurable outcome changed:** Contract audits at a median 35.4s on the tracked benchmark
+  (p50; large/scanned contracts take longer) at fractional credit cost; every cited statute
+  verified verbatim against the gazette before answering (94.4% citation grounding, 73.8%
+  overall benchmark pass on 126 tracked cases).
 
 ## 3) Solution
 
@@ -77,7 +104,8 @@ deterministic citation verification with abstention on unverified claims.
 **(2) ContractMind** — clause segmentation, 0–100 statutory risk score, clause-level redlines,
 missing mandatory-clause and stamp-duty advisories, enterprise playbook second pass.
 **(3) HITL Advocate Marketplace** — 5-factor server-side matching, 3-hour offer windows with
-rotation, certified digital seal, payout workflow. Cross-cutting: client-side PII redaction
+rotation, 3-day SLA with automatic credit refund on breach, certified digital seal, and
+multi-channel payouts (bKash, Nagad, Rocket, bank transfer). Cross-cutting: client-side PII redaction
 (browser) + backend scrubbing before any LLM call, role-based workspaces (General / Lawyer /
 Enterprise Admin / Member / Super-Admin), credit ledger with row-locked concurrency.
 
@@ -94,9 +122,9 @@ certified review seal.
 | Docs / whitepaper | https://advotech-copilot.vercel.app/docs | PASS |
 | Backend API docs | https://legal-copilot-backend-088i.onrender.com/api/docs | PASS |
 | Frontend repo | https://github.com/mahmudulhasantasin/Outliers | PASS (public) |
-| Backend repo | https://github.com/mahmudulhasantasin/legal-copilot-backend | **Make public → PASS**, or RESTRICTED + Judge Access Note below |
+| Backend repo | https://github.com/mahmudulhasantasin/legal-copilot-backend | PASS (public, verified 2026-12-14) |
 | MCP server | https://bd-legal-mcp-server-z1ea.onrender.com/mcp | PASS |
-| YouTube demo (3–5 min, Unlisted/Public) | **TODO — paste URL; must be non-Private with thumbnail** | FAIL blocks ranking if Private |
+| YouTube demo (Public) | https://youtu.be/T4wyDfv2hTo | PASS (Public, published 2026-12-14; Private would FAIL/block) |
 
 **Judge Access Note (draft — paste in dashboard; add private values there ONLY):**
 "Demo profiles are one-click from the sign-in modal ('Instant Access for Judge') while the
@@ -107,12 +135,15 @@ credentials are in this note's private companion message. <If an access code is 
 instead open `https://advotech-copilot.vercel.app/?demo_code=<CODE>`.>
 **Super-admin is credential-only** (never one-click): sign in at the modal with
 `superadmin@contractmind.ai` and the password provided in the private companion message.
-Backend repo: <public link>."
+Backend repo: https://github.com/mahmudulhasantasin/legal-copilot-backend."
 
 ## 5) Data & AI Provenance
 
 - **Legal corpus:** Official Bangladesh Code / Ministry of Law gazette archive (bdlaws.minlaw.gov.bd)
-  — 38,378 sections across 1,384 Acts, scraped/indexed by the team; Qdrant Cloud collection
+  — PRIMARY base: Hugging Face `Ashik2380/bdlaws` (43,071 rows / 1,469 acts, creator-scraped from the
+  gazette portal), PLUS team supplement scraping (`scripts/scrape_bdlaws_act.py`,
+  `scripts/update_laws_batch.py`) for missing/new Acts, cleaned into the live corpus of
+  38,378 sections across 1,384 Acts (3,791 aliases); Qdrant Cloud collection
   `bd_laws_e5_small` (multilingual-e5-small, 384d). Live precedent/gazette via MCP tools + Tavily search.
 - **Models:** Google Gemini (3-tier flash waterfall) → OpenRouter → Groq (Qwen) → ZAI GLM last-resort,
   with automatic fallback; embeddings via Qdrant cloud inference (multilingual-e5-small).
@@ -127,8 +158,8 @@ Backend repo: <public link>."
 
 ## 6) Tooling + IDE + Memory/Context Disclosure
 
-- **IDEs / assistants:** OpenCode, ZCode, VS Code (this repo); Next.js 16 / React 19 / TypeScript,
-  FastAPI (Python), Qdrant, Supabase Postgres.
+- **IDEs / assistants:** Google Antigravity (primary agentic IDE), OpenCode (secondary), ZCode,
+  VS Code; Next.js 16 / React 19 / TypeScript, FastAPI (Python), Qdrant, Supabase Postgres.
 - **Memory/context files:** `frontend/AGENTS.md` (agent rules), `.context-engine/PROJECT_CONTEXT.md`
   + `project_map.md` (frontend), root `PROJECT_CONTEXT.md`, backend `AGENTS.md`.
 
@@ -152,3 +183,28 @@ Backend repo: <public link>."
 | 4 | Benchmark/eval prompt sets (`backend/scripts/benchmark`) | 126-case gold suite: RAG, contract, injection, OCR | Team-only |
 
 *Note: PII redaction is deterministic code (regex), not an LLM prompt — disclosed in §5.*
+
+## 9) Code Reference Index (verified 2026-12-14 — no secrets in this file)
+
+| Submission claim | Code / evidence reference | Commit / report |
+|---|---|---|
+| Corpus 38,378 sections / 1,384 Acts / 3,791 aliases | backend `README.md` §1; `act_aliases.json` (3,791 keys); `data/laws/`; `scripts/reingest_small.py`; Qdrant `bd_laws_e5_small` | backend `c592351` |
+| Benchmark 93/126 = 73.8%, 94.4% grounding, 90.4% Hit@K, contract p50 35.4s | `scripts/benchmark/reports/latest_summary.md` (full run 2026-12-11) | backend `c592351` |
+| Backend tests 198 passed | `tests/` (181 functions + 19 parametrized), `.github/workflows/ci.yml` | backend `c592351` |
+| LLM waterfall Gemini 3-tier → OpenRouter → Groq → ZAI | `app/services/llm_provider.py` (`CustomFallbackLLM`), `app/config.py` (model envs) | backend `c592351` |
+| Embeddings e5-small via Qdrant inference | `app/config.py` (`EMBED_MODEL`), `app/services/vector_store.py` | backend `c592351` |
+| Voice STT/TTS | `app/services/voice.py` (Gemini STT primary, Groq Whisper fallback, Edge TTS) | backend `c592351` |
+| MCP 8 public tools + 3 gated | `app/services/mcp_server.py` (`@mcp.tool` definitions; `ENABLE_MCP_INTERNAL_TOOLS` gate), deployed `bd-legal-mcp-server-z1ea.onrender.com/mcp` | backend `c592351` |
+| QA graph classify→retrieve→generate | `app/agents/qa_graph.py` (compiled `StateGraph`, conditional edges) | backend `c592351` |
+| ContractMind pipeline + quote grounding | `app/agents/contract_graph.py` (`analyze_contract_risk_async`), `app/agents/nodes.py`, `app/services/clause_segmenter.py`, `app/services/redline_generator.py` | backend `c592351` |
+| Ingestion gates + OCR | `app/services/ingestion.py` (`_is_digital_text_trustworthy`, Chrome Lens) | backend `c592351` |
+| HITL ranking / 3h offers / 3-day SLA / payouts | `app/services/lawyer_assignment.py`, `app/services/cron.py` (15min/1h jobs), `app/api/lawyer.py` | backend `c592351` |
+| Payments SSLCommerz + ledger | `app/api/payments.py`, `app/services/sslcommerz.py` (`verify_ipn_signature`, `validate_order`), `app/services/payment_fulfillment.py`, `app/core/pricing.py` | backend `c592351` |
+| Enterprise playbooks | `app/services/playbook_parser.py`, `app/api/company.py` | backend `c592351` |
+| Auth/security (JWT tv, OTP lockout, rate limits, upload caps) | `app/core/security.py`, `app/api/auth.py`, `app/core/rate_limit.py`, `app/core/uploads.py`, `app/models/audit.py` (AuditLog), `app/services/metrics.py` (MetricEvent) | backend `c592351` |
+| Demo accounts (seed names only — NO passwords here) | `app/services/demo_seed.py`, `app/api/auth.py` (`demo_login`, admin never issued), env names in `app/config.py` | backend `c592351` |
+| Frontend Next.js 16 / Recharts / charts | `frontend/package.json` (`next ^16.4.6`, `recharts ^3.11.3`), `frontend/src/components/admin/charts.tsx` (TrendBarChart/DonutChart/HairlineMeter) | frontend `2e86a8d` |
+| Frontend /docs whitepaper + landing stats 94.4% / 38,378 / 35.4s | `frontend/src/app/docs/`, `frontend/src/app/page.tsx` | frontend `2e86a8d` |
+| Live links verified 2026-12-14 | `advotech-copilot.vercel.app` (+`/docs`), `legal-copilot-backend-088i.onrender.com` (`/health`, `/api/docs`, `/docs`) — all HTTP 200 without login; video `youtu.be/T4wyDfv2hTo` Public (oEmbed verified) | live 2026-12-14 |
+
+*Last updated: 2026-12-14 — video published (Public), demo credentials live-verified (values in Render env + dashboard only), problem context figures replaced with sourced figures (Daily Star/Parliament 4.64M pending cases as of 31 Mar 2026; IOM Migration Snapshot 2024 / UN DESA 8.7M abroad).*
