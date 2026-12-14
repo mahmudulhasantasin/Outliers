@@ -367,7 +367,7 @@ const INITIAL_DOCS_DATA = {
       badge: "Member",
       country: "BD",
       attendance: "Physical (In-person)",
-      email: "nahidasarker5@gmail.com",
+      email: "",
       avatar: "/team/nahida.jpg",
       objPos: "center top",
       expertise: "Legal Research, Contract Law, Statutory & Regulatory Compliance",
