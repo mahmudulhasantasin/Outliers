@@ -238,7 +238,7 @@ Outliers/ (Repository Root)
     │   ├── fonts/                           # Local TTF fonts (TiroBangla)
     │   └── team/                            # Team member portraits (webp)
     └── src/
-        ├── app/                             # Next.js App Router (39 routes)
+        ├── app/                             # Next.js App Router (40 routes)
         │   ├── layout.tsx                   # Global HTML root layout & providers
         │   ├── globals.css                  # Tailwind v4, custom theme tokens & print CSS
         │   ├── page.tsx                     # Landing page & full Auth modal suite

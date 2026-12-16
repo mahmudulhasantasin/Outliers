@@ -1255,7 +1255,7 @@ function getNodeBullets(node: ArchitectureNode): string[] {
     chat_ui: ["Client Sovereign PII", "Live SSE Token Stream", "Zero Raw Transit"],
     chat_gateway: ["Token Version Auth Guard", "Atomic Credit Ledger", "BOLA Security Layer"],
     chat_router: ["Intent Classification", "StateGraph Machine", "Art. 33 Safeguards"],
-    chat_retriever: ["3,791 Act Aliases", "Qdrant Hybrid Vectors", "Cosine Filter >= 0.78"],
+    chat_retriever: ["3,791 Act Aliases", "Qdrant Hybrid Vectors", "Cosine Filter >= 0.36"],
     chat_generator: ["Gemini 3-tier waterfall", "Grounded Reasoning", "Context-Only Synthesis"],
     chat_verifier: ["Official Gazette Check", "BDlaws Authentic URLs", "Zero Hallucination"],
 

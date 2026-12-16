@@ -18,8 +18,10 @@ generate_thumbnail.js
 *.log
 
 # ==========================================
-# OS Specific
+# OS Specific & Python Caches
 # ==========================================
 .DS_Store
 Thumbs.db
 Desktop.ini
+__pycache__/
+*.py[cod]

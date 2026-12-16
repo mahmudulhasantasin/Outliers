@@ -324,14 +324,19 @@ export default function MarkdownViewer({
         }
       }
 
-      // Link: [text](url)
+      // Link: [text](url) — restrict to safe protocols only
       if (part.startsWith("[") && part.includes("](") && part.endsWith(")")) {
         const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
         if (match) {
+          const rawHref = match[2].trim();
+          const isSafeHref = /^(https?:\/\/|mailto:|\/|#)/i.test(rawHref);
+          if (!isSafeHref) {
+            return <span key={idx}>{match[1]}</span>;
+          }
           return (
             <a
               key={idx}
-              href={match[2]}
+              href={rawHref}
               target="_blank"
               rel="noopener noreferrer"
               className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2 hover:opacity-80 inline-flex items-center gap-0.5"

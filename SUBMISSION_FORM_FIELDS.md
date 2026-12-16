@@ -9,7 +9,7 @@
 > **Canonical numbers (use everywhere, nowhere else):**
 > 38,378 sections · 1,384 Acts · 3,791 aliases · benchmark 126 cases / 73.8% pass /
 > Act Hit@K 90.4% / MRR 0.8418 / citation grounding 94.4% / prompt-injection defense 100% /
-> contract p50 35.4s (overall p50 10.4s, p95 75.1s) · backend tests 198 ·
+> contract p50 35.4s (overall p50 10.4s, p95 75.1s) · backend tests 202 ·
 > LLM chain: Gemini 3-tier → OpenRouter (Muse Spark) → Groq Qwen 3.8 → ZAI GLM-4.5 (last resort) ·
 > MCP: 8 public tools, MCP SDK 1.30, Streamable HTTP.
 
@@ -218,7 +218,7 @@ We engineered an automated legal evaluation benchmark suite (implemented in scri
 4. Hallucination, Boundary & Security Suite:
 • Prompt-injection defense 100% · Citation grounded 94.4% · Abstention rate 66.7% · Overall safety 88.9%
 
-Methodology: deterministic evaluators (Hit@K/MRR, keyword/act matching, OCR character-error-rate, statutory-status accuracy) with per-case thresholds — no LLM-as-judge or RAGAS claims. Every failure is retained in the tracked report with diagnostic reasons (missed keywords, threshold failures, risk-band mismatches) and used as regression cases for prompt/retriever iteration. The backend unit/integration suite (198 tests, incl. security regressions) runs separately in CI.
+Methodology: deterministic evaluators (Hit@K/MRR, keyword/act matching, OCR character-error-rate, statutory-status accuracy) with per-case thresholds — no LLM-as-judge or RAGAS claims. Every failure is retained in the tracked report with diagnostic reasons (missed keywords, threshold failures, risk-band mismatches) and used as regression cases for prompt/retriever iteration. The backend unit/integration suite (202 tests, incl. security regressions) runs separately in CI.
 ```
 
 ## 10. Guardrails, Safety & Privacy [+6/6]
@@ -364,7 +364,7 @@ Our primary build methodology was vibe coding: agentic IDEs (Antigravity, OpenCo
 
 2. Persistent Context Memory (.context-engine/ + .agents/skills/): PROJECT_CONTEXT.md and project_map.md act as the memory bank — updated whenever architecture, module boundaries, or APIs change, and intentionally kept free of secrets. Specialist skills live in .agents/skills/ (e.g. incremental-context workflow for feature work, debugging, and refactors).
 
-3. Review Gates: No change ships on an agent's say-so. Frontend CI runs ESLint + strict TypeScript + PII-masker tests + production build on every push; backend CI runs the 198-test pytest suite (198 cases = 181 test functions + 19 parametrized expansions, verified by counting `tests/`); AI behaviour changes are gated on the tracked 126-case benchmark report before merging.
+3. Review Gates: No change ships on an agent's say-so. Frontend CI runs ESLint + strict TypeScript + PII-masker tests + production build on every push; backend CI runs the 202-test pytest suite (verified via `pytest --collect-only -q`); AI behaviour changes are gated on the tracked 126-case benchmark report before merging.
 ```
 
 ## 19. Data Lifecycle & Engineering (CORRECTED 2026-12-13 — verified against both repos)

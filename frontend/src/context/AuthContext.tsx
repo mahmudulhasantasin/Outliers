@@ -991,7 +991,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const demoSession = localStorage.getItem("app_auth_v2");
 
-    if (demoSession) {
+    if (demoSession && !getToken()) {
 
       try {
 
@@ -1023,7 +1023,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (typeof window !== "undefined") {
 
-      localStorage.clear();
+      clearAuth();
 
       localStorage.setItem("cm_role", String(u.role).toUpperCase());
 
@@ -1119,7 +1119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (typeof window !== "undefined") {
 
-      localStorage.clear();
+      clearAuth();
 
     }
 
@@ -1370,12 +1370,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
 
     clearAuth();
-
-    if (typeof window !== "undefined") {
-
-      localStorage.clear();
-
-    }
 
     setIsAuthenticated(false);
 

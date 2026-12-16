@@ -104,7 +104,7 @@ const INITIAL_DOCS_DATA = {
           tag: "ENGINE 2: AUTONOMOUS AUDIT",
           tagColor: "orange",
           title: "ContractMind (Sub-Minute Contract Risk Audit)",
-          desc: "Upload any PDF agreement. In under 1 minute (benchmarked at ~28s), obtain an executive risk grade (0–100), statutory violation warnings, and copy-ready redlines.",
+          desc: "Upload any PDF agreement. In under 1 minute (35.4s p50 on benchmark), obtain an executive risk grade (0–100), statutory violation warnings, and copy-ready redlines.",
           highlights: [
             "Unfair penalty (§ 74) & void non-compete (§ 27) auto-detection",
             "Client-side sovereign PII redaction before cloud transmission",
@@ -215,12 +215,12 @@ const INITIAL_DOCS_DATA = {
     traction: {
       headline: "Empirical benchmarks on gold-standard statutory datasets — zero vanity metrics",
       metrics: [
-        { label: "Contract Provision Recall", value: "100%", sub: "33 of 33 test provisions identified without omission", score: 100 },
-        { label: "Contract Audit Accuracy", value: "91.7%", sub: "33/36 precision on multi-clause risk scoring", score: 92 },
+        { label: "Contract Audit Pass Rate", value: "77.8%", sub: "28/36 passed · 91.7% overall risk accuracy (33/36)", score: 78 },
+        { label: "Citation Grounding", value: "94.4%", sub: "Verified statutory citations on 126-case benchmark", score: 94 },
         { label: "RAG Act Hit@K", value: "90.4%", sub: "Top-K statutory retrieval accuracy (126-case benchmark, 2026-12-11)", score: 90 },
         { label: "Prompt-Injection Defense", value: "100%", sub: "prompt-injection attacks blocked on the 126-case benchmark", score: 100 },
         { label: "Golden Benchmark Suite", value: "73.8%", sub: "93/126 gold cases passed (tracked report, 2026-12-11)", score: 74 },
-        { label: "Average E2E Latency", value: "< 2.8s", sub: "Bilingual legal chat response generation", score: 95 },
+        { label: "Median E2E Latency", value: "10.4s p50", sub: "Overall p50 across 126-case benchmark (contract p50: 35.4s)", score: 95 },
       ],
     },
 
@@ -510,7 +510,7 @@ const INITIAL_DOCS_DATA = {
 
     feature_matrix: [
       // --- LIVE PRODUCTION CORE ---
-      { name: "Sub-Minute AI Contract Audit (PDF)", status: "LIVE", tier: "Core", note: "Clause-by-clause risk scoring in under 1 minute (benchmarked at ~28s for 15-page contracts), 100% recall across lease/employment contracts, executive health score (0-100) & redline diffs" },
+      { name: "Sub-Minute AI Contract Audit (PDF)", status: "LIVE", tier: "Core", note: "Clause-by-clause risk scoring in under 1 minute (35.4s p50 on benchmark), 77.8% pass / 91.7% risk accuracy, executive health score (0-100) & redline diffs" },
       { name: "Bilingual Grounded Legal Chat", status: "LIVE", tier: "Core", note: "1,384 Bangladesh Acts (38,378 sections), MRR 0.8418, answers in Bengali, Banglish & English with hyperlinked gazette citations" },
       { name: "Enterprise Workspaces & Vaults", status: "LIVE", tier: "Enterprise", note: "Departmental encrypted legal repositories, corporate credit pooling, team seat provisioning (Admin/Reviewer/Viewer) (/enterprise/admin)" },
       { name: "Super Admin Platform Governance", status: "LIVE", tier: "Platform", note: "Real-time metrics, RJSC corporate verification, Bar Council advocate approvals, and tamper-evident cryptographic audit logs (/admin)" },
@@ -560,7 +560,7 @@ const INITIAL_DOCS_DATA = {
       },
       {
         layer: "Database & Storage",
-        items: "Supabase PostgreSQL with pgvector, Row-Level Security, Encrypted File Vaults",
+        items: "Supabase PostgreSQL, App-Level RBAC, Supabase Storage Signed URLs",
         desc: "Relational user records, audit memos, credit transaction ledgers, and telemetry.",
       },
       {
@@ -586,16 +586,16 @@ const INITIAL_DOCS_DATA = {
         method: "POST",
         path: "/api/auth/register/email + /verify-otp",
         auth: "Public",
-        desc: "Sends a 6-digit SMS verification code to a valid Bangladesh mobile number (+8801XXXXXXXXX).",
-        payload: '{ "phone": "+8801700000000" }',
+        desc: "Registers with email/password and sends a 6-digit email OTP with brute-force lockout protection.",
+        payload: '{ "email": "founder@company.bd", "password": "••••••••", "confirm_password": "••••••••", "full_name": "Tariqul Islam" }',
       },
       {
         group: "Auth",
         method: "POST",
         path: "/api/auth/verify-otp",
         auth: "Public",
-        desc: "Verifies the SMS code and returns an HTTP-only JWT access token with token_version validation.",
-        payload: '{ "phone": "+8801700000000", "otp": "123456" }',
+        desc: "Verifies the 6-digit email OTP and returns a JWT access token with token_version validation.",
+        payload: '{ "email": "founder@company.bd", "otp_code": "123456" }',
       },
       {
         group: "Auth",
@@ -626,7 +626,7 @@ const INITIAL_DOCS_DATA = {
         method: "POST",
         path: "/api/contracts/upload",
         auth: "Bearer JWT",
-        desc: "Accepts multipart/form-data PDF, executes sub-minute risk analysis (benchmarked at ~28s), and returns structured clause findings with redlines.",
+        desc: "Accepts multipart/form-data PDF, executes sub-minute risk analysis (35.4s p50 on benchmark), and returns structured clause findings with redlines.",
         payload: "FormData: { file: document.pdf, contractType: 'employment' }",
       },
       {
@@ -815,7 +815,7 @@ const INITIAL_DOCS_DATA = {
     ai_layer: {
       headline: "Multi-Agent LangGraph Orchestration & Hallucination Elimination",
       points: [
-        "Hybrid 2-Path Retrieval Engine: Path A executes an exact lookup in the 3,791-alias index. Path B performs cosine similarity search over Qdrant vectors with an adaptive threshold (0.78 cutoff).",
+        "Hybrid 2-Path Retrieval Engine: Path A executes an exact lookup in the 3,791-alias index. Path B performs cosine similarity search over Qdrant vectors with an adaptive threshold (0.36 cutoff).",
         "LangGraph State Machine: Controls the lifecycle of each request across 5 states: QueryClassifier → StatutoryRetriever → ConstraintValidator → Generator → CitationChecker.",
         "Deterministic Guardrail Interceptor: Custom post-generation filter regex parses statutory citations in the response. If a cited section cannot be matched against the official gazette database, the generation is blocked and re-prompted.",
         "Explainable Citation Grounding: Every affirmative statement in the response includes a hard-linked hyper-reference to the specific section, amendment year, and bdlaws gazette URL.",
@@ -828,7 +828,7 @@ const INITIAL_DOCS_DATA = {
           badge: "LAYER 01",
           icon: "search",
           title: "Hybrid 2-Path Retrieval Engine",
-          desc: "Path A executes an exact lookup in the 3,791-alias index. Path B performs cosine similarity search over Qdrant vectors with an adaptive threshold (0.78 cutoff).",
+          desc: "Path A executes an exact lookup in the 3,791-alias index. Path B performs cosine similarity search over Qdrant vectors with an adaptive threshold (0.36 cutoff).",
         },
         {
           num: "02",
@@ -956,7 +956,7 @@ const INITIAL_DOCS_DATA = {
           category: "Cryptographic Integrity",
           icon: "fingerprint",
           title: "Sovereign Cryptographic Signatures",
-          desc: "HMAC-SHA256 verification for SSLCommerz transaction callbacks before credit ledger updates.",
+          desc: "MD5 verify_sign signature + Order Validation API verification for SSLCommerz callbacks before credit ledger updates.",
           extra: null,
         },
       ],
@@ -965,7 +965,7 @@ const INITIAL_DOCS_DATA = {
     analytics: {
       headline: "Live Operational KPIs & Evaluation Telemetry",
       kpis: [
-        { label: "Audit Accuracy", value: "91.7%", sub: "33/36 benchmark provisions matched" },
+        { label: "Contract Risk Accuracy", value: "91.7%", sub: "33/36 risk accuracy · 77.8% (28/36) full pass" },
         { label: "Act Hit@K", value: "90.4%", sub: "Top-K statutory retrieval accuracy" },
         { label: "Prompt-Injection Defense", value: "100%", sub: "deterministic guard intercepts (126-case benchmark)" },
         { label: "RAG MRR", value: "0.8418", sub: "Mean Reciprocal Rank accuracy" },
@@ -982,7 +982,7 @@ const INITIAL_DOCS_DATA = {
     },
 
     changelog: [
-      { v: "v1.0.0", date: "2026-11-20", changes: "Official Submission Release: Production-ready legal AI copilot, contract audit engine, security hardening (OWASP standards, rate limiting, 198/198 backend tests passing), and full statutory grounding." },
+      { v: "v1.0.0", date: "2026-11-20", changes: "Official Submission Release: Production-ready legal AI copilot, contract audit engine, security hardening (OWASP standards, rate limiting, 202/202 backend tests passing), and full statutory grounding." },
       { v: "v1.0.0-rc2", date: "2026-11-15", changes: "Interactive /docs release: YC pitch deck, deep technical whitepaper, real team directory, rendered SVG architecture, and admin access control." },
       { v: "v1.0.0-rc1", date: "2026-11-10", changes: "Initial architecture milestone: Advotech Copilot, ContractMind PDF audit, dual-path statutory retriever, and SSLCommerz billing." },
     ],
@@ -2187,8 +2187,11 @@ export default function DocsSystem() {
 
   // --- Access Control State (3-State Model matching backend) ---
   const [visibility, setVisibility] = useState<"ON" | "OFF" | "SCHEDULED">("ON");
+  const [serverAccessible, setServerAccessible] = useState<boolean | null>(null);
   const [scheduleStart, setScheduleStart] = useState(ACCESS_CONFIG.defaultStart);
   const [scheduleEnd, setScheduleEnd] = useState(ACCESS_CONFIG.defaultEnd);
+  const [scheduleStartIso, setScheduleStartIso] = useState<string | null>(null);
+  const [scheduleEndIso, setScheduleEndIso] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<"LIVE_DB" | "STANDALONE">("STANDALONE");
 
   // --- Admin mode: real authenticated ADMIN session only ---
@@ -2231,8 +2234,15 @@ export default function DocsSystem() {
       .then((data) => {
         if (data && data.visibility) {
           setVisibility(data.visibility);
-          if (data.schedule_start) setScheduleStart(data.schedule_start.slice(0, 16));
-          if (data.schedule_end) setScheduleEnd(data.schedule_end.slice(0, 16));
+          if (typeof data.accessible === "boolean") setServerAccessible(data.accessible);
+          if (data.schedule_start) {
+            setScheduleStartIso(data.schedule_start);
+            setScheduleStart(data.schedule_start.slice(0, 16));
+          }
+          if (data.schedule_end) {
+            setScheduleEndIso(data.schedule_end);
+            setScheduleEnd(data.schedule_end.slice(0, 16));
+          }
         }
       })
       .catch(() => {
@@ -2339,26 +2349,32 @@ export default function DocsSystem() {
   // --- Evaluate Public Reachability ---
   const isAccessibleNow = useMemo(() => {
     if (isAdminMode) return true;
-    if (visibility === "ON") return true;
+    if (visibility === "ON") return serverAccessible !== false;
     if (visibility === "OFF") return false;
-    // SCHEDULED
+    if (serverAccessible !== null) return serverAccessible;
+    // SCHEDULED fallback
     const now = new Date();
-    const start = new Date(scheduleStart);
-    const end = new Date(scheduleEnd);
+    const start = new Date(scheduleStartIso || scheduleStart);
+    const end = new Date(scheduleEndIso || scheduleEnd);
     return now >= start && now <= end;
-  }, [isAdminMode, visibility, scheduleStart, scheduleEnd]);
+  }, [isAdminMode, visibility, serverAccessible, scheduleStartIso, scheduleEndIso, scheduleStart, scheduleEnd]);
 
   // --- Update Visibility on Backend & Local (ADMIN session token required) ---
   const updateVisibilitySetting = (newVis: "ON" | "OFF" | "SCHEDULED") => {
     setVisibility(newVis);
+    setServerAccessible(newVis === "ON" ? true : newVis === "OFF" ? false : null);
     const token = getToken();
+    const sIso = scheduleStart ? new Date(scheduleStart).toISOString() : undefined;
+    const eIso = scheduleEnd ? new Date(scheduleEnd).toISOString() : undefined;
+    setScheduleStartIso(sIso || null);
+    setScheduleEndIso(eIso || null);
     fetch(`${ACCESS_CONFIG.apiBase}/api/docs/config`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({
         visibility: newVis,
-        schedule_start: scheduleStart,
-        schedule_end: scheduleEnd,
+        schedule_start: sIso,
+        schedule_end: eIso,
       }),
     }).catch(() => {});
   };
@@ -2920,19 +2936,19 @@ export default function DocsSystem() {
                   <span className="tl-sub">Official bdlaws.minlaw gazettes</span>
                 </div>
                 <div className="telemetry-cell">
-                  <span className="tl-label">Audit Accuracy</span>
+                  <span className="tl-label">Citation Grounding</span>
                   <span className="tl-num">{d.stats.accuracy_rate}</span>
-                  <span className="tl-sub">33/36 gold standard test recall</span>
+                  <span className="tl-sub">Verified citations (126-case suite)</span>
                 </div>
                 <div className="telemetry-cell">
                   <span className="tl-label">Turnaround SLA</span>
                   <span className="tl-num">{d.stats.avg_turnaround}</span>
-                  <span className="tl-sub">15-page complex PDF agreement</span>
+                  <span className="tl-sub">Median contract audit p50</span>
                 </div>
                 <div className="telemetry-cell">
                   <span className="tl-label">Benchmark Pass Rate</span>
                   <span className="tl-num">{d.stats.benchmark_pass}</span>
-                  <span className="tl-sub">59 of 73 gold cases passing</span>
+                  <span className="tl-sub">93 of 126 gold cases passing</span>
                 </div>
               </div>
             </div>
@@ -3931,7 +3947,7 @@ export default function DocsSystem() {
                 </a>
               </div>
               <p style={{ fontSize: "0.95rem", color: "var(--text-body)", lineHeight: 1.6, margin: "0 0 1rem 0" }}>
-                All source modifications, vector retrieval optimizations, and statutory embeddings are managed under strict peer reviews, signed CI/CD commits, and automated security regression test suites (198 backend tests, 73.8% gold benchmark pass rate).
+                All source modifications, vector retrieval optimizations, and statutory embeddings are managed under strict peer reviews, signed CI/CD commits, and automated security regression test suites (202 backend tests, 73.8% gold benchmark pass rate).
               </p>
               <div style={{ fontFamily: "monospace", fontSize: "0.82rem", background: "var(--bg-main)", padding: "0.75rem", borderRadius: "6px", color: "var(--text-dark)" }}>
                 {d.tech.contributors.branches}

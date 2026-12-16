@@ -79,7 +79,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
     "design_pattern": "Stateful Autonomous Router + Guarded Context Synthesis",
     "endpoint": "POST /api/chat/query · SSE /api/chat/query-stream",
     "metrics": {
-      "latency": "1.2s - 2.8s",
+      "latency": "9.3s p50 (RAG benchmark)",
       "corpus_size": "38,378 Codified Sections (1,384 Acts)",
       "primary_model": "Gemini 3-tier waterfall (3.5 Flash Lite, 3 Flash Preview, 3.1 Flash Lite)",
       "fallback_model": "OpenRouter (Muse Spark), Groq Qwen 3.8, ZAI GLM-4.5 (last resort)",
@@ -153,7 +153,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "service_module": "app/agents/qa_graph.py: classify_query_node",
         "inputs": [
           "Raw User Query",
-          "Rolling Chat History (Last 5 Turns)"
+          "Rolling Chat History (Last 6 Turns)"
         ],
         "outputs": [
           "Route Classification (ANSWERABLE | CLARIFY | OUT_OF_SCOPE | INSUFFICIENT_EVIDENCE)",
@@ -183,7 +183,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
           "Official Gazette Metadata",
           "Case-law Precedents"
         ],
-        "description": "Path A executes exact dictionary match on 1,384 Bangladesh Acts and sections. Path B runs dense cosine similarity across 38,378 vector chunks (threshold 0.78). Conditionally calls FastMCP if case-law is required.",
+        "description": "Path A executes exact dictionary match on 1,384 Bangladesh Acts and sections. Path B runs dense cosine similarity across 38,378 vector chunks (threshold 0.36, 0.42 unfiltered fallback). Conditionally calls FastMCP if case-law is required.",
         "communication": [
           "Qdrant Cloud",
           "MCP Precedent Server",
@@ -331,7 +331,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "component_id": "chat_retriever",
         "component_name": "hybrid_retriever & vector_store",
         "service_module": "app/services/retriever.py & app/services/query_analyzer.py",
-        "operation": "Scans 3,791 Act Aliases for exact matches; queries Qdrant with e5-small embeddings (cosine threshold 0.78).",
+        "operation": "Scans 3,791 Act Aliases for exact matches; queries Qdrant with e5-small embeddings (cosine threshold 0.36).",
         "input_data": "Analyzed query, recognized statutory aliases, section numbers.",
         "output_data": "Ranked array of authentic statutory chunks with act_norm and section_norm metadata.",
         "validation_check": "Non-existent provision guard injected if cited section does not exist in official gazettes.",
@@ -377,13 +377,13 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
     "design_pattern": "Multi-Stage Map-Reduce Pipeline with Verbatim Quote Grounding",
     "endpoint": "POST /api/contracts/upload · GET /api/contracts/{id}",
     "metrics": {
-      "latency": "18s - 32s (15-page agreement)",
+      "latency": "35.4s p50 (contract benchmark)",
       "corpus_size": "100% Verbatim Clause Coverage (AST)",
       "primary_model": "Gemini 3-tier waterfall (Map-Reduce Batching)",
       "fallback_model": "OpenRouter, Groq Qwen 3.8, ZAI GLM-4.5 fallback",
       "stages_count": 7,
-      "accuracy_score": "91.7% Gold-Standard Contract Benchmark",
-      "supported_formats": "PDF, DOCX, TXT (up to 100K chars)",
+      "accuracy_score": "77.8% Pass / 91.7% Risk Acc (126-case suite)",
+      "supported_formats": "PDF, DOCX, PNG/JPG, TXT (up to 35,000 chars / 20MB)",
       "verification_method": "Verbatim Quote Grounding + bdlaws / MCP"
     },
     "layers": [
@@ -542,7 +542,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "id": "contract_redline",
         "label": "Redline Generator & PDF Memo",
         "layer": "07. Redline Report",
-        "tech": "ReportLab PDF Engine, Redline Synthesizer",
+        "tech": "python-docx Redline Engine, Print PDF Export",
         "role": "Generates fair replacement clauses, Health Score (0-100) and signed Memo",
         "status": "LIVE",
         "service_module": "app/services/redline_generator.py & app/models/memo.py",
@@ -554,7 +554,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "outputs": [
           "ContractMemo PostgreSQL Record",
           "Executive Health Score",
-          "Tamper-Proof Audit PDF"
+          "Annotated DOCX Redlines & Print PDF"
         ],
         "description": "Generates balanced redline suggestions resolving each flagged risk. Computes overall health score and persists immutable memo for lawyer countersigning.",
         "communication": [
@@ -623,7 +623,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "component_id": "contract_ingest",
         "component_name": "Upload Handler & PII Redactor",
         "service_module": "app/core/uploads.py & app/api/contract.py",
-        "operation": "Receives multipart file stream, verifies size limit (10MB / 100K chars), extracts text via pypdf/docx, and redacts PII.",
+        "operation": "Receives multipart file stream, verifies size limit (20MB / 35K chars), extracts text via pypdf/docx/Chrome Lens OCR, and redacts PII.",
         "input_data": "Raw PDF/DOCX binary stream, JWT token, target perspective.",
         "output_data": "Sanitized contract text string, cryptographic SHA-256 hash.",
         "validation_check": "MIME type whitelist, path-traversal prevention, scrubbed-text-only LLM input.",
@@ -789,7 +789,7 @@ export const DEFAULT_ARCHITECTURE_SYSTEMS: Record<"chat" | "contract" | "lawyer"
         "id": "lawyer_queue",
         "label": "3-Hour Timed SLA Dispatcher",
         "layer": "03. Timed SLA Queue",
-        "tech": "Asyncio Background Task, SendGrid Email / SMS",
+        "tech": "APScheduler Cron, Gmail API / SMTP Email",
         "role": "Dispatches offer to top candidate with 3-hour expiry cascade",
         "status": "LIVE",
         "service_module": "app/services/lawyer_assignment.py: assign_next_offer",

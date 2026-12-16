@@ -238,7 +238,7 @@ export default function CommandPalette() {
               const isActive = idx === activeIndex;
               return (
                 <button
-                  key={item.href}
+                  key={`${item.href}-${item.labelEn}`}
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => navigate(item.href)}

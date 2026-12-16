@@ -129,7 +129,8 @@ async function executeRequest(
     !path.includes("/api/auth/register") &&
     !path.includes("/api/auth/demo-login")
   ) {
-    const isLocalDemo = typeof window !== "undefined" && Boolean(localStorage.getItem("app_auth_v2"));
+    const hasToken = typeof window !== "undefined" && Boolean(getToken());
+    const isLocalDemo = typeof window !== "undefined" && Boolean(localStorage.getItem("app_auth_v2")) && !hasToken;
     if (!isLocalDemo) {
       clearAuth();
       throw new ApiError(401, "Session expired or unauthorized. Please log in.");
@@ -301,8 +302,9 @@ function uploadWithProgress<T>(
     xhr.onload = () => {
       cleanup();
       if (xhr.status === 401) {
+        const hasToken = typeof window !== "undefined" && Boolean(getToken());
         const isLocalDemo =
-          typeof window !== "undefined" && Boolean(localStorage.getItem("app_auth_v2"));
+          typeof window !== "undefined" && Boolean(localStorage.getItem("app_auth_v2")) && !hasToken;
         if (!isLocalDemo) {
           clearAuth();
           reject(new ApiError(401, "Session expired or unauthorized. Please log in."));
