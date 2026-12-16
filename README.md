@@ -317,10 +317,10 @@ Built with passion for the **International AI Builders Congress 2026**:
 
 | Name | Role | Primary Expertise |
 |---|---|---|
-| **Mahmudul Hasan Tasin** | Team Lead • AI/ML & Backend Lead | AI Pipelines, LangGraph, Vector RAG, FastAPI |
-| **SM Sayem Hossain** | Product & UX Designer | Design Systems, Human-Centered Interaction, UI Shaders |
-| **Mohammad Shuaib** | Full-Stack Developer | Next.js 16, App Router, TypeScript, Responsive Interfaces |
-| **Mohammad Sajjad** | Product Strategist & Compliance Advisor | Product Strategy, Global Regulatory Compliance |
+| **Mahmudul Hasan Tasin** | Team Lead • AI/ML Engineer • Backend Lead | AI Pipelines, LangGraph, Vector RAG, FastAPI |
+| **SM Sayem Hossain** | Product/UX Designer • Full-Stack Developer | Design Systems, Human-Centered Interaction, UI Shaders, Full-Stack Development |
+| **Nahida Sarker Nipa** | Domain Expert | Legal Research, Contract Law, Statutory & Regulatory Compliance |
+| **Mohammad Sajjad** | Product Strategist & Global Compliance Advisor | Product Strategy, Global Regulatory Compliance |
 | **Md Jibon Ali** | Business Analyst | Market Feasibility, Enterprise Client Workflows |
 | **Farhana Afrin Medha** | Presentation & Communication Lead | Product Presentation, Stakeholder Communication |
 

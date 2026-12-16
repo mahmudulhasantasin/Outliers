@@ -73,8 +73,8 @@
   suite passes 198 tests in CI.
 - **Primary team language:** English + Bangla (bilingual UI; Bangla-first legal retrieval)
 
-**Team (Team Outliers):** Mahmudul Hasan Tasin (Lead, AI/ML & Backend) · SM Sayem Hossain (UX)
-· Mohammad Shuaib (Full-Stack) · Mohammad Sajjad (Product/Compliance) · Md Jibon Ali (Business Analyst)
+**Team (Team Outliers):** Mahmudul Hasan Tasin (Lead, AI/ML & Backend) · SM Sayem Hossain (UX + Full-Stack)
+· Nahida Sarker Nipa (Domain Expert) · Mohammad Sajjad (Product/Compliance) · Md Jibon Ali (Business Analyst)
 · Farhana Afrin Medha (Presentation/Communication) — 6 members (minimum 3 ✓)
 
 ## 2) Problem Statement
