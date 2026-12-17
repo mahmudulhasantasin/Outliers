@@ -1,18 +1,37 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import {
+  Literata,
+  Figtree,
+  Noto_Serif_Bengali,
+  Hind_Siliguri,
+} from "next/font/google";
 import "./../globals.css";
 
-const fraunces = Poppins({
+const literata = Literata({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-fraunces",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-literata",
   display: "swap",
 });
 
-const karla = Poppins({
+const figtree = Figtree({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-karla",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-figtree",
+  display: "swap",
+});
+
+const notoSerifBengali = Noto_Serif_Bengali({
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-serif-bengali",
+  display: "swap",
+});
+
+const hindSiliguri = Hind_Siliguri({
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-hind-siliguri",
   display: "swap",
 });
 
@@ -38,7 +57,7 @@ export default function RootLayout({
 }) {
   return (
     <div
-      className={`${fraunces.variable} ${karla.variable} bg-[#1D1D1B] text-[#a3a3a3] font-sans antialiased selection:bg-[#1f1f1f] selection:text-[#ffffff]`}
+      className={`${literata.variable} ${figtree.variable} ${notoSerifBengali.variable} ${hindSiliguri.variable} bg-[#eaede8] text-[#14231f] font-sans antialiased selection:bg-[#efd985] selection:text-[#14231f]`}
       style={{ minHeight: "100vh" }}
     >
       {children}

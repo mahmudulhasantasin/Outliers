@@ -18,10 +18,10 @@ const SYSTEM_ICON_MAP = {
 };
 
 const SYSTEM_THEME_MAP = {
-  chat: { color: "#d4d4d4", bg: "transparent", border: "transparent" },
-  contract: { color: "#d4d4d4", bg: "transparent", border: "transparent" },
-  lawyer: { color: "#d4d4d4", bg: "transparent", border: "transparent" },
-  mcp: { color: "#d4d4d4", bg: "transparent", border: "transparent" },
+  chat: { color: "#153a32", bg: "#eaede8", border: "#c8d0c8" },
+  contract: { color: "#153a32", bg: "#eaede8", border: "#c8d0c8" },
+  lawyer: { color: "#153a32", bg: "#eaede8", border: "#c8d0c8" },
+  mcp: { color: "#153a32", bg: "#eaede8", border: "#c8d0c8" },
 };
 
 interface ArchitectureExplorerProps {
@@ -212,7 +212,7 @@ export default function ArchitectureExplorer({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d4d4d4" />
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#153a32" />
               </marker>
 
               {/* Arrow Marker: Emerald Return Stream */}
@@ -225,7 +225,7 @@ export default function ArchitectureExplorer({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d4d4d4" />
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#153a32" />
               </marker>
 
               {/* Arrow Marker: Fallback/Tool Gold */}
@@ -238,19 +238,8 @@ export default function ArchitectureExplorer({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8a8a8a" />
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4c5b55" />
               </marker>
-
-              {/* Node Card Gradient */}
-              <linearGradient id="nodeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#1f2937" />
-                <stop offset="100%" stopColor="#1D1D1B" />
-              </linearGradient>
-
-              {/* Selected Node Glow */}
-              <filter id="nodeGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#d4d4d4" floodOpacity="0.25" />
-              </filter>
             </defs>
 
             {/* ── RENDER SYSTEM TOPOLOGY (readable snake grid) ── */}
@@ -272,9 +261,9 @@ export default function ArchitectureExplorer({
         .arch-master-wrapper {
           margin-top: 1.5rem;
           margin-bottom: 2.5rem;
-          border: 1px solid #2e2e2e;
-          border-radius: 12px;
-          background: #1D1D1B;
+          border: 1px solid var(--border-color);
+          border-radius: 0;
+          background: var(--bg-surface);
           box-shadow: none;
           overflow: hidden;
           font-family: inherit;
@@ -282,8 +271,8 @@ export default function ArchitectureExplorer({
 
         /* 1. Selector Bar */
         .arch-flow-selector-bar {
-          background: #1D1D1B;
-          border-bottom: 1px solid #1D1D1B;
+          background: var(--bg-surface);
+          border-bottom: 1px solid var(--border-color);
           padding: 1.25rem 1.75rem;
           display: flex;
           flex-direction: column;
@@ -296,15 +285,15 @@ export default function ArchitectureExplorer({
           flex-wrap: wrap;
         }
         .arch-selector-prefix {
-          font-size: 0.72rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.1em;
-          color: #d4d4d4;
+          color: var(--text-main);
           text-transform: uppercase;
         }
         .arch-selector-subtitle {
           font-size: 0.88rem;
-          color: #8a8a8a;
+          color: var(--text-secondary);
         }
         .arch-flow-pills {
           display: grid;
@@ -322,8 +311,8 @@ export default function ArchitectureExplorer({
           }
         }
         .arch-flow-pill {
-          background: #1D1D1B;
-          border: 1.5px solid #333333;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
           border-radius: 0;
           padding: 0.9rem 1.1rem;
           cursor: pointer;
@@ -336,20 +325,20 @@ export default function ArchitectureExplorer({
           transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .arch-flow-pill:hover {
-          border-color: #d4d4d4;
-          background: #1D1D1B;
-          transform: translateY(-1.5px);
-          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+          border-color: var(--sidebar-bg);
+          background: var(--bg-surface);
+          
+          box-shadow: none;
         }
         .arch-flow-pill.active {
-          background: #1D1D1B;
-          border-color: #d4d4d4;
-          box-shadow: 0 6px 20px rgba(255, 255, 255, 0.12), 0 2px 4px rgba(0, 0, 0, 0.4);
+          background: var(--bg-main);
+          border: 2px solid var(--sidebar-bg);
+          box-shadow: none;
         }
         .pill-icon-badge {
           width: 38px;
           height: 38px;
-          border-radius: 9px;
+          border-radius: 0;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -364,24 +353,24 @@ export default function ArchitectureExplorer({
           min-width: 0;
         }
         .pill-title {
-          font-family: var(--font-fraunces), sans-serif;
+          font-family: var(--font-heading);
           font-size: 0.96rem;
           font-weight: 700;
-          color: #ffffff;
+          color: var(--text-main);
           line-height: 1.25;
           letter-spacing: -0.01em;
           display: block;
         }
         .arch-flow-pill.active .pill-title {
-          color: #d4d4d4;
+          color: var(--text-main);
         }
         .pill-version {
-          font-size: 0.68rem;
+          font-size: 14px;
           font-family: monospace;
-          background: #1D1D1B;
+          background: var(--bg-surface);
           padding: 0.2rem 0.5rem;
-          border-radius: 5px;
-          color: #a3a3a3;
+          border-radius: 0;
+          color: var(--text-secondary);
           font-weight: 700;
           flex-shrink: 0;
           letter-spacing: 0.02em;
@@ -390,7 +379,7 @@ export default function ArchitectureExplorer({
           width: 8px;
           height: 8px;
           border-radius: 50%;
-          background: #d4d4d4;
+          background: var(--sidebar-bg);
           box-shadow: none;
           position: absolute;
           top: 9px;
@@ -411,8 +400,8 @@ export default function ArchitectureExplorer({
         /* 2. Telemetry Card */
         .arch-telemetry-card {
           padding: 1.5rem 1.75rem;
-          background: #1D1D1B;
-          border-bottom: 1px solid #1D1D1B;
+          background: var(--bg-surface);
+          border-bottom: 1px solid var(--border-color);
         }
         .arch-telemetry-header {
           display: flex;
@@ -428,69 +417,69 @@ export default function ArchitectureExplorer({
           margin-bottom: 0.5rem;
         }
         .arch-pill-tag {
-          font-size: 0.68rem;
+          font-size: 14px;
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 0.08em;
           padding: 0.2rem 0.6rem;
-          border-radius: 4px;
+          border-radius: 0;
         }
         .arch-pill-tag.brand {
-          background: rgba(255, 255, 255, 0.1);
-          color: #d4d4d4;
+          background: var(--bg-main);
+          color: var(--text-main);
         }
         .arch-pill-tag.pattern {
-          background: #1D1D1B;
-          color: #a3a3a3;
+          background: var(--bg-surface);
+          color: var(--text-secondary);
         }
         .arch-system-title {
-          font-family: var(--font-fraunces), sans-serif;
+          font-family: var(--font-heading);
           font-size: 1.4rem;
-          color: #ffffff;
+          color: var(--text-main);
           margin: 0 0 0.35rem 0;
           font-weight: 700;
         }
         .arch-system-tagline {
           font-size: 0.9rem;
-          color: #a3a3a3;
+          color: var(--text-secondary);
           margin: 0;
           max-width: 650px;
           line-height: 1.45;
         }
         .arch-endpoint-box {
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
-          border-radius: 6px;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
+          border-radius: 0;
           padding: 0.5rem 0.85rem;
           display: flex;
           align-items: center;
           gap: 0.75rem;
         }
         .arch-endpoint-label {
-          font-size: 0.68rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.08em;
-          color: #8a8a8a;
+          color: var(--text-secondary);
         }
         .arch-endpoint-code {
           font-family: monospace;
-          font-size: 0.82rem;
+          font-size: 14px;
           font-weight: 700;
-          color: #d4d4d4;
+          color: var(--text-main);
         }
         .arch-copy-btn {
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
           padding: 0.2rem 0.55rem;
-          border-radius: 4px;
-          font-size: 0.72rem;
+          border-radius: 0;
+          font-size: 14px;
           font-weight: 700;
-          color: #ffffff;
+          color: var(--text-main);
           cursor: pointer;
         }
         .arch-copy-btn:hover {
-          border-color: #d4d4d4;
-          color: #d4d4d4;
+          border-color: var(--sidebar-bg);
+          color: var(--text-main);
         }
 
         .arch-metric-tiles-grid {
@@ -510,8 +499,8 @@ export default function ArchitectureExplorer({
           }
         }
         .arch-metric-tile {
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
           border-radius: 0;
           padding: 0.85rem 1rem;
           display: flex;
@@ -519,31 +508,31 @@ export default function ArchitectureExplorer({
           gap: 0.25rem;
         }
         .tile-label {
-          font-size: 0.65rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.08em;
-          color: #8a8a8a;
+          color: var(--text-secondary);
         }
         .tile-value {
-          font-family: var(--font-fraunces), sans-serif;
+          font-family: var(--font-heading);
           font-size: 1.15rem;
           font-weight: 700;
-          color: #ffffff;
+          color: var(--text-main);
           line-height: 1.25;
         }
         .tile-value.highlight {
-          color: #ffffff;
+          color: var(--text-main);
           font-size: 1rem;
         }
         .tile-hint {
-          font-size: 0.72rem;
-          color: #8a8a8a;
+          font-size: 14px;
+          color: var(--text-secondary);
         }
 
         /* 3. Canvas Toolbar */
         .arch-canvas-toolbar {
-          background: #1D1D1B;
-          border-bottom: 1px solid #1D1D1B;
+          background: var(--bg-surface);
+          border-bottom: 1px solid var(--border-color);
           padding: 0.75rem 1.75rem;
           display: flex;
           justify-content: space-between;
@@ -561,25 +550,25 @@ export default function ArchitectureExplorer({
           display: inline-flex;
           align-items: center;
           gap: 0.4rem;
-          font-size: 0.68rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.08em;
-          color: #ffffff;
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
+          color: var(--text-main);
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
           padding: 0.25rem 0.6rem;
-          border-radius: 50px;
+          border-radius: 0;
         }
         .pulse-indicator {
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: #d4d4d4;
+          background: var(--sidebar-bg);
           box-shadow: none;
         }
         .canvas-help-text {
-          font-size: 0.78rem;
-          color: #8a8a8a;
+          font-size: 14px;
+          color: var(--text-secondary);
           font-style: italic;
         }
         .toolbar-actions {
@@ -591,19 +580,19 @@ export default function ArchitectureExplorer({
         .zoom-btn-group {
           display: flex;
           align-items: center;
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
-          border-radius: 6px;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
+          border-radius: 0;
           overflow: hidden;
         }
         .tb-btn {
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
           padding: 0.35rem 0.75rem;
-          border-radius: 6px;
-          font-size: 0.75rem;
+          border-radius: 0;
+          font-size: 14px;
           font-weight: 700;
-          color: #ffffff;
+          color: var(--text-main);
           cursor: pointer;
           font-family: inherit;
           transition: all 0.15s ease;
@@ -614,31 +603,31 @@ export default function ArchitectureExplorer({
           padding: 0.35rem 0.6rem;
         }
         .zoom-label {
-          font-size: 0.72rem;
+          font-size: 14px;
           font-weight: 700;
-          color: #a3a3a3;
+          color: var(--text-secondary);
           padding: 0 0.4rem;
           min-width: 44px;
           text-align: center;
         }
         .tb-btn:hover {
-          background: #1D1D1B;
-          border-color: #d4d4d4;
-          color: #d4d4d4;
+          background: var(--bg-surface);
+          border-color: var(--sidebar-bg);
+          color: var(--text-main);
         }
         .tb-btn.toggle-btn.active {
-          background: rgba(255, 255, 255, 0.1);
-          color: #d4d4d4;
-          border-color: #d4d4d4;
+          background: var(--bg-main);
+          color: var(--text-main);
+          border-color: var(--sidebar-bg);
         }
         .tb-btn.small {
           padding: 0.25rem 0.55rem;
-          font-size: 0.7rem;
+          font-size: 14px;
         }
 
         /* 4. Canvas Container */
         .svg-canvas-container {
-          background: #1D1D1B;
+          background: var(--bg-surface);
           padding: 1.25rem 1.5rem;
           position: relative;
           width: 100%;
@@ -661,11 +650,11 @@ export default function ArchitectureExplorer({
         /* 5. Node Inspector */
         .arch-node-inspector-card {
           margin: 1.5rem 1.75rem;
-          background: #1D1D1B;
-          border: 1px solid #d4d4d4;
+          background: var(--bg-surface);
+          border: 1px solid var(--sidebar-bg);
           border-radius: 0;
           padding: 1.5rem;
-          box-shadow: 0 6px 20px rgba(255, 255, 255, 0.08);
+          box-shadow: none;
           animation: slideDown 0.25s ease-out;
         }
         @keyframes slideDown {
@@ -691,54 +680,54 @@ export default function ArchitectureExplorer({
           flex-wrap: wrap;
         }
         .inspector-layer-pill {
-          font-size: 0.68rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          background: #1D1D1B;
-          color: #d4d4d4;
+          background: var(--bg-surface);
+          color: var(--text-main);
           padding: 0.2rem 0.5rem;
-          border-radius: 4px;
+          border-radius: 0;
         }
         .inspector-name {
-          font-family: var(--font-fraunces), sans-serif;
+          font-family: var(--font-heading);
           font-size: 1.25rem;
-          color: #ffffff;
+          color: var(--text-main);
           margin: 0;
           font-weight: 700;
         }
         .status-badge {
-          font-size: 0.68rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.08em;
           padding: 0.2rem 0.5rem;
-          border-radius: 4px;
+          border-radius: 0;
         }
         .status-badge.live {
-          background: rgba(74, 222, 128, 0.1);
-          color: rgba(74, 222, 128, 0.7);
+          background: var(--bg-surface);
+          color: var(--success);
         }
         .status-badge.beta {
-          background: rgba(251, 191, 36, 0.1);
-          color: rgba(251, 191, 36, 0.7);
+          background: var(--bg-surface);
+          color: var(--warning);
         }
         .inspector-close-btn {
           background: none;
-          border: 1px solid #2e2e2e;
-          border-radius: 4px;
+          border: 1px solid var(--border-color);
+          border-radius: 0;
           padding: 0.25rem 0.65rem;
-          font-size: 0.75rem;
+          font-size: 14px;
           font-weight: 700;
-          color: #8a8a8a;
+          color: var(--text-secondary);
           cursor: pointer;
         }
         .inspector-close-btn:hover {
-          color: #d4d4d4;
-          border-color: #d4d4d4;
+          color: var(--text-main);
+          border-color: var(--sidebar-bg);
         }
         .inspector-desc {
           font-size: 0.92rem;
-          color: #a3a3a3;
+          color: var(--text-secondary);
           line-height: 1.5;
           margin: 0 0 1.25rem 0;
         }
@@ -754,29 +743,29 @@ export default function ArchitectureExplorer({
           }
         }
         .inspector-box {
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
           border-radius: 0;
           padding: 0.85rem 1rem;
         }
         .box-title {
-          font-size: 0.68rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.08em;
-          color: #d4d4d4;
+          color: var(--text-main);
           text-transform: uppercase;
           display: block;
           margin-bottom: 0.4rem;
         }
         .box-text {
-          font-size: 0.85rem;
-          color: #ffffff;
+          font-size: 14px;
+          color: var(--text-main);
           margin: 0;
           line-height: 1.45;
         }
         .box-text.code-val {
           font-family: monospace;
-          color: #1b2430;
+          color: var(--text-main);
           font-weight: 600;
         }
         .box-list {
@@ -788,17 +777,17 @@ export default function ArchitectureExplorer({
           gap: 0.25rem;
         }
         .box-list li {
-          font-size: 0.82rem;
-          color: #a3a3a3;
+          font-size: 14px;
+          color: var(--text-secondary);
           display: flex;
           gap: 0.4rem;
         }
         .box-list li::before {
           content: "•";
-          color: #d4d4d4;
+          color: var(--text-main);
         }
         .inspector-footer {
-          border-top: 1px dashed #1D1D1B;
+          border-top: 1px dashed var(--border-color);
           padding-top: 1rem;
           display: flex;
           flex-direction: column;
@@ -811,58 +800,58 @@ export default function ArchitectureExplorer({
           flex-wrap: wrap;
         }
         .ref-label {
-          font-size: 0.7rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.08em;
-          color: #8a8a8a;
+          color: var(--text-secondary);
         }
         .ref-path {
           font-family: monospace;
-          font-size: 0.82rem;
-          color: #d4d4d4;
+          font-size: 14px;
+          color: var(--text-main);
           font-weight: 700;
-          background: #1D1D1B;
+          background: var(--bg-surface);
           padding: 0.15rem 0.5rem;
-          border-radius: 4px;
+          border-radius: 0;
         }
         .snippet-wrap {
-          border: 1px solid #2e2e2e;
-          border-radius: 6px;
+          border: 1px solid var(--border-color);
+          border-radius: 0;
           overflow: hidden;
         }
         .snippet-bar {
-          background: #1D1D1B;
+          background: var(--bg-surface);
           padding: 0.4rem 0.85rem;
           display: flex;
           justify-content: space-between;
           align-items: center;
         }
         .snippet-title {
-          font-size: 0.68rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.08em;
-          color: #8a8a8a;
+          color: var(--text-secondary);
           text-transform: uppercase;
         }
         .snippet-copy-btn {
-          background: rgba(255, 255, 255, 0.15);
+          background: var(--bg-main);
           border: none;
-          color: #ffffff;
+          color: var(--text-main);
           padding: 0.2rem 0.5rem;
-          border-radius: 3px;
-          font-size: 0.7rem;
+          border-radius: 0;
+          font-size: 14px;
           cursor: pointer;
         }
         .snippet-copy-btn:hover {
-          background: #d4d4d4;
+          background: var(--sidebar-bg);
         }
         .arch-code-block {
-          background: #1a1a1a;
-          color: #d4d4d4;
+          background: var(--bg-main);
+          color: var(--text-main);
           padding: 0.85rem 1rem;
           margin: 0;
           font-family: monospace;
-          font-size: 0.8rem;
+          font-size: 14px;
           line-height: 1.5;
           overflow-x: auto;
         }
@@ -870,8 +859,8 @@ export default function ArchitectureExplorer({
         /* 6. Execution Timeline */
         .arch-timeline-container {
           padding: 1.75rem;
-          background: #1D1D1B;
-          border-top: 1px solid #1D1D1B;
+          background: var(--bg-surface);
+          border-top: 1px solid var(--border-color);
         }
         .timeline-header-bar {
           display: flex;
@@ -881,18 +870,18 @@ export default function ArchitectureExplorer({
           flex-wrap: wrap;
           margin-bottom: 1.75rem;
           padding-bottom: 1.25rem;
-          border-bottom: 1px solid #1D1D1B;
+          border-bottom: 1px solid var(--border-color);
         }
         .timeline-section-title {
-          font-family: var(--font-fraunces), sans-serif;
+          font-family: var(--font-heading);
           font-size: 1.3rem;
-          color: #ffffff;
+          color: var(--text-main);
           margin: 0 0 0.35rem 0;
           font-weight: 700;
         }
         .timeline-section-sub {
           font-size: 0.88rem;
-          color: #8a8a8a;
+          color: var(--text-secondary);
           margin: 0;
         }
         .timeline-header-controls {
@@ -905,19 +894,19 @@ export default function ArchitectureExplorer({
           display: flex;
           align-items: center;
           gap: 0.4rem;
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
-          border-radius: 6px;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
+          border-radius: 0;
           padding: 0.2rem 0.4rem;
         }
         .step-nav-btn {
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
           padding: 0.25rem 0.6rem;
-          border-radius: 4px;
-          font-size: 0.75rem;
+          border-radius: 0;
+          font-size: 14px;
           font-weight: 700;
-          color: #ffffff;
+          color: var(--text-main);
           cursor: pointer;
         }
         .step-nav-btn:disabled {
@@ -925,9 +914,9 @@ export default function ArchitectureExplorer({
           cursor: not-allowed;
         }
         .step-stepper-label {
-          font-size: 0.78rem;
+          font-size: 14px;
           font-weight: 700;
-          color: #a3a3a3;
+          color: var(--text-secondary);
           padding: 0 0.4rem;
         }
         .timeline-track {
@@ -938,22 +927,22 @@ export default function ArchitectureExplorer({
         .timeline-step-card {
           display: flex;
           gap: 1.25rem;
-          background: #1D1D1B;
-          border: 1px solid #2e2e2e;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-color);
           border-radius: 0;
           padding: 1rem 1.4rem;
           transition: all 0.2s ease;
           cursor: pointer;
         }
         .timeline-step-card:hover {
-          border-color: #d4d4d4;
-          box-shadow: 0 4px 14px rgba(255, 255, 255, 0.06);
-          background: #1D1D1B;
+          border-color: var(--sidebar-bg);
+          box-shadow: none;
+          background: var(--bg-surface);
         }
         .timeline-step-card.active {
-          border-color: #d4d4d4;
-          box-shadow: 0 4px 16px rgba(255, 255, 255, 0.12);
-          background: #1D1D1B;
+          border-color: var(--sidebar-bg);
+          box-shadow: none;
+          background: var(--bg-surface);
         }
         .timeline-guide-rail {
           display: flex;
@@ -966,9 +955,9 @@ export default function ArchitectureExplorer({
           width: 30px;
           height: 30px;
           border-radius: 50%;
-          background: #1D1D1B;
-          color: #a3a3a3;
-          font-size: 0.75rem;
+          background: var(--bg-surface);
+          color: var(--text-secondary);
+          font-size: 14px;
           font-weight: 800;
           display: flex;
           align-items: center;
@@ -976,14 +965,14 @@ export default function ArchitectureExplorer({
           transition: all 0.2s ease;
         }
         .timeline-dot.active-dot {
-          background: #d4d4d4;
-          color: #1D1D1B;
-          box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+          background: var(--sidebar-bg);
+          color: var(--sidebar-active);
+          box-shadow: none;
         }
         .timeline-line {
           width: 2px;
           flex-grow: 1;
-          background: #1D1D1B;
+          background: var(--bg-surface);
           margin-top: 0.4rem;
         }
         .timeline-body-wrap {
@@ -1003,65 +992,65 @@ export default function ArchitectureExplorer({
           flex-wrap: wrap;
         }
         .step-stage-tag {
-          font-size: 0.65rem;
+          font-size: 14px;
           font-weight: 800;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          background: rgba(255, 255, 255, 0.1);
-          color: #d4d4d4;
+          background: var(--bg-main);
+          color: var(--text-main);
           padding: 0.15rem 0.5rem;
-          border-radius: 4px;
+          border-radius: 0;
         }
         .step-component-tag {
-          font-size: 0.68rem;
+          font-size: 14px;
           font-weight: 700;
-          color: #1b2430;
-          background: #151a22;
+          color: var(--text-main);
+          background: var(--bg-main);
           padding: 0.15rem 0.5rem;
-          border-radius: 4px;
+          border-radius: 0;
         }
         .step-module-tag {
           font-family: monospace;
-          font-size: 0.72rem;
-          color: #8a8a8a;
+          font-size: 14px;
+          color: var(--text-secondary);
         }
         .step-operation-title {
-          font-family: var(--font-fraunces), sans-serif;
+          font-family: var(--font-heading);
           font-size: 1.08rem;
-          color: #ffffff;
+          color: var(--text-main);
           margin: 0 0 0.35rem 0;
           font-weight: 700;
           line-height: 1.35;
         }
         .step-main-work {
-          font-size: 0.85rem;
-          color: #a3a3a3;
+          font-size: 14px;
+          color: var(--text-secondary);
           margin: 0 0 0.35rem 0;
           line-height: 1.45;
         }
         .main-work-label {
           font-weight: 700;
-          color: #ffffff;
+          color: var(--text-main);
         }
         .step-guard-line {
           display: flex;
           align-items: center;
           gap: 0.5rem;
-          background: #1D1D1B;
-          border-left: 3px solid #2e2e2e;
+          background: var(--bg-surface);
+          border-left: 3px solid var(--sidebar-bg);
           padding: 0.35rem 0.65rem;
           border-radius: 0 4px 4px 0;
           margin-top: 0.3rem;
         }
         .guard-shield-badge {
-          font-size: 0.68rem;
+          font-size: 14px;
           font-weight: 800;
-          color: #a3a3a3;
+          color: var(--text-secondary);
           white-space: nowrap;
         }
         .guard-desc-text {
-          font-size: 0.78rem;
-          color: #8a8a8a;
+          font-size: 14px;
+          color: var(--text-secondary);
           line-height: 1.35;
         }
       `}</style>
@@ -1135,11 +1124,11 @@ function TopologyGrid({
     <g>
       {/* Return stream badge */}
       <g transform={`translate(${badgeX}, ${badgeY})`}>
-        <rect width={badgeW} height="46" rx="0" fill="#1D1D1B" stroke="#2e2e2e" strokeWidth="1.2" />
-        <text x={badgeW / 2} y="19" textAnchor="middle" fill="#d4d4d4" fontSize="12.5" fontWeight="800">
+        <rect width={badgeW} height="46" rx="0" fill="#f6f7f3" stroke="#c8d0c8" strokeWidth="1.2" />
+        <text x={badgeW / 2} y="19" textAnchor="middle" fill="#14231f" fontSize="12.5" fontWeight="800">
           {returnTitle}
         </text>
-        <text x={badgeW / 2} y="35" textAnchor="middle" fill="#8a8a8a" fontSize="10.5">
+        <text x={badgeW / 2} y="35" textAnchor="middle" fill="#4c5b55" fontSize="10.5">
           {returnSub}
         </text>
       </g>
@@ -1158,7 +1147,7 @@ function TopologyGrid({
             height={nodeHeight}
             isSelected={selectedNodeId === node.id}
             isHovered={hoveredNodeId === node.id}
-            accentColor="#d4d4d4"
+            accentColor="#153a32"
             onClick={() => onSelectNode(node.id)}
             onMouseEnter={() => onHoverNode(node.id)}
             onMouseLeave={() => onHoverNode(null)}
@@ -1196,7 +1185,7 @@ function TopologyGrid({
           <g key={idx}>
             <path
               d={d}
-              stroke="#d4d4d4"
+              stroke="#153a32"
               strokeWidth="2"
               fill="none"
               markerEnd="url(#arch-arrow)"
@@ -1204,7 +1193,7 @@ function TopologyGrid({
               className={animateFlow ? "arch-flowing-path" : ""}
             />
             {showLabel && (
-              <text x={lx} y={ly} textAnchor="start" fill="#8a8a8a" fontSize="11.5" fontWeight="700">
+              <text x={lx} y={ly} textAnchor="start" fill="#4c5b55" fontSize="11.5" fontWeight="700">
                 {label}
               </text>
             )}
@@ -1332,50 +1321,49 @@ function SvgNodeCard({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       style={{ cursor: "pointer", transition: "transform 0.15s ease" }}
-      filter={isHighlighted ? "url(#nodeGlow)" : undefined}
     >
       {/* Background card */}
       <rect
         width={width}
         height={height}
         rx="0"
-        fill="#141414"
-        stroke={isSelected ? "#ffffff" : isHovered ? "#d4d4d4" : "#2e2e2e"}
+        fill="#f6f7f3"
+        stroke={isSelected ? "#153a32" : isHovered ? "#14231f" : "#c8d0c8"}
         strokeWidth={isSelected ? "2" : isHovered ? "1.5" : "1"}
       />
 
       {/* Big phase number */}
-      <text x="18" y="44" fill="#333333" fontSize="30" fontWeight="800">
+      <text x="18" y="44" fill="#c8d0c8" fontSize="30" fontWeight="700">
         {String(idx + 1).padStart(2, "0")}
       </text>
 
       {/* Layer name */}
-      <text x="72" y="28" fill="#8a8a8a" fontSize="10.5" fontWeight="800" letterSpacing="0.14em">
+      <text x="72" y="28" fill="#4c5b55" fontSize="10.5" fontWeight="700" letterSpacing="0.14em">
         {node.layer.replace(/^\d+\.\s*/, "").toUpperCase()}
       </text>
 
       {/* Component title */}
-      <text x="72" y="50" fill="#ffffff" fontSize="17" fontWeight="700">
+      <text x="72" y="50" fill="#14231f" fontSize="17" fontWeight="700">
         {node.label.length > 30 ? node.label.slice(0, 28) + "…" : node.label}
       </text>
 
       {/* Tech stack — one small mono line */}
-      <text x="18" y="82" fill="#8a8a8a" fontSize="10.5" fontFamily="monospace">
+      <text x="18" y="82" fill="#4c5b55" fontSize="10.5" fontFamily="monospace">
         {node.tech.length > 52 ? node.tech.slice(0, 50) + "…" : node.tech}
       </text>
 
-      <line x1="18" y1="100" x2={width - 18} y2="100" stroke="#2e2e2e" strokeWidth="1" />
+      <line x1="18" y1="100" x2={width - 18} y2="100" stroke="#c8d0c8" strokeWidth="1" />
 
       {/* Role bullets — plain dashes */}
       {bullets.slice(0, 3).map((b, i) => (
-        <text key={i} x="18" y={124 + i * 21} fill="#a3a3a3" fontSize="11.5" fontWeight="500">
+        <text key={i} x="18" y={124 + i * 21} fill="#14231f" fontSize="11.5" fontWeight="500">
           — {b.length > 44 ? b.slice(0, 42) + "…" : b}
         </text>
       ))}
 
       {/* Selected marker only */}
       {isSelected && (
-        <text x={width - 18} y="44" textAnchor="end" fill="#ffffff" fontSize="10.5" fontWeight="800" letterSpacing="0.1em">
+        <text x={width - 18} y="44" textAnchor="end" fill="#1d5c43" fontSize="10.5" fontWeight="800" letterSpacing="0.1em">
           ● ACTIVE
         </text>
       )}
