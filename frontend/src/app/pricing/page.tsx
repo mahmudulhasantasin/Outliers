@@ -500,7 +500,8 @@ function PricingContent() {
       const isPhoneRejection = status === 400 && /phone|mobile|নম্বর/i.test(detail);
       if (phoneModalPkg || isPhoneRejection) {
         if (!phoneModalPkg) {
-          setPhoneInput(user?.mobile || "");
+          const normalized = normalizeBdPhone(user?.mobile);
+          setPhoneInput(isValidBdPhone(normalized) ? normalized : "");
           setPhoneModalPkg(pkg);
         }
         setPhoneError(detail);
@@ -550,7 +551,7 @@ function PricingContent() {
 
     const savedPhone = normalizeBdPhone(user.mobile);
     if (!isValidBdPhone(savedPhone)) {
-      setPhoneInput(user.mobile || "");
+      setPhoneInput("");
       setPhoneError(null);
       setPhoneModalPkg(pkg);
       return;
