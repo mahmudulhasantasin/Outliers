@@ -2897,29 +2897,6 @@ export default function DocsSystem() {
         {/* 04. PRODUCT DEMO (Interactive Copilot + Audit Viewer)     */}
         {/* ======================================================== */}
         <div data-section="demo">
-          <Section id="judge-quickstart" eyebrow="00. Judge Quickstart" headline="Try the Live Product in 2 Minutes" flip side>
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem", fontSize: "0.95rem", lineHeight: 1.7, color: "var(--text-body)" }}>
-              <p style={{ margin: 0 }}>
-                <strong>1. Instant profiles.</strong> Open <Link href="/" style={{ fontWeight: 700, color: "var(--green-dark)" }}>sign-in</Link> → <strong>⚡ Instant Access for Judge</strong> → pick Citizen/SME, Advocate, or Enterprise.
-                Instant entry is controlled <strong>server-side</strong> (presentation switch on this deployment) — when it is OFF, the same demo accounts sign in with their real passwords
-                (credentials are in the submission Judge Access Note, never in code). <strong>Super-admin is always credential-only</strong> — never one-click.
-              </p>
-              <p style={{ margin: 0 }}>
-                <strong>2. Ask &amp; audit.</strong> As Citizen, try the <Link href="/copilot" style={{ fontWeight: 700, color: "var(--green-dark)" }}>live Copilot</Link> in Bangla or English
-                (watch phone/NID masking), then upload a contract in <Link href="/contractmind" style={{ fontWeight: 700, color: "var(--green-dark)" }}>ContractMind</Link>.
-                Audits stream live — typical p50 ≈ 35s, p95 ≈ 75s, so keep the tab open.
-              </p>
-              <p style={{ margin: 0 }}>
-                <strong>3. Human-in-the-loop.</strong> Request advocate review and the offer lands in the fixed demo lawyer&apos;s
-                queue (<Link href="/lawyer/pending" style={{ fontWeight: 700, color: "var(--green-dark)" }}>/lawyer/pending</Link>, 3-hour SLA) — sign in as Advocate to accept and apply the certified seal.
-              </p>
-              <p style={{ margin: 0 }}>
-                Benchmarks on this page come from the tracked 126-case report (73.8% pass · 90.4% Act Hit@K · 94.4% citation grounding · 2026-12-11).
-                Payments on this demo deployment run on <strong>SSLCommerz sandbox keys</strong>.
-              </p>
-            </div>
-          </Section>
-
           <Section id="demo" eyebrow="04. Interactive Product Showcase" headline="Illustrative Grounded Legal Q&A & Contract Audit Simulation" altBg>
             {/* --- COPILOT SIMULATOR --- */}
             <div className="demo-wrap">
