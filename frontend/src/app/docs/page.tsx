@@ -1477,11 +1477,15 @@ const STYLES = `
   .alt-split-row.reverse{grid-template-columns:repeat(2,minmax(0,1fr))}
   .alt-split-row.reverse .alt-split-text,.alt-split-row.reverse .product-card{order:2}
   .alt-split-row.reverse .alt-split-art{order:1}
-  .alt-split-art{width:100%;max-width:340px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+  .alt-split-art{width:100%;max-width:400px;margin:0 auto;display:flex;align-items:center;justify-content:center}
   .alt-split-art .doc-ill{width:100%;height:auto}
   .alt-split-text{min-width:0;max-width:52ch;width:100%;margin:0 auto}
   .alt-split-num{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text-dark);margin-bottom:.35rem}
-  @media(max-width:860px){.alt-split-row,.alt-split-row.reverse{grid-template-columns:1fr;gap:1.5rem;padding:1.25rem 0}.alt-split-row.reverse .alt-split-text,.alt-split-row.reverse .product-card{order:2}.alt-split-row.reverse .alt-split-art{order:1}.alt-split-art{max-width:260px}.alt-split-text{max-width:none}}
+  /* Solution rows: remove heavy white card box for clean editorial balance with illustration */
+  .alt-split-row .product-card{background:transparent;box-shadow:none;border:0;border-radius:0;padding:0;max-width:54ch;margin:0 auto;gap:1.1rem}
+  .alt-split-row .pc-head,.alt-split-row .pc-metrics{border:0;padding:0}
+  .alt-split-row .pc-btn{width:auto;align-self:flex-start;padding:.75rem 1.4rem;margin-top:.25rem}
+  @media(max-width:860px){.alt-split-row,.alt-split-row.reverse{grid-template-columns:1fr;gap:1.5rem;padding:1.25rem 0}.alt-split-row.reverse .alt-split-text,.alt-split-row.reverse .product-card{order:2}.alt-split-row.reverse .alt-split-art{order:1}.alt-split-art{max-width:280px}.alt-split-text,.alt-split-row .product-card{max-width:none}}
   .eyebrow{display:inline-flex;align-items:center;gap:.5rem;text-transform:uppercase;letter-spacing:.09em;font-size:.78rem;font-weight:700;color:#575752;margin-bottom:.85rem}
   .headline{font-size:clamp(2rem,3.6vw,3.15rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin:0;max-width:none}
   .hero-main-headline{font-size:clamp(2.5rem,5.4vw,4.5rem);font-weight:800;letter-spacing:-.042em;line-height:1.03}
