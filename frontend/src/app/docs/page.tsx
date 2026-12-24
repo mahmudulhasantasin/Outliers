@@ -1521,7 +1521,6 @@ const STYLES = `
   .hero-main-headline{font-size:clamp(2.5rem,5.4vw,4.5rem);font-weight:800;letter-spacing:-.042em;line-height:1.03}
   .hero-description{border:0;padding:0;font-size:18px;max-width:56ch}
   .lady-justice-frame{position:relative}
-  .lady-justice-frame::before{content:"";position:absolute;inset:6% 2% 8%;z-index:0;background:#C3DAF5;border-radius:58% 42% 47% 53%/52% 45% 55% 48%;opacity:.75}
   .lady-justice-img{position:relative;z-index:1}
 
   /* Keep cards only where elevation adds clarity */
