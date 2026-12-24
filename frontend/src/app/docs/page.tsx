@@ -1594,6 +1594,27 @@ const STYLES = `
   .dataflow-cards-track{grid-template-columns:1fr;max-width:820px;margin:auto}
   .dataflow-pipeline-card{padding:2rem}.dataflow-card-icon-wrap{width:72px;height:72px;border-radius:50%}.dataflow-card-icon-wrap svg{width:34px;height:34px}
 
+  /* Redesigned Section C — Horizontal Flow Strip + Clean Editorial Step Rows (no stacked card soup, no divider lines) */
+  .df-rail{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin:1.75rem 0 2.5rem;padding:1rem 1.25rem;background:rgba(255,255,255,.55);border-radius:99px}
+  .df-pill{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .9rem;border-radius:99px;background:#fff;color:#1D1D1B;font-size:13.5px;font-weight:700;white-space:nowrap}
+  .df-pill.final{background:#1D1D1B;color:#fff}
+  .df-pill-num{font-family:monospace;font-size:12px;opacity:.65}
+  .df-arrow{color:#7A7A73;font-size:14px;font-weight:700;flex-shrink:0}
+  @media(max-width:820px){.df-rail{border-radius:20px;justify-content:flex-start;gap:.5rem}.df-arrow{display:none}}
+  .df-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.25rem 3.5rem;margin-top:.5rem}
+  .df-step{display:flex;gap:1.25rem;align-items:flex-start}
+  .df-step.final{grid-column:1/-1;background:#1D1D1B;color:#F5F5F0;border-radius:24px;padding:1.75rem 2rem;margin-top:.25rem}
+  .df-step-icon{width:52px;height:52px;border-radius:99px;background:#fff;color:#1D1D1B;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+  .df-step.final .df-step-icon{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+  .df-step-body{min-width:0}
+  .df-step-meta{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#64645E;margin-bottom:.3rem;font-variant-numeric:tabular-nums}
+  .df-step.final .df-step-meta{color:rgba(245,245,240,.65)}
+  .df-step-title{font-family:var(--font-heading);font-size:1.15rem;font-weight:700;color:#1D1D1B;margin:0 0 .45rem 0;line-height:1.3}
+  .df-step.final .df-step-title{color:#FFFFFF}
+  .df-step-desc{font-size:14.8px;line-height:1.65;color:#474742;margin:0;text-align:justify;text-justify:inter-word}
+  .df-step.final .df-step-desc{color:rgba(245,245,240,.86)}
+  @media(max-width:860px){.df-steps{grid-template-columns:1fr;gap:1.75rem}.df-step.final{padding:1.4rem 1.35rem}}
+
   /* Clean editorial divider matching page background */
   .whitepaper-divider{justify-content:center;padding:4.5rem 5vw 1rem;border:0;background:transparent;color:var(--text-main)}
   .whitepaper-divider::before,.whitepaper-divider::after{display:none}
@@ -3368,26 +3389,37 @@ export default function DocsSystem() {
             <p className="section-lead">
               A five-stage sequential pipeline guaranteeing sovereign data privacy, measured citation grounding (94.4% on the tracked benchmark), and verifiable statutory grounding before output delivery.
             </p>
-            <div className="dataflow-pipeline-container">
-              <div className="dataflow-cards-track">
-                {d.tech.data_flow.phases.map((ph, i) => {
-                  const Icon = [ShieldCheck, Cpu, Bot, Send, CheckCircle2][i] || ShieldCheck;
-                  const isFinal = i === d.tech.data_flow.phases.length - 1;
-                  return (
-                    <div key={i} className={`dataflow-pipeline-card${isFinal ? " final-phase-card" : ""}`}>
-                      <div className="dataflow-card-header">
-                        <span className="dataflow-step-num">0{i + 1}</span>
-                        <span className="dataflow-phase-tag">{ph.tag}</span>
-                      </div>
-                      <div className="dataflow-card-icon-wrap">
-                        <Icon size={24} strokeWidth={isFinal ? 2.3 : 1.9} />
-                      </div>
-                      <h4 className="dataflow-card-title">{ph.title}</h4>
-                      <p className="dataflow-card-desc">{ph.desc}</p>
+            <div className="df-rail" aria-label="Pipeline stages">
+              {d.tech.data_flow.phases.map((ph, i) => {
+                const isFinal = i === d.tech.data_flow.phases.length - 1;
+                return (
+                  <React.Fragment key={i}>
+                    <span className={`df-pill${isFinal ? " final" : ""}`}>
+                      <span className="df-pill-num">0{i + 1}</span>
+                      <span>{ph.tag}</span>
+                    </span>
+                    {!isFinal && <span className="df-arrow" aria-hidden="true">→</span>}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+            <div className="df-steps">
+              {d.tech.data_flow.phases.map((ph, i) => {
+                const Icon = [ShieldCheck, Cpu, Bot, Send, CheckCircle2][i] || ShieldCheck;
+                const isFinal = i === d.tech.data_flow.phases.length - 1;
+                return (
+                  <div key={i} className={`df-step${isFinal ? " final" : ""}`}>
+                    <div className="df-step-icon">
+                      <Icon size={22} strokeWidth={isFinal ? 2.2 : 1.9} />
                     </div>
-                  );
-                })}
-              </div>
+                    <div className="df-step-body">
+                      <div className="df-step-meta">0{i + 1} · {ph.tag}</div>
+                      <h4 className="df-step-title">{ph.title}</h4>
+                      <p className="df-step-desc">{ph.desc}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </Section>
         </div>
