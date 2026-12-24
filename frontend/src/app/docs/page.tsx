@@ -1604,11 +1604,16 @@ const STYLES = `
   .sec-body-grid .pillar-list .pillar-card{border:0;padding:1rem 0}
   .sec-body-grid .pillar-list .pillar-card:first-child{border:0}
 
-  /* Clean editorial tech stack items (no border lines, airy 2x4 grid) */
-  .stack-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:.45rem}
-  .stack-card .stack-layer{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#64645E}
-  .stack-card .stack-items{font-size:15.5px;font-weight:600;line-height:1.5;color:#1D1D1B}
-  .stack-card .stack-desc{font-size:14.5px;line-height:1.65;color:#474742;margin:0;text-align:justify;text-justify:inter-word}
+  /* Clean judge-friendly Tech Stack cards — 2x4 grid with pill chips */
+  .stack-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.35rem;margin-top:1.75rem}
+  @media(max-width:780px){.stack-grid{grid-template-columns:1fr;gap:1.15rem}}
+  .stack-card{background:#FFFFFF;border:0;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.04);padding:1.65rem 1.75rem;display:flex;flex-direction:column;gap:.85rem}
+  .stack-card-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+  .stack-card .stack-layer{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1D1D1B;background:#F2F2EC;padding:.3rem .8rem;border-radius:99px}
+  .stack-num{font-family:monospace;font-size:12px;font-weight:700;color:#7A7A73}
+  .stack-chips{display:flex;flex-wrap:wrap;gap:.45rem}
+  .stack-chip{display:inline-flex;align-items:center;padding:.32rem .75rem;border-radius:99px;background:#F6F6F1;color:#1D1D1B;font-size:13.2px;font-weight:600;line-height:1.3}
+  .stack-card .stack-desc{font-size:14.2px;line-height:1.6;color:#52524C;margin:0;text-align:justify;text-justify:inter-word}
 
   /* Clean editorial security / data / AI rows (no border lines) */
   .security-layers{gap:1.25rem;border-top:0;margin-top:.5rem}
@@ -3601,13 +3606,27 @@ export default function DocsSystem() {
         <div data-section="tech-stack">
           <Section id="tech-stack" eyebrow="E. Technology Stack" headline="Tiered Production Infrastructure Breakdown" altBg flip>
             <div className="stack-grid">
-              {d.tech.tech_stack.map((st, i) => (
-                <div key={i} className="stack-card">
-                  <span className="stack-layer">{st.layer}</span>
-                  <div className="stack-items">{st.items}</div>
-                  <More><p className="stack-desc">{st.desc}</p></More>
-                </div>
-              ))}
+              {d.tech.tech_stack.map((st, i) => {
+                // Split by commas/semicolons outside parentheses so labels like "(asyncpg, statement_cache_size=0)" stay intact
+                const chips = st.items
+                  .split(/[,;](?![^(]*\))/)
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+                return (
+                  <div key={i} className="stack-card">
+                    <div className="stack-card-head">
+                      <span className="stack-layer">{st.layer}</span>
+                      <span className="stack-num">0{i + 1}</span>
+                    </div>
+                    <div className="stack-chips">
+                      {chips.map((chip, j) => (
+                        <span key={j} className="stack-chip">{chip}</span>
+                      ))}
+                    </div>
+                    <More><p className="stack-desc">{st.desc}</p></More>
+                  </div>
+                );
+              })}
             </div>
           </Section>
         </div>
