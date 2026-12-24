@@ -1591,6 +1591,18 @@ const STYLES = `
   .bench-label,.pc-tag,.stack-layer,.market-tier,.team-role{text-transform:none;letter-spacing:0}
   .ring{width:92px;height:92px;border-radius:50%;order:-1;mask:radial-gradient(circle,transparent 58%,#000 59%);margin-bottom:.75rem}
 
+  /* Polished SVG radial gauges for Traction & Benchmarks */
+  .traction-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem 2rem;margin-top:2rem}
+  @media(max-width:960px){.traction-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem}}
+  @media(max-width:560px){.traction-grid{grid-template-columns:1fr;gap:2rem}}
+  .traction-gauge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.65rem;padding:.5rem .75rem}
+  .traction-ring-wrap{position:relative;width:136px;height:136px;display:flex;align-items:center;justify-content:center}
+  .traction-ring-svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+  .traction-ring-value{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-heading);font-weight:800;font-size:1.45rem;letter-spacing:-.03em;color:#1D1D1B;font-variant-numeric:tabular-nums;line-height:1.1}
+  .traction-ring-unit{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6E6E68;margin-top:.18rem}
+  .traction-label{font-size:1rem;font-weight:700;color:#1D1D1B;margin-top:.15rem}
+  .traction-sub{font-size:13.5px;line-height:1.5;color:#575752;max-width:26ch;margin:0;text-align:center !important}
+
   /* Justify all editorial paragraphs */
   .doc-section p,.section-lead,.hero-description,.paragraph,.ruled-desc,.pillar-desc,.stack-desc,.sec-card-desc,.pc-card-desc,.market-desc,.dataflow-card-desc{text-align:justify;text-justify:inter-word}
 
@@ -3137,15 +3149,50 @@ export default function DocsSystem() {
             <p className="section-lead">
               Our models and retrieval pipelines are benchmarked continuously against gold-standard statutory provisions and case law corpora.
             </p>
-            <div className="grid-3">
-              {d.pitch.traction.metrics.map((m, i) => (
-                <div key={i} className="benchmark-card">
-                  <span className="bench-label">{m.label}</span>
-                  <div className="bench-val">{m.value}</div>
-                  <div className="bench-sub">{m.sub}</div>
-                  {m.value.endsWith("%") && <div className="ring" style={{ background: `conic-gradient(var(--sidebar-bg) ${m.score}%, var(--bg-main) 0)` }} />}
-                </div>
-              ))}
+            <div className="traction-grid">
+              {d.pitch.traction.metrics.map((m, i) => {
+                const R = 54;
+                const C = 2 * Math.PI * R;
+                const pct = Math.max(0, Math.min(100, m.score));
+                const dashOffset = C - (pct / 100) * C;
+                const accents = ["#6B9E78", "#5B8EC9", "#D98E6C", "#1D1D1B", "#7A86B6", "#C89B4F"];
+                const strokeColor = accents[i % accents.length];
+                const isLatency = !m.value.endsWith("%");
+                const mainVal = isLatency ? m.value.replace(/\s*p50$/i, "") : m.value;
+                return (
+                  <div key={i} className="traction-gauge">
+                    <div className="traction-ring-wrap">
+                      <svg viewBox="0 0 132 132" className="traction-ring-svg" aria-hidden="true">
+                        <circle
+                          cx="66"
+                          cy="66"
+                          r={R}
+                          fill="none"
+                          stroke="rgba(29, 29, 27, 0.08)"
+                          strokeWidth="12"
+                        />
+                        <circle
+                          cx="66"
+                          cy="66"
+                          r={R}
+                          fill="none"
+                          stroke={strokeColor}
+                          strokeWidth="12"
+                          strokeLinecap="round"
+                          strokeDasharray={C}
+                          strokeDashoffset={dashOffset}
+                        />
+                      </svg>
+                      <div className="traction-ring-value">
+                        <span>{mainVal}</span>
+                        {isLatency && <span className="traction-ring-unit">p50</span>}
+                      </div>
+                    </div>
+                    <div className="traction-label">{m.label}</div>
+                    <p className="traction-sub">{m.sub}</p>
+                  </div>
+                );
+              })}
             </div>
           </Section>
         </div>
