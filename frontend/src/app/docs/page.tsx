@@ -1113,9 +1113,9 @@ const STYLES = `
   .brand-title { font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem; color: var(--text-main); letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 0.35rem; line-height: 1.1; }
   .topbar-right { display: flex; gap: 0.6rem; align-items: center; }
   .btn { border: 1px solid var(--border-color); background: var(--bg-surface); padding: 0.5rem 0.95rem; font-size: 14px; letter-spacing: 0.03em; cursor: pointer; color: var(--text-main); font-weight: 600; border-radius: 0; transition: 0.15s; font-family: inherit; }
-  .btn:hover { background: var(--bg-main); border-color: var(--text-main); }
+  .btn:hover { background: var(--bg-main); }
   .btn.primary-btn { background: var(--sidebar-bg); color: var(--sidebar-active); border-color: var(--sidebar-bg); }
-  .btn.primary-btn:hover { background: var(--text-main); border-color: var(--text-main); }
+  .btn.primary-btn:hover { background: var(--text-main); }
 
   /* Mobile Nav Bar */
   .mobile-header { display: none; padding: 1rem 1.5rem; background: var(--bg-main); border-bottom: 1px solid var(--border-color); justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 90; }
@@ -1195,13 +1195,13 @@ const STYLES = `
   .pc-checks li { display: flex; align-items: flex-start; gap: 0.65rem; font-size: 15px; margin-bottom: 0.75rem; line-height: 1.55; color: var(--text-main); }
   .pc-check-chip { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.2rem; color: var(--success); }
   .pc-btn { background: var(--sidebar-bg); color: var(--sidebar-active); border: 1px solid var(--sidebar-bg); border-radius: 0; padding: 0.85rem 1.25rem; font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.15s; text-decoration: none; font-family: inherit; }
-  .pc-btn:hover { background: var(--text-main); border-color: var(--text-main); }
+  .pc-btn:hover { background: var(--text-main); }
 
   /* Interactive Demo Simulation */
   .demo-wrap { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 0; padding: 1.75rem; }
   .demo-top-tabs { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; }
   .demo-tab-btn { background: var(--bg-main); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 0; font-size: 14px; font-weight: 600; color: var(--text-main); cursor: pointer; transition: 0.15s; font-family: inherit; }
-  .demo-tab-btn:hover { border-color: var(--text-main); }
+  .demo-tab-btn:hover { opacity: 0.85; }
   .demo-tab-btn.active { background: var(--sidebar-bg); color: var(--sidebar-active); border-color: var(--sidebar-bg); }
   .demo-sim-box { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 0; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.5rem; }
   .msg-user-wrap { display: flex; justify-content: flex-end; gap: 1rem; }
@@ -1357,7 +1357,7 @@ const STYLES = `
   .api-path-wrap { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
   .api-path { font-family: monospace; font-size: 15px; font-weight: 700; color: var(--text-main); }
   .api-copy-btn { background: var(--bg-surface); border: 1px solid var(--border-color); padding: 0.3rem 0.65rem; border-radius: 0; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text-main); font-family: inherit; }
-  .api-copy-btn:hover { border-color: var(--text-main); }
+  .api-copy-btn:hover { opacity: 0.85; }
   .api-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.55; margin: 0; }
   .api-payload { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 0; padding: 0.6rem 0.85rem; font-family: monospace; font-size: 14px; color: var(--text-main); overflow-x: auto; margin-top: 0.25rem; }
 
@@ -1399,7 +1399,7 @@ const STYLES = `
 
   /* Jump pill */
   .jump-pill { font-size: 14px; font-weight: 600; color: var(--text-main); background: var(--bg-surface); border: 1px solid var(--border-color); padding: 0.45rem 0.9rem; border-radius: 0; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; }
-  .jump-pill:hover { border-color: var(--text-main); }
+  .jump-pill:hover { opacity: 0.85; }
 
   /* Anchor offset for sticky header */
   .doc-section { scroll-margin-top: 80px; }

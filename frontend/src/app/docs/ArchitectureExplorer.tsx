@@ -325,14 +325,12 @@ export default function ArchitectureExplorer({
           transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .arch-flow-pill:hover {
-          border-color: var(--sidebar-bg);
           background: var(--bg-surface);
-          
           box-shadow: none;
         }
         .arch-flow-pill.active {
           background: var(--bg-main);
-          border: 2px solid var(--sidebar-bg);
+          border: 1px solid var(--border-color);
           box-shadow: none;
         }
         .pill-icon-badge {
@@ -935,12 +933,10 @@ export default function ArchitectureExplorer({
           cursor: pointer;
         }
         .timeline-step-card:hover {
-          border-color: var(--sidebar-bg);
           box-shadow: none;
           background: var(--bg-surface);
         }
         .timeline-step-card.active {
-          border-color: var(--sidebar-bg);
           box-shadow: none;
           background: var(--bg-surface);
         }
@@ -1328,8 +1324,8 @@ function SvgNodeCard({
         height={height}
         rx="14"
         fill="#FFFFFF"
-        stroke={isSelected ? "#1D1D1B" : isHovered ? "#1D1D1B" : "#D6D6CB"}
-        strokeWidth={isSelected ? "2" : isHovered ? "1.5" : "1"}
+        stroke="#D6D6CB"
+        strokeWidth="1"
       />
 
       {/* Big phase number */}
