@@ -1586,9 +1586,16 @@ const STYLES = `
   .ruled-row{display:grid;grid-template-columns:minmax(130px,170px) 1fr;gap:1.5rem;background:transparent;border:0;border-radius:0;padding:1.1rem 0;align-items:start}
   @media(max-width:640px){.ruled-row{grid-template-columns:1fr;gap:.5rem;padding:1rem 0}}
   .ruled-metric,.ruled-num{font-size:1.55rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  [data-section="problem"] .ruled-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 2.75rem;border-top:0}
-  [data-section="problem"] .ruled-row{display:flex;flex-direction:column;gap:.55rem;border:0;padding:1rem 0 1.25rem}
-  @media(max-width:760px){[data-section="problem"] .ruled-list{grid-template-columns:1fr}}
+  /* 01. The Problem — clean 2x2 white cards with crisp hierarchy */
+  [data-section="problem"] .problem-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;margin-top:1.75rem}
+  @media(max-width:780px){[data-section="problem"] .problem-grid{grid-template-columns:1fr;gap:1.25rem}}
+  .problem-card{background:#FFFFFF;border:0;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.04);padding:2rem;display:flex;flex-direction:column;gap:.85rem}
+  .problem-card-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+  .problem-num{font-family:var(--font-heading);font-size:13px;font-weight:800;letter-spacing:.04em;color:#6E6E68;font-variant-numeric:tabular-nums}
+  .problem-badge{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#474742;background:#F2F2EC;padding:.32rem .75rem;border-radius:99px}
+  .problem-metric{font-family:var(--font-heading);font-size:clamp(1.5rem,2.2vw,1.85rem);font-weight:800;letter-spacing:-.03em;color:#1D1D1B;line-height:1.15;margin-top:.15rem}
+  .problem-title{font-family:var(--font-heading);font-size:1.08rem;font-weight:700;color:#1D1D1B;margin:0;line-height:1.35}
+  .problem-desc{font-size:14.8px;line-height:1.65;color:#52524C;margin:0;text-align:justify;text-justify:inter-word}
   [data-section="gtm"] .ruled-row{border:0;padding:1rem 0}
 
   /* Clean editorial pillars (Vision, Unique Advantage) — no border lines */
@@ -2790,18 +2797,16 @@ export default function DocsSystem() {
             <p className="section-lead">
               In Bangladesh and across the Global South, legal consultation is slow, cost-prohibitive, and linguistically opaque. Citizens and businesses routinely forfeit basic rights due to unmitigated contractual liability.
             </p>
-            <div className="ruled-list">
+            <div className="problem-grid">
               {d.pitch.problem.cards.map((card, i) => (
-                <div key={i} className="ruled-row">
-                  <div className="ruled-left">
-                    <span className="ruled-num">{card.num}</span>
-                    <div className="ruled-metric">{card.metric}</div>
+                <div key={i} className="problem-card">
+                  <div className="problem-card-top">
+                    <span className="problem-num">{card.num}</span>
+                    <span className="problem-badge">{card.badge}</span>
                   </div>
-                  <div className="ruled-right">
-                    <span className="ruled-badge">{card.badge}</span>
-                    <h3 className="ruled-title">{card.title}</h3>
-                    <More><p className="ruled-desc">{card.desc}</p></More>
-                  </div>
+                  <div className="problem-metric">{card.metric}</div>
+                  <h3 className="problem-title">{card.title}</h3>
+                  <More><p className="problem-desc">{card.desc}</p></More>
                 </div>
               ))}
             </div>
