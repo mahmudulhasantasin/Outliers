@@ -1446,7 +1446,30 @@ const STYLES = `
   .hearth-theme{--bg-main:#E7E7DD;--bg-surface:#FFFFFF;--bg-accent:#EFEFE8;flex-direction:column;--font-heading:var(--font-inter),var(--font-bangla),'Tiro Bangla',system-ui,sans-serif;--font-body:var(--font-heading)}
   .mobile-header{display:flex;position:sticky;top:12px;z-index:90;margin:12px auto 0;width:min(1160px,94%);border:0;border-radius:99px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.06);padding:.7rem 1.4rem;gap:.75rem;flex-wrap:wrap}
   .sidebar{display:none}
-  .sidebar.mobile-open{display:flex;position:fixed;inset:0 0 0 auto;width:min(360px,100%);height:100dvh;z-index:250;border:0}
+  .sidebar.mobile-open{display:flex;position:fixed;inset:0 0 0 auto;width:min(360px,92vw);height:100dvh;z-index:250;border:0;background:#F7F7F3;color:#1D1D1B;padding:1.5rem 1.35rem 1.25rem;box-shadow:-18px 0 50px rgba(29,29,27,.14);flex-direction:column;overflow:hidden}
+  .sidebar-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1.15rem;flex-shrink:0}
+  .sidebar-drawer-head .brand{margin-bottom:0;color:#1D1D1B;font-size:1.12rem;font-weight:700}
+  .sidebar-drawer-head .brand-logo{background:transparent;padding:0;width:28px;height:28px;filter:brightness(0)}
+  .sidebar-drawer-head .brand-accent{color:#575752;font-weight:500}
+  .sidebar-close-btn{width:34px;height:34px;border-radius:99px;border:0;background:#E7E7DD;color:#1D1D1B;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s}
+  .sidebar-close-btn:hover{background:#DCDCD0}
+  .sidebar.mobile-open .search-box-wrap{margin-bottom:1rem;flex-shrink:0}
+  .sidebar.mobile-open .search-box{background:#ECECE4;border:0;border-radius:99px;color:#1D1D1B;padding:.65rem 1rem .65rem 2.35rem;font-size:14px}
+  .sidebar.mobile-open .search-box::placeholder{color:#6E6E68;opacity:1}
+  .sidebar.mobile-open .search-box:focus{outline:none;box-shadow:0 0 0 2px rgba(29,29,27,.15);background:#FFFFFF}
+  .sidebar.mobile-open .search-icon{color:#6E6E68;left:.85rem}
+  .sidebar-scroll{flex:1;overflow-y:auto;padding-right:.25rem;padding-bottom:1.25rem;margin-right:-.25rem}
+  .sidebar-scroll::-webkit-scrollbar{width:4px}
+  .sidebar-scroll::-webkit-scrollbar-thumb{background:rgba(29,29,27,.16);border-radius:99px}
+  .sidebar.mobile-open .toc-title{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#6E6E68;margin:1.35rem .65rem .45rem;font-weight:700}
+  .sidebar.mobile-open .toc-title:first-child{margin-top:.35rem}
+  .sidebar.mobile-open .toc-link{padding:.52rem .75rem;margin-bottom:2px;border-radius:12px;border:0;color:#3A3A36;font-size:14px;font-weight:500;transition:background .14s,color .14s}
+  .sidebar.mobile-open .toc-link:hover{background:rgba(29,29,27,.05);color:#1D1D1B}
+  .sidebar.mobile-open .toc-link.active{background:#E7E7DD;color:#1D1D1B;font-weight:700;border:0}
+  .sidebar.mobile-open .toc-count{font-size:12px;color:#7A7A73;opacity:1;font-variant-numeric:tabular-nums}
+  .sidebar.mobile-open .toc-link.active .toc-count{color:#1D1D1B;font-weight:700}
+  .sidebar.mobile-open .sidebar-footer{border:0;padding:.85rem .65rem .1rem;font-size:12.5px;color:#6E6E68;flex-shrink:0}
+  .sidebar-backdrop{position:fixed;inset:0;z-index:240;background:rgba(29,29,27,.28);backdrop-filter:blur(2px);border:0;padding:0;margin:0;cursor:pointer}
   .main-content{width:100%}
   .doc-section{border:0;padding:clamp(3.25rem,5.5vw,5.25rem) 5vw;scroll-margin-top:90px;background-color:var(--bg-main)}
   .doc-section.alt{background-color:var(--bg-main)}
@@ -2423,13 +2446,31 @@ export default function DocsSystem() {
       </div>
 
       {/* 🧭 SIDEBAR NAVIGATION */}
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          aria-label="Close navigation drawer"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
       <aside className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
-        <a href="#top" className="brand" onClick={() => setMobileMenuOpen(false)}>
-          <img src="/logo.svg" alt="AdvoTech Copilot" className="brand-logo" />
-          <span className="brand-name">
-            AdvoTech <span className="brand-accent">Copilot</span>
-          </span>
-        </a>
+        <div className="sidebar-drawer-head">
+          <a href="#top" className="brand" onClick={() => setMobileMenuOpen(false)}>
+            <img src="/logo.svg" alt="AdvoTech Copilot" className="brand-logo" />
+            <span className="brand-name">
+              AdvoTech <span className="brand-accent">Copilot</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            className="sidebar-close-btn"
+            aria-label="Close sections menu"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <X size={16} strokeWidth={2.3} />
+          </button>
+        </div>
 
         <div className="search-box-wrap">
           <Search className="search-icon" size={15} strokeWidth={2.2} />
@@ -2442,7 +2483,7 @@ export default function DocsSystem() {
           />
         </div>
 
-        <div style={{ flexGrow: 1, overflowY: "auto" }}>
+        <div className="sidebar-scroll">
           <div className="toc-title">Part I — YC Pitch Deck</div>
           <a href="#top" className={tocActive("top")} onClick={() => setMobileMenuOpen(false)} style={{ display: tocMatch("Executive Overview") ? undefined : "none" }}>
             <span>Executive Overview</span>
