@@ -1443,14 +1443,15 @@ const STYLES = `
 
 
   /* ===== Light web redesign ===== */
-  .hearth-theme{--bg-main:#E7E7DD;--bg-surface:#FFFFFF;--bg-accent:#EFEFE8;flex-direction:column;--font-heading:var(--font-inter),var(--font-bangla),'Tiro Bangla',system-ui,sans-serif;--font-body:var(--font-heading)}
+  .hearth-theme{--bg-main:#E7E7DD;--bg-surface:#FFFFFF;--bg-accent:#EFEFE8;flex-direction:column;--font-heading:var(--font-inter),var(--font-bangla),'Tiro Bangla',system-ui,sans-serif;--font-body:var(--font-heading);transition:padding-left .24s cubic-bezier(.16,1,.3,1)}
+  @media(min-width:961px){.hearth-theme.drawer-open{padding-left:320px}}
   .mobile-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:sticky;top:12px;z-index:90;margin:12px auto 0;width:min(1160px,94%);border:0;border-radius:99px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.06);padding:.65rem 1.15rem;gap:.75rem}
   .mobile-header .mobile-toggle{justify-self:start}
   .mobile-header .brand{justify-self:center;margin:0;font-size:1.1rem;white-space:nowrap}
   .mobile-header .topbar-right{justify-self:end;display:flex;gap:.5rem;align-items:center}
   @media(max-width:760px){.mobile-header{display:flex;flex-wrap:wrap;justify-content:space-between;border-radius:22px}.mobile-header .brand{order:2}.mobile-header .mobile-toggle{order:1}.mobile-header .topbar-right{order:3;width:100%;justify-content:center;flex-wrap:wrap}}
   .sidebar{display:none}
-  .sidebar.mobile-open{display:flex;position:fixed;inset:0 auto 0 0;width:min(360px,92vw);height:100dvh;z-index:250;border:0;background:#F7F7F3;color:#1D1D1B;padding:1.5rem 1.35rem 1.25rem;box-shadow:18px 0 50px rgba(29,29,27,.14);flex-direction:column;overflow:hidden}
+  .sidebar.mobile-open{display:flex;position:fixed;inset:0 auto 0 0;width:min(320px,90vw);height:100dvh;z-index:250;border:0;border-radius:0 24px 24px 0;background:#F7F7F3;color:#1D1D1B;padding:1.5rem 1.35rem 1.25rem;box-shadow:8px 0 32px rgba(29,29,27,.07);flex-direction:column;overflow:hidden}
   .sidebar-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1.15rem;flex-shrink:0}
   .sidebar-drawer-head .brand{margin-bottom:0;color:#1D1D1B;font-size:1.12rem;font-weight:700}
   .sidebar-drawer-head .brand-logo{background:transparent;padding:0;width:28px;height:28px;filter:brightness(0)}
@@ -1473,7 +1474,8 @@ const STYLES = `
   .sidebar.mobile-open .toc-count{font-size:12px;color:#7A7A73;opacity:1;font-variant-numeric:tabular-nums}
   .sidebar.mobile-open .toc-link.active .toc-count{color:#1D1D1B;font-weight:700}
   .sidebar.mobile-open .sidebar-footer{border:0;padding:.85rem .65rem .1rem;font-size:12.5px;color:#6E6E68;flex-shrink:0}
-  .sidebar-backdrop{position:fixed;inset:0;z-index:240;background:rgba(29,29,27,.28);backdrop-filter:blur(2px);border:0;padding:0;margin:0;cursor:pointer}
+  .sidebar-backdrop{position:fixed;inset:0;z-index:240;background:rgba(29,29,27,.22);border:0;padding:0;margin:0;cursor:pointer}
+  @media(min-width:961px){.sidebar-backdrop{display:none}}
   .main-content{width:100%}
   .doc-section{border:0;padding:clamp(3.25rem,5.5vw,5.25rem) 5vw;scroll-margin-top:90px;background-color:var(--bg-main)}
   .doc-section.alt{background-color:var(--bg-main)}
@@ -2290,7 +2292,7 @@ export default function DocsSystem() {
   const tocActive = (id: string) => (activeSection === id ? "toc-link active" : "toc-link");
 
   return (
-    <div className={`hearth-theme ${literata.variable} ${figtree.variable} ${notoSerifBengali.variable} ${hindSiliguri.variable}`}>
+    <div className={`hearth-theme${mobileMenuOpen ? " drawer-open" : ""} ${literata.variable} ${figtree.variable} ${notoSerifBengali.variable} ${hindSiliguri.variable}`}>
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
 
       {/* ✏️ IN-PAGE QUICK CONTENT EDITOR MODAL */}
