@@ -1615,6 +1615,15 @@ const STYLES = `
   .sec-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:.75rem 0}
   .sec-card-header{border-bottom:0;padding:0 0 .35rem 0}
   .sec-card-body{padding:0}
+  /* Fix stretched role pills globally */
+  .sec-roles{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem}
+  .sec-role-pill{display:inline-flex;align-items:center;flex:0 0 auto;width:auto;padding:.28rem .75rem;border-radius:99px;background:#F2F2EC;border:0;font-size:12px;font-weight:700;letter-spacing:.04em;color:#1D1D1B}
+  /* K. Security & RBAC — illustration beside title + crisp white cards */
+  [data-section="security"] .security-layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin-top:1rem}
+  [data-section="security"] .sec-card{background:#FFFFFF;border:0;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.04);padding:1.65rem 1.75rem;display:flex;flex-direction:column;gap:.55rem}
+  [data-section="security"] .sec-card:last-child{grid-column:1/-1}
+  [data-section="security"] .sec-card-layer{background:#F2F2EC;border:0;border-radius:99px;padding:.25rem .7rem;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#474742}
+  @media(max-width:780px){[data-section="security"] .security-layers{grid-template-columns:1fr}}
 
   /* Clean metric strips (Traction, Performance, Analytics) — no border lines */
   .benchmark-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:1rem 0}
@@ -1673,7 +1682,7 @@ const STYLES = `
   /* Part II bold dark banner card — full-width container, minimal inline SVG art */
   .whitepaper-divider{padding:clamp(2.5rem,5vw,4rem) 5vw 1rem;border:0;background:transparent;scroll-margin-top:90px;max-width:none;margin:0;display:block}
   .whitepaper-divider::before,.whitepaper-divider::after{display:none}
-  .whitepaper-banner{max-width:1160px;margin:0 auto;background:#1D1D1B;color:#FFFFFF;border-radius:28px;padding:clamp(2.5rem,5vw,4rem) clamp(2rem,4.5vw,3.75rem);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(2rem,4vw,3.5rem);align-items:center;box-shadow:0 20px 50px rgba(29,29,27,.14);overflow:hidden;position:relative}
+  .whitepaper-banner{max-width:1160px;margin:0 auto;background:#1D1D1B;color:#FFFFFF;border-radius:28px;padding:clamp(2.5rem,5vw,4rem) clamp(2rem,4.5vw,3.75rem);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(2rem,4vw,3.5rem);align-items:center;box-shadow:none;overflow:hidden;position:relative}
   .whitepaper-banner-text{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.95rem;position:relative;z-index:1}
   .whitepaper-part-pill{display:inline-flex;align-items:center;padding:.38rem .95rem;border-radius:99px;background:rgba(255,255,255,.12);color:#FFFFFF;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
   .whitepaper-divider-tag{font-family:var(--font-heading);font-size:clamp(2rem,4vw,3.25rem);font-weight:800;line-height:1.06;letter-spacing:-.04em;text-transform:none;white-space:normal;text-align:left;color:#FFFFFF;background:transparent;padding:0;border:0;max-width:18ch}
@@ -3807,7 +3816,7 @@ export default function DocsSystem() {
         {/* K. SECURITY & RBAC                                       */}
         {/* ======================================================== */}
         <div data-section="security">
-          <Section id="security" eyebrow="K. Security & RBAC" headline={d.tech.security.headline} altBg side>
+          <Section id="security" eyebrow="K. Security & RBAC" headline={d.tech.security.headline} altBg flip>
             {(() => {
               const SEC_ICONS: Record<string, React.ReactNode> = {
                 "key":          <KeyRound className="sec-card-icon" />,
