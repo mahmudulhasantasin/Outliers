@@ -1627,10 +1627,12 @@ const STYLES = `
   .df-step.final .df-step-desc{color:rgba(245,245,240,.86)}
   @media(max-width:860px){.df-steps{grid-template-columns:1fr;gap:1.75rem}.df-step.final{padding:1.4rem 1.35rem}}
 
-  /* Clean editorial divider matching page background */
-  .whitepaper-divider{justify-content:center;padding:4.5rem 5vw 1rem;border:0;background:transparent;color:var(--text-main)}
+  /* Part II editorial chapter entry — same canvas background, no divider lines */
+  .whitepaper-divider{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.85rem;padding:clamp(4.5rem,7.5vw,6.5rem) 5vw 1.5rem;border:0;background:transparent;color:var(--text-main);max-width:1160px;margin:0 auto;scroll-margin-top:90px}
   .whitepaper-divider::before,.whitepaper-divider::after{display:none}
-  .whitepaper-divider-tag{font-size:clamp(1.3rem,3vw,2rem);text-transform:none;letter-spacing:-.02em;white-space:normal;text-align:center;color:var(--text-main);background:transparent;padding:0;border:0}
+  .whitepaper-part-pill{display:inline-flex;align-items:center;padding:.38rem .95rem;border-radius:99px;background:#1D1D1B;color:#FFFFFF;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .whitepaper-divider-tag{font-family:var(--font-heading);font-size:clamp(2.25rem,4.6vw,3.75rem);font-weight:800;line-height:1.05;letter-spacing:-.04em;text-transform:none;white-space:normal;text-align:left;color:var(--text-main);background:transparent;padding:0;border:0;max-width:22ch}
+  .whitepaper-divider-sub{font-size:17px;line-height:1.6;color:#575752;margin:0;max-width:60ch;text-align:left}
   .arch-master-wrapper{border:0!important;border-radius:24px!important}
   @media(max-width:760px){.sec-head,.sec-head.flip{grid-template-columns:1fr;gap:1.5rem}.sec-head.flip .sec-head-text{order:1}.sec-head.flip .doc-ill-wrap{order:2}.doc-ill-wrap{max-width:340px}.doc-section{padding:3rem 1.1rem}.mobile-header{border-radius:22px}.topbar-right{flex-wrap:wrap}}
   /* ======================================================== */
@@ -3332,8 +3334,12 @@ export default function DocsSystem() {
         {/* ======================================================== */}
         {/* ——— WHITEPAPER DIVIDER BAR ———                            */}
         {/* ======================================================== */}
-        <div className="whitepaper-divider">
-          <span className="whitepaper-divider-tag">Technical Whitepaper & Architecture Layer</span>
+        <div id="part-ii" className="whitepaper-divider">
+          <span className="whitepaper-part-pill">Part II</span>
+          <span className="whitepaper-divider-tag">Technical Whitepaper &amp; Architecture</span>
+          <p className="whitepaper-divider-sub">
+            System topology, dual-path statutory RAG, API &amp; FastMCP specifications, security &amp; RBAC layers, live benchmarks, and deployment changelog.
+          </p>
         </div>
 
         {/* ======================================================== */}
