@@ -1475,13 +1475,13 @@ const STYLES = `
   .alt-split-list{display:flex;flex-direction:column;gap:clamp(2.75rem,5vw,4rem);border-top:0}
   .alt-split-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2.5rem,5vw,5rem);align-items:center;padding:clamp(1rem,2vw,1.5rem) 0;border-bottom:0}
   .alt-split-row.reverse{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .alt-split-row.reverse .alt-split-text{order:2}
+  .alt-split-row.reverse .alt-split-text,.alt-split-row.reverse .product-card{order:2}
   .alt-split-row.reverse .alt-split-art{order:1}
   .alt-split-art{width:100%;max-width:340px;margin:0 auto;display:flex;align-items:center;justify-content:center}
   .alt-split-art .doc-ill{width:100%;height:auto}
   .alt-split-text{min-width:0;max-width:52ch;width:100%;margin:0 auto}
   .alt-split-num{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text-dark);margin-bottom:.35rem}
-  @media(max-width:860px){.alt-split-row,.alt-split-row.reverse{grid-template-columns:1fr;gap:1.5rem;padding:1.25rem 0}.alt-split-row.reverse .alt-split-text{order:2}.alt-split-row.reverse .alt-split-art{order:1}.alt-split-art{max-width:260px}.alt-split-text{max-width:none}}
+  @media(max-width:860px){.alt-split-row,.alt-split-row.reverse{grid-template-columns:1fr;gap:1.5rem;padding:1.25rem 0}.alt-split-row.reverse .alt-split-text,.alt-split-row.reverse .product-card{order:2}.alt-split-row.reverse .alt-split-art{order:1}.alt-split-art{max-width:260px}.alt-split-text{max-width:none}}
   .eyebrow{display:inline-flex;align-items:center;gap:.5rem;text-transform:uppercase;letter-spacing:.09em;font-size:.78rem;font-weight:700;color:#575752;margin-bottom:.85rem}
   .headline{font-size:clamp(2rem,3.6vw,3.15rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin:0;max-width:none}
   .hero-main-headline{font-size:clamp(2.5rem,5.4vw,4.5rem);font-weight:800;letter-spacing:-.042em;line-height:1.03}
@@ -2689,44 +2689,52 @@ export default function DocsSystem() {
         {/* 02. THE SOLUTION                                         */}
         {/* ======================================================== */}
         <div data-section="solution">
-          <Section id="solution" eyebrow="02. The Solution" headline={d.pitch.solution.headline} altBg flip>
-            <div className="grid-2">
-              {d.pitch.solution.products.map((p, i) => (
-                <div key={i} className="product-card">
-                  <div className="pc-head">
-                    <span className={`pc-icon-tile ${p.tagColor}`}>
-                      <img
-                        src={p.id === "copilot" ? "/legal-copilot.png" : "/contractmind.png"}
-                        alt={p.id === "copilot" ? "Legal Copilot engine logo" : "ContractMind engine logo"}
-                        className="pc-logo-img"
-                      />
-                    </span>
-                    <span className={`pc-tag ${p.tagColor}`}>{p.tag}</span>
-                  </div>
-                  <h3 className="pc-card-title">{p.title}</h3>
-                  <p className="pc-card-desc">{p.desc}</p>
-                  <div className="pc-metrics">
-                    {p.metrics.map((m, j) => (
-                      <div key={j} className="pc-metric-cell">
-                        <span className="pc-metric-num">{m.v}</span>
-                        <span className="pc-metric-label">{m.l}</span>
+          <Section id="solution" eyebrow="02. The Solution" headline={d.pitch.solution.headline} altBg noArt>
+            <div className="alt-split-list">
+              {d.pitch.solution.products.map((p, i) => {
+                const illIds = ["solution", "features"];
+                return (
+                  <div key={i} className={`alt-split-row${i % 2 === 1 ? " reverse" : ""}`}>
+                    <div className="product-card" style={{ width: "100%" }}>
+                      <div className="pc-head">
+                        <span className={`pc-icon-tile ${p.tagColor}`}>
+                          <img
+                            src={p.id === "copilot" ? "/legal-copilot.png" : "/contractmind.png"}
+                            alt={p.id === "copilot" ? "Legal Copilot engine logo" : "ContractMind engine logo"}
+                            className="pc-logo-img"
+                          />
+                        </span>
+                        <span className={`pc-tag ${p.tagColor}`}>{p.tag}</span>
                       </div>
-                    ))}
+                      <h3 className="pc-card-title">{p.title}</h3>
+                      <p className="pc-card-desc">{p.desc}</p>
+                      <div className="pc-metrics">
+                        {p.metrics.map((m, j) => (
+                          <div key={j} className="pc-metric-cell">
+                            <span className="pc-metric-num">{m.v}</span>
+                            <span className="pc-metric-label">{m.l}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <More><ul className={`pc-checks ${p.tagColor}`}>
+                        {p.highlights.map((h, j) => (
+                          <li key={j}>
+                            <span className="pc-check-chip"><Check size={11} strokeWidth={3.5} /></span>
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul></More>
+                      <a href={p.anchor} className="pc-btn">
+                        <span>{p.cta}</span>
+                        <ArrowDownRight size={16} strokeWidth={2.5} />
+                      </a>
+                    </div>
+                    <div className="alt-split-art">
+                      <DocIllustration id={illIds[i % illIds.length]} />
+                    </div>
                   </div>
-                  <More><ul className={`pc-checks ${p.tagColor}`}>
-                    {p.highlights.map((h, j) => (
-                      <li key={j}>
-                        <span className="pc-check-chip"><Check size={11} strokeWidth={3.5} /></span>
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul></More>
-                  <a href={p.anchor} className="pc-btn">
-                    <span>{p.cta}</span>
-                    <ArrowDownRight size={16} strokeWidth={2.5} />
-                  </a>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </Section>
         </div>
