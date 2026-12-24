@@ -1670,12 +1670,20 @@ const STYLES = `
   .df-step.final .df-step-desc{color:rgba(245,245,240,.86)}
   @media(max-width:860px){.df-steps{grid-template-columns:1fr;gap:1.75rem}.df-step.final{padding:1.4rem 1.35rem}}
 
-  /* Part II editorial chapter entry — same canvas background, no divider lines */
-  .whitepaper-divider{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.85rem;padding:clamp(4.5rem,7.5vw,6.5rem) 5vw 1.5rem;border:0;background:transparent;color:var(--text-main);max-width:1160px;margin:0 auto;scroll-margin-top:90px}
+  /* Part II bold dark banner card — full-width container, minimal inline SVG art */
+  .whitepaper-divider{padding:clamp(2.5rem,5vw,4rem) 5vw 1rem;border:0;background:transparent;scroll-margin-top:90px;max-width:none;margin:0;display:block}
   .whitepaper-divider::before,.whitepaper-divider::after{display:none}
-  .whitepaper-part-pill{display:inline-flex;align-items:center;padding:.38rem .95rem;border-radius:99px;background:#1D1D1B;color:#FFFFFF;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-  .whitepaper-divider-tag{font-family:var(--font-heading);font-size:clamp(2.25rem,4.6vw,3.75rem);font-weight:800;line-height:1.05;letter-spacing:-.04em;text-transform:none;white-space:normal;text-align:left;color:var(--text-main);background:transparent;padding:0;border:0;max-width:22ch}
-  .whitepaper-divider-sub{font-size:17px;line-height:1.6;color:#575752;margin:0;max-width:60ch;text-align:left}
+  .whitepaper-banner{max-width:1160px;margin:0 auto;background:#1D1D1B;color:#FFFFFF;border-radius:28px;padding:clamp(2.5rem,5vw,4rem) clamp(2rem,4.5vw,3.75rem);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(2rem,4vw,3.5rem);align-items:center;box-shadow:0 20px 50px rgba(29,29,27,.14);overflow:hidden;position:relative}
+  .whitepaper-banner-text{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.95rem;position:relative;z-index:1}
+  .whitepaper-part-pill{display:inline-flex;align-items:center;padding:.38rem .95rem;border-radius:99px;background:rgba(255,255,255,.12);color:#FFFFFF;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+  .whitepaper-divider-tag{font-family:var(--font-heading);font-size:clamp(2rem,4vw,3.25rem);font-weight:800;line-height:1.06;letter-spacing:-.04em;text-transform:none;white-space:normal;text-align:left;color:#FFFFFF;background:transparent;padding:0;border:0;max-width:18ch}
+  .whitepaper-divider-sub{font-size:15.5px;line-height:1.65;color:rgba(245,245,240,.72);margin:0;max-width:52ch;text-align:left}
+  .whitepaper-banner-links{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.35rem}
+  .whitepaper-banner-links a{display:inline-flex;align-items:center;padding:.42rem .9rem;border-radius:99px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.9);font-size:13px;font-weight:600;text-decoration:none;transition:background .15s,color .15s}
+  .whitepaper-banner-links a:hover{background:#FFFFFF;color:#1D1D1B}
+  .whitepaper-banner-art{display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+  .whitepaper-banner-art svg{width:100%;max-width:290px;height:auto;display:block}
+  @media(max-width:860px){.whitepaper-banner{grid-template-columns:1fr;padding:2.25rem 1.75rem;border-radius:24px}.whitepaper-banner-art{order:-1;max-width:220px;margin:0 auto}}
   .arch-master-wrapper{border:0!important;border-radius:24px!important}
   @media(max-width:760px){.sec-head,.sec-head.flip{grid-template-columns:1fr;gap:1.5rem}.sec-head.flip .sec-head-text{order:1}.sec-head.flip .doc-ill-wrap{order:2}.doc-ill-wrap{max-width:340px}.doc-section{padding:3rem 1.1rem}.mobile-header{border-radius:22px}.topbar-right{flex-wrap:wrap}}
   /* ======================================================== */
@@ -3388,11 +3396,43 @@ export default function DocsSystem() {
         {/* ——— WHITEPAPER DIVIDER BAR ———                            */}
         {/* ======================================================== */}
         <div id="part-ii" className="whitepaper-divider">
-          <span className="whitepaper-part-pill">Part II</span>
-          <span className="whitepaper-divider-tag">Technical Whitepaper &amp; Architecture</span>
-          <p className="whitepaper-divider-sub">
-            System topology, dual-path statutory RAG, API &amp; FastMCP specifications, security &amp; RBAC layers, live benchmarks, and deployment changelog.
-          </p>
+          <div className="whitepaper-banner">
+            <div className="whitepaper-banner-text">
+              <span className="whitepaper-part-pill">Part II</span>
+              <span className="whitepaper-divider-tag">Technical Whitepaper &amp; Architecture</span>
+              <p className="whitepaper-divider-sub">
+                System topology, dual-path statutory RAG, API &amp; FastMCP specifications, security &amp; RBAC layers, live benchmarks, and deployment changelog.
+              </p>
+              <div className="whitepaper-banner-links">
+                <a href="#architecture">Architecture →</a>
+                <a href="#data-flow">Data Flow →</a>
+                <a href="#api-docs">API &amp; FastMCP →</a>
+                <a href="#security">Security →</a>
+              </div>
+            </div>
+            <div className="whitepaper-banner-art" aria-hidden="true">
+              <svg viewBox="0 0 280 220" fill="none">
+                <circle cx="140" cy="110" r="88" stroke="rgba(255,255,255,0.08)" strokeWidth="1" strokeDasharray="4 6" />
+                <circle cx="140" cy="110" r="62" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+                {/* Bottom isometric layer */}
+                <path d="M140 162 L212 130 L140 98 L68 130 Z" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" fill="rgba(255,255,255,0.04)" strokeLinejoin="round" />
+                {/* Middle isometric layer */}
+                <path d="M140 132 L212 100 L140 68 L68 100 Z" stroke="rgba(255,255,255,0.62)" strokeWidth="1.5" fill="rgba(255,255,255,0.07)" strokeLinejoin="round" />
+                {/* Top isometric layer */}
+                <path d="M140 102 L212 70 L140 38 L68 70 Z" stroke="#FFFFFF" strokeWidth="1.8" fill="rgba(255,255,255,0.13)" strokeLinejoin="round" />
+                {/* Vertical connector nodes */}
+                <circle cx="140" cy="70" r="4" fill="#FFFFFF" />
+                <circle cx="140" cy="100" r="3" fill="rgba(255,255,255,0.75)" />
+                <circle cx="140" cy="130" r="3" fill="rgba(255,255,255,0.45)" />
+                <line x1="140" y1="74" x2="140" y2="97" stroke="rgba(255,255,255,0.4)" strokeWidth="1" strokeDasharray="2 3" />
+                <line x1="140" y1="103" x2="140" y2="127" stroke="rgba(255,255,255,0.3)" strokeWidth="1" strokeDasharray="2 3" />
+                {/* Subtle orbital spark dots */}
+                <circle cx="62" cy="58" r="2.5" fill="rgba(255,255,255,0.55)" />
+                <circle cx="222" cy="158" r="2.5" fill="rgba(255,255,255,0.45)" />
+                <circle cx="206" cy="48" r="2" fill="rgba(255,255,255,0.35)" />
+              </svg>
+            </div>
+          </div>
         </div>
 
         {/* ======================================================== */}
