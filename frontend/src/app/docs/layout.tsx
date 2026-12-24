@@ -57,7 +57,7 @@ export default function RootLayout({
 }) {
   return (
     <div
-      className={`${literata.variable} ${figtree.variable} ${notoSerifBengali.variable} ${hindSiliguri.variable} bg-[#eaede8] text-[#14231f] font-sans antialiased selection:bg-[#efd985] selection:text-[#14231f]`}
+      className={`${literata.variable} ${figtree.variable} ${notoSerifBengali.variable} ${hindSiliguri.variable} bg-[#E7E7DD] text-[#1D1D1B] font-sans antialiased selection:bg-[#D9D9CC] selection:text-[#1D1D1B]`}
       style={{ minHeight: "100vh" }}
     >
       {children}

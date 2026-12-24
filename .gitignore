@@ -12,10 +12,15 @@
 .pytest_cache/
 
 # ==========================================
-# One-time Scratch Scripts & Logs
+# Local Scratch Scripts & Logs
 # ==========================================
 generate_thumbnail.js
 *.log
+
+# ==========================================
+# Local Demo / Scratch Folder (not pushed)
+# ==========================================
+demo/
 
 # ==========================================
 # OS Specific & Python Caches

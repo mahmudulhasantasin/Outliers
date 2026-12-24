@@ -18,10 +18,10 @@ const SYSTEM_ICON_MAP = {
 };
 
 const SYSTEM_THEME_MAP = {
-  chat: { color: "#153a32", bg: "#eaede8", border: "#c8d0c8" },
-  contract: { color: "#153a32", bg: "#eaede8", border: "#c8d0c8" },
-  lawyer: { color: "#153a32", bg: "#eaede8", border: "#c8d0c8" },
-  mcp: { color: "#153a32", bg: "#eaede8", border: "#c8d0c8" },
+  chat: { color: "#1D1D1B", bg: "#E7E7DD", border: "#D6D6CB" },
+  contract: { color: "#1D1D1B", bg: "#E7E7DD", border: "#D6D6CB" },
+  lawyer: { color: "#1D1D1B", bg: "#E7E7DD", border: "#D6D6CB" },
+  mcp: { color: "#1D1D1B", bg: "#E7E7DD", border: "#D6D6CB" },
 };
 
 interface ArchitectureExplorerProps {
@@ -212,7 +212,7 @@ export default function ArchitectureExplorer({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#153a32" />
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1D1D1B" />
               </marker>
 
               {/* Arrow Marker: Emerald Return Stream */}
@@ -225,7 +225,7 @@ export default function ArchitectureExplorer({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#153a32" />
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1D1D1B" />
               </marker>
 
               {/* Arrow Marker: Fallback/Tool Gold */}
@@ -238,7 +238,7 @@ export default function ArchitectureExplorer({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4c5b55" />
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#575752" />
               </marker>
             </defs>
 
@@ -1124,11 +1124,11 @@ function TopologyGrid({
     <g>
       {/* Return stream badge */}
       <g transform={`translate(${badgeX}, ${badgeY})`}>
-        <rect width={badgeW} height="46" rx="0" fill="#f6f7f3" stroke="#c8d0c8" strokeWidth="1.2" />
-        <text x={badgeW / 2} y="19" textAnchor="middle" fill="#14231f" fontSize="12.5" fontWeight="800">
+        <rect width={badgeW} height="46" rx="14" fill="#FFFFFF" stroke="#D6D6CB" strokeWidth="1.2" />
+        <text x={badgeW / 2} y="19" textAnchor="middle" fill="#1D1D1B" fontSize="12.5" fontWeight="800">
           {returnTitle}
         </text>
-        <text x={badgeW / 2} y="35" textAnchor="middle" fill="#4c5b55" fontSize="10.5">
+        <text x={badgeW / 2} y="35" textAnchor="middle" fill="#575752" fontSize="10.5">
           {returnSub}
         </text>
       </g>
@@ -1147,7 +1147,7 @@ function TopologyGrid({
             height={nodeHeight}
             isSelected={selectedNodeId === node.id}
             isHovered={hoveredNodeId === node.id}
-            accentColor="#153a32"
+            accentColor="#1D1D1B"
             onClick={() => onSelectNode(node.id)}
             onMouseEnter={() => onHoverNode(node.id)}
             onMouseLeave={() => onHoverNode(null)}
@@ -1185,7 +1185,7 @@ function TopologyGrid({
           <g key={idx}>
             <path
               d={d}
-              stroke="#153a32"
+              stroke="#1D1D1B"
               strokeWidth="2"
               fill="none"
               markerEnd="url(#arch-arrow)"
@@ -1193,7 +1193,7 @@ function TopologyGrid({
               className={animateFlow ? "arch-flowing-path" : ""}
             />
             {showLabel && (
-              <text x={lx} y={ly} textAnchor="start" fill="#4c5b55" fontSize="11.5" fontWeight="700">
+              <text x={lx} y={ly} textAnchor="start" fill="#575752" fontSize="11.5" fontWeight="700">
                 {label}
               </text>
             )}
@@ -1326,44 +1326,44 @@ function SvgNodeCard({
       <rect
         width={width}
         height={height}
-        rx="0"
-        fill="#f6f7f3"
-        stroke={isSelected ? "#153a32" : isHovered ? "#14231f" : "#c8d0c8"}
+        rx="14"
+        fill="#FFFFFF"
+        stroke={isSelected ? "#1D1D1B" : isHovered ? "#1D1D1B" : "#D6D6CB"}
         strokeWidth={isSelected ? "2" : isHovered ? "1.5" : "1"}
       />
 
       {/* Big phase number */}
-      <text x="18" y="44" fill="#c8d0c8" fontSize="30" fontWeight="700">
+      <text x="18" y="44" fill="#D6D6CB" fontSize="30" fontWeight="700">
         {String(idx + 1).padStart(2, "0")}
       </text>
 
       {/* Layer name */}
-      <text x="72" y="28" fill="#4c5b55" fontSize="10.5" fontWeight="700" letterSpacing="0.14em">
+      <text x="72" y="28" fill="#575752" fontSize="10.5" fontWeight="700" letterSpacing="0.14em">
         {node.layer.replace(/^\d+\.\s*/, "").toUpperCase()}
       </text>
 
       {/* Component title */}
-      <text x="72" y="50" fill="#14231f" fontSize="17" fontWeight="700">
+      <text x="72" y="50" fill="#1D1D1B" fontSize="17" fontWeight="700">
         {node.label.length > 30 ? node.label.slice(0, 28) + "…" : node.label}
       </text>
 
       {/* Tech stack — one small mono line */}
-      <text x="18" y="82" fill="#4c5b55" fontSize="10.5" fontFamily="monospace">
+      <text x="18" y="82" fill="#575752" fontSize="10.5" fontFamily="monospace">
         {node.tech.length > 52 ? node.tech.slice(0, 50) + "…" : node.tech}
       </text>
 
-      <line x1="18" y1="100" x2={width - 18} y2="100" stroke="#c8d0c8" strokeWidth="1" />
+      <line x1="18" y1="100" x2={width - 18} y2="100" stroke="#D6D6CB" strokeWidth="1" />
 
       {/* Role bullets — plain dashes */}
       {bullets.slice(0, 3).map((b, i) => (
-        <text key={i} x="18" y={124 + i * 21} fill="#14231f" fontSize="11.5" fontWeight="500">
+        <text key={i} x="18" y={124 + i * 21} fill="#1D1D1B" fontSize="11.5" fontWeight="500">
           — {b.length > 44 ? b.slice(0, 42) + "…" : b}
         </text>
       ))}
 
       {/* Selected marker only */}
       {isSelected && (
-        <text x={width - 18} y="44" textAnchor="end" fill="#1d5c43" fontSize="10.5" fontWeight="800" letterSpacing="0.1em">
+        <text x={width - 18} y="44" textAnchor="end" fill="#2F6B55" fontSize="10.5" fontWeight="800" letterSpacing="0.1em">
           ● ACTIVE
         </text>
       )}

@@ -4,7 +4,12 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Literata, Figtree, Noto_Serif_Bengali, Hind_Siliguri } from "next/font/google";
 import { Check, ArrowDownRight, ShieldCheck, Cpu, Bot, Send, CheckCircle2, KeyRound, Users, Database, Fingerprint, Search, Menu, X, BookOpen, EyeOff, Layers, Lock, Workflow, FileCheck, Zap } from "lucide-react";
 import ArchitectureExplorer from "./ArchitectureExplorer";
+import DocIllustration, { hasDocIllustration } from "./DocIllustrations";
 import Link from "next/link";
+
+const More = ({ children }: { children: React.ReactNode }) => (
+  <details className="more"><summary>Details</summary>{children}</details>
+);
 import { useAuth } from "@/context/AuthContext";
 import { getToken } from "@/lib/auth";
 
@@ -999,28 +1004,28 @@ const INITIAL_DOCS_DATA = {
 // ==========================================
 const STYLES = `
   .hearth-theme {
-    --bg-main: #eaede8;
-    --bg-surface: #f6f7f3;
-    --bg-alt: #f6f7f3;
-    --bg-accent: #f6f7f3;
-    --text-main: #14231f;
-    --text-dark: #14231f;
-    --text-secondary: #4c5b55;
-    --text-body: #4c5b55;
-    --border-color: #c8d0c8;
-    --sidebar-bg: #2c2c2c;
+    --bg-main: #E7E7DD;
+    --bg-surface: #FFFFFF;
+    --bg-alt: #FFFFFF;
+    --bg-accent: #FFFFFF;
+    --text-main: #1D1D1B;
+    --text-dark: #1D1D1B;
+    --text-secondary: #575752;
+    --text-body: #575752;
+    --border-color: #D6D6CB;
+    --sidebar-bg: #1D1D1B;
     --sidebar-text: #d4d4d0;
     --sidebar-active: #f1f4ee;
-    --highlight: #efd985;
-    --danger: #98292f;
-    --success: #1d5c43;
-    --warning: #7a5a00;
-    --accent-clay: #153a32;
-    --admin-color: #153a32;
-    --green-light: #f6f7f3;
-    --green-dark: #1d5c43;
-    --orange-light: #f6f7f3;
-    --orange-dark: #7a5a00;
+    --highlight: #D9D9CC;
+    --danger: #9B4A45;
+    --success: #2F6B55;
+    --warning: #7D6535;
+    --accent-clay: #1D1D1B;
+    --admin-color: #1D1D1B;
+    --green-light: #FFFFFF;
+    --green-dark: #2F6B55;
+    --orange-light: #FFFFFF;
+    --orange-dark: #7D6535;
     --font-heading: var(--font-literata), var(--font-noto-serif-bengali), Georgia, serif;
     --font-body: var(--font-figtree), var(--font-hind-siliguri), system-ui, sans-serif;
 
@@ -1438,6 +1443,59 @@ const STYLES = `
     .dataflow-pipeline-card { padding: 1.25rem 1rem; }
   }
 
+
+  /* ===== Light web redesign ===== */
+  .hearth-theme{--bg-main:#E7E7DD;--bg-surface:#FFFFFF;--bg-accent:#EFEFE8;flex-direction:column;--font-heading:var(--font-inter),var(--font-bangla),'Tiro Bangla',system-ui,sans-serif;--font-body:var(--font-heading)}
+  .mobile-header{display:flex;position:sticky;top:12px;z-index:90;margin:12px auto 0;width:min(1160px,94%);border:0;border-radius:99px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.06);padding:.7rem 1.4rem;gap:.75rem;flex-wrap:wrap}
+  .sidebar{display:none}
+  .sidebar.mobile-open{display:flex;position:fixed;inset:0 0 0 auto;width:min(360px,100%);height:100dvh;z-index:250;border:0}
+  .main-content{width:100%}
+  .doc-section{border:0;padding:clamp(3.5rem,6.5vw,6.5rem) 5vw;scroll-margin-top:90px}
+  .doc-inner{max-width:1160px}
+  .sec-head{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(2rem,5vw,5rem);align-items:center;margin-bottom:clamp(2.5rem,5vw,4.5rem)}
+  .sec-head.flip{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+  .sec-head.flip .sec-head-text{order:2}
+  .sec-head.flip .doc-ill-wrap{order:1}
+  .sec-head.no-art{grid-template-columns:1fr}
+  .sec-head.no-art .headline{max-width:24ch}
+  .sec-head-text{min-width:0}
+  .doc-ill-wrap{width:100%;max-width:480px;justify-self:center}
+  .doc-ill{display:block;width:100%;height:auto;overflow:visible}
+  .eyebrow{display:inline-flex;align-items:center;gap:.5rem;text-transform:uppercase;letter-spacing:.09em;font-size:.8rem;font-weight:700;color:#575752;margin-bottom:1rem}
+  .headline{font-size:clamp(2.2rem,4.3vw,3.8rem);font-weight:800;letter-spacing:-.04em;line-height:1.04;margin:0;max-width:none}
+  .hero-main-headline{font-size:clamp(2.6rem,6vw,5rem);font-weight:800;letter-spacing:-.045em;line-height:1.02}
+  .hero-description{border:0;padding:0;font-size:18px;max-width:56ch}
+  .lady-justice-frame{position:relative}
+  .lady-justice-frame::before{content:"";position:absolute;inset:6% 2% 8%;z-index:0;background:#C3DAF5;border-radius:58% 42% 47% 53%/52% 45% 55% 48%;opacity:.75}
+  .lady-justice-img{position:relative;z-index:1}
+  .product-card,.biz-card,.market-card,.benchmark-card,.pillar-card,.team-card,.stack-card,.roadmap-card,.sec-card,.arch-layer-card,.dataflow-pipeline-card,.demo-wrap,.audit-viewer,.api-explorer,.comp-table-wrap,.matrix-table-wrap,.changelog-table-wrap{border:0;border-radius:24px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.04)}
+  .btn,.pc-btn,.demo-tab-btn,.api-tab-btn,.matrix-filter-btn,.mobile-toggle,.badge,.badge-ui,.jump-pill,.sec-role-pill{border-radius:99px}
+  .demo-sim-box,.api-item,.audit-clause-card,.audit-score-banner,.msg-user,.msg-ai-bubble,.msg-grounding,.search-box{border-radius:18px}
+  .telemetry-panel,.telemetry-ledger{border:0}
+  .telemetry-ledger tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
+  .telemetry-ledger tr{display:flex;flex-direction:column-reverse;gap:1rem;background:#fff;border:0;border-radius:24px;padding:1.75rem}
+  .telemetry-ledger td,.telemetry-ledger td.tl-right{padding:0;text-align:left}
+  .tl-num{font-size:2.8rem;font-weight:800}
+  .ruled-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:1.5rem;border:0}
+  .ruled-row{display:flex;flex-direction:column;gap:1.25rem;background:#fff;border:0;border-radius:24px;padding:2.25rem}
+  .ruled-metric,.ruled-num{font-size:2rem;font-weight:800}
+  [data-section="gtm"] .ruled-row{border-top:6px solid var(--sidebar-bg)}
+  .grid-2,.grid-3{gap:2rem}
+  .market-card{text-align:center;background:transparent;box-shadow:none}
+  .market-card .market-val{display:grid;place-items:center;margin:0 auto 1.5rem;border-radius:50%;background:#fff;width:230px;height:230px;font-size:2.8rem}
+  .market-card:nth-child(2) .market-val{width:180px;height:180px;margin-top:25px}
+  .market-card:nth-child(3) .market-val{width:130px;height:130px;margin-top:50px;background:#1D1D1B;color:#fff;font-size:2rem}
+  .ring{width:110px;height:110px;border-radius:50%;order:-1;mask:radial-gradient(circle,transparent 58%,#000 59%);margin-bottom:1rem}
+  .benchmark-card{padding:2rem}.bench-val{font-size:2.8rem;font-weight:800}.bench-label,.pc-tag,.stack-layer,.market-tier,.team-role{text-transform:none;letter-spacing:0}
+  .comp-table-wrap,.matrix-table-wrap,.changelog-table-wrap{padding:1rem 1.5rem}
+  .comp-table th.highlight,.comp-table td.highlight{background:var(--bg-accent)}
+  .dataflow-cards-track{grid-template-columns:1fr;max-width:820px;margin:auto}
+  .dataflow-pipeline-card{padding:2rem}.dataflow-card-icon-wrap{width:72px;height:72px;border-radius:50%}.dataflow-card-icon-wrap svg{width:34px;height:34px}
+  .whitepaper-divider{justify-content:center;padding:5rem 5vw 1rem;border:0}.whitepaper-divider::before,.whitepaper-divider::after{display:none}
+  .whitepaper-divider-tag{font-size:clamp(1.3rem,3vw,2rem);text-transform:none;letter-spacing:-.02em;white-space:normal;text-align:center}
+  .arch-master-wrapper{border:0!important;border-radius:24px!important}
+  .more{margin-top:.75rem}.more summary{cursor:pointer;font-weight:700;font-size:14px}.more[open] summary{margin-bottom:.75rem}
+  @media(max-width:760px){.sec-head,.sec-head.flip{grid-template-columns:1fr;gap:1.5rem}.sec-head.flip .sec-head-text{order:1}.sec-head.flip .doc-ill-wrap{order:2}.doc-ill-wrap{max-width:400px}.doc-section{padding:3.5rem 1.1rem}.mobile-header{border-radius:22px}.topbar-right{flex-wrap:wrap}}
   /* ======================================================== */
   /* A4 PRINT PAGINATION                                      */
   /* ======================================================== */
@@ -1650,21 +1708,37 @@ const Section = ({
   headline,
   children,
   altBg,
+  flip,
 }: {
   id?: string;
   eyebrow?: string;
   headline?: string;
   children: React.ReactNode;
   altBg?: boolean;
-}) => (
-  <section id={id} data-section={id} className={`doc-section${altBg ? " alt" : ""}`}>
-    <div className="doc-inner">
-      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-      {headline && <h2 className="headline">{headline}</h2>}
-      {children}
-    </div>
-  </section>
-);
+  flip?: boolean;
+}) => {
+  const artId = hasDocIllustration(id) ? id : undefined;
+  return (
+    <section id={id} data-section={id} className={`doc-section${altBg ? " alt" : ""}`}>
+      <div className="doc-inner">
+        {headline && (
+          <div className={`sec-head${flip && artId ? " flip" : ""}${artId ? "" : " no-art"}`}>
+            <div className="sec-head-text">
+              {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+              <h2 className="headline">{headline}</h2>
+            </div>
+            {artId && (
+              <div className="doc-ill-wrap">
+                <DocIllustration id={artId} />
+              </div>
+            )}
+          </div>
+        )}
+        {children}
+      </div>
+    </section>
+  );
+};
 
 // ==========================================
 // 🚫 403 NOT AVAILABLE GATE
@@ -1828,6 +1902,7 @@ export default function DocsSystem() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handleBeforePrint = () => {
+      document.querySelectorAll("details").forEach((el) => (el.open = true));
       document.querySelectorAll("img").forEach((img) => {
         img.loading = "eager";
       });
@@ -2231,6 +2306,17 @@ export default function DocsSystem() {
             AdvoTech <span className="brand-accent">Copilot</span>
           </span>
         </a>
+        <div className="topbar-right">
+            <button className="btn" onClick={handleCopyLink}>
+              {copied ? "✓ Copied!" : "🔗 Share"}
+            </button>
+            <button className="btn markdown-btn" onClick={handleMarkdownExport}>
+              ↓ Markdown
+            </button>
+            <button className="btn primary-btn" onClick={handlePrint}>
+              ⎙ Export PDF
+            </button>
+          </div>
         <button className="mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
           {mobileMenuOpen ? <X size={16} strokeWidth={2.4} /> : <Menu size={16} strokeWidth={2.4} />}
           <span>{mobileMenuOpen ? "Close" : "Sections"}</span>
@@ -2378,28 +2464,6 @@ export default function DocsSystem() {
 
       {/* 📄 MAIN CONTENT CONTAINER */}
       <main className="main-content" style={{ paddingBottom: isAdminMode ? "6rem" : "2rem" }}>
-        {/* TOPBAR */}
-        <div className="topbar">
-          <div className="topbar-left">
-            <a href="#top" className="topbar-brand" style={{ textDecoration: "none" }}>
-              <img src="/logo.svg" alt="AdvoTech Copilot" className="brand-logo" style={{ width: "24px", height: "24px", objectFit: "contain", flexShrink: 0 }} />
-              <span className="brand-title">AdvoTech <span style={{ color: "var(--accent-clay)" }}>Copilot</span></span>
-            </a>
-          </div>
-
-          <div className="topbar-right">
-            <button className="btn" onClick={handleCopyLink}>
-              {copied ? "✓ Copied!" : "🔗 Share"}
-            </button>
-            <button className="btn markdown-btn" onClick={handleMarkdownExport}>
-              ↓ Markdown
-            </button>
-            <button className="btn primary-btn" onClick={handlePrint}>
-              ⎙ Export PDF
-            </button>
-          </div>
-        </div>
-
         {/* ======================================================== */}
         {/* 00. EXECUTIVE HERO — LADY JUSTICE VISUAL INTEGRATION      */}
         {/* ======================================================== */}
@@ -2519,7 +2583,7 @@ export default function DocsSystem() {
                   <div className="ruled-right">
                     <span className="ruled-badge">{card.badge}</span>
                     <h3 className="ruled-title">{card.title}</h3>
-                    <p className="ruled-desc">{card.desc}</p>
+                    <More><p className="ruled-desc">{card.desc}</p></More>
                   </div>
                 </div>
               ))}
@@ -2531,7 +2595,7 @@ export default function DocsSystem() {
         {/* 02. THE SOLUTION                                         */}
         {/* ======================================================== */}
         <div data-section="solution">
-          <Section id="solution" eyebrow="02. The Solution" headline={d.pitch.solution.headline} altBg>
+          <Section id="solution" eyebrow="02. The Solution" headline={d.pitch.solution.headline} altBg flip>
             <div className="grid-2">
               {d.pitch.solution.products.map((p, i) => (
                 <div key={i} className="product-card">
@@ -2555,14 +2619,14 @@ export default function DocsSystem() {
                       </div>
                     ))}
                   </div>
-                  <ul className={`pc-checks ${p.tagColor}`}>
+                  <More><ul className={`pc-checks ${p.tagColor}`}>
                     {p.highlights.map((h, j) => (
                       <li key={j}>
                         <span className="pc-check-chip"><Check size={11} strokeWidth={3.5} /></span>
                         <span>{h}</span>
                       </li>
                     ))}
-                  </ul>
+                  </ul></More>
                   <a href={p.anchor} className="pc-btn">
                     <span>{p.cta}</span>
                     <ArrowDownRight size={16} strokeWidth={2.5} />
@@ -2587,7 +2651,7 @@ export default function DocsSystem() {
                   <div className="ruled-right">
                     <div className="ruled-badge">{curve.subtitle}</div>
                     <h3 className="ruled-title">{curve.title}</h3>
-                    <p className="ruled-desc">{curve.desc}</p>
+                    <More><p className="ruled-desc">{curve.desc}</p></More>
                   </div>
                 </div>
               ))}
@@ -2599,7 +2663,7 @@ export default function DocsSystem() {
         {/* 04. PRODUCT DEMO (Interactive Copilot + Audit Viewer)     */}
         {/* ======================================================== */}
         <div data-section="demo">
-          <Section id="judge-quickstart" eyebrow="00. Judge Quickstart" headline="Try the Live Product in 2 Minutes">
+          <Section id="judge-quickstart" eyebrow="00. Judge Quickstart" headline="Try the Live Product in 2 Minutes" flip>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem", fontSize: "0.95rem", lineHeight: 1.7, color: "var(--text-body)" }}>
               <p style={{ margin: 0 }}>
                 <strong>1. Instant profiles.</strong> Open <Link href="/" style={{ fontWeight: 700, color: "var(--green-dark)" }}>sign-in</Link> → <strong>⚡ Instant Access for Judge</strong> → pick Citizen/SME, Advocate, or Enterprise.
@@ -2820,7 +2884,7 @@ export default function DocsSystem() {
         {/* 05. MARKET OPPORTUNITY                                   */}
         {/* ======================================================== */}
         <div data-section="market">
-          <Section id="market" eyebrow="05. Market Opportunity" headline={d.pitch.market.headline}>
+          <Section id="market" eyebrow="05. Market Opportunity" headline={d.pitch.market.headline} flip>
             <div className="grid-3">
               {d.pitch.market.segments.map((seg, i) => (
                 <div key={i} className="market-card">
@@ -2861,11 +2925,11 @@ export default function DocsSystem() {
                     <div className="biz-price">{stream.price}</div>
                     <div className="biz-subtext">{stream.subtext}</div>
                   </div>
-                  <ul className="biz-list">
+                  <More><ul className="biz-list">
                     {stream.features.map((f, j) => (
                       <li key={j}>{f}</li>
                     ))}
-                  </ul>
+                  </ul></More>
                 </div>
               ))}
             </div>
@@ -2886,9 +2950,7 @@ export default function DocsSystem() {
                   <span className="bench-label">{m.label}</span>
                   <div className="bench-val">{m.value}</div>
                   <div className="bench-sub">{m.sub}</div>
-                  <div className="bench-bar">
-                    <div className="bench-fill" style={{ width: `${m.score}%` }}></div>
-                  </div>
+                  {m.value.endsWith("%") && <div className="ring" style={{ background: `conic-gradient(var(--sidebar-bg) ${m.score}%, var(--bg-main) 0)` }} />}
                 </div>
               ))}
             </div>
@@ -2899,7 +2961,7 @@ export default function DocsSystem() {
         {/* 08. COMPETITION                                          */}
         {/* ======================================================== */}
         <div data-section="competition">
-          <Section id="competition" eyebrow="08. Competition" headline={d.pitch.competition.headline} altBg>
+          <Section id="competition" eyebrow="08. Competition" headline={d.pitch.competition.headline} altBg flip>
             <p className="section-lead">
               Global legal-tech tools ignore regional statutory gazettes, while traditional chambers lack software scale and accessibility.
             </p>
@@ -2943,7 +3005,7 @@ export default function DocsSystem() {
                   </div>
                   <div className="ruled-right">
                     <h3 className="ruled-title">{pillar.title}</h3>
-                    <p className="ruled-desc">{pillar.desc}</p>
+                    <More><p className="ruled-desc">{pillar.desc}</p></More>
                   </div>
                 </div>
               ))}
@@ -2955,7 +3017,7 @@ export default function DocsSystem() {
         {/* 10. GO-TO-MARKET                                         */}
         {/* ======================================================== */}
         <div data-section="gtm">
-          <Section id="gtm" eyebrow="10. Go-To-Market" headline={d.pitch.go_to_market.headline} altBg>
+          <Section id="gtm" eyebrow="10. Go-To-Market" headline={d.pitch.go_to_market.headline} altBg flip>
             <div className="ruled-list">
               {d.pitch.go_to_market.phases.map((p, i) => (
                 <div key={i} className="ruled-row">
@@ -2965,7 +3027,7 @@ export default function DocsSystem() {
                   </div>
                   <div className="ruled-right">
                     <h3 className="ruled-title">{p.step}</h3>
-                    <p className="ruled-desc">{p.strategy}</p>
+                    <More><p className="ruled-desc">{p.strategy}</p></More>
                   </div>
                 </div>
               ))}
@@ -3051,7 +3113,7 @@ export default function DocsSystem() {
                         {member.email}
                       </a>
                     ) : null}
-                    <div className="team-exp">{member.expertise}</div>
+                    <More><div className="team-exp">{member.expertise}</div></More>
                   </div>
                 </div>
               ))}
@@ -3070,7 +3132,7 @@ export default function DocsSystem() {
         {/* A. PRODUCT OVERVIEW                                      */}
         {/* ======================================================== */}
         <div data-section="overview">
-          <Section id="overview" eyebrow="A. Product Overview" headline={d.tech.product_overview.headline} altBg>
+          <Section id="overview" eyebrow="A. Product Overview" headline={d.tech.product_overview.headline} altBg flip>
             <p className="paragraph">{d.tech.product_overview.desc}</p>
             <h3 style={{ fontFamily: "var(--font-heading)", fontSize: "1.4rem", margin: "2rem 0 1rem 0", color: "var(--text-dark)" }}>
               Core Target User Personas & Workflows
@@ -3127,7 +3189,7 @@ export default function DocsSystem() {
         {/* C. 5-PHASE DATA FLOW: Input → Processing → AI → Output → Feedback */}
         {/* ======================================================== */}
         <div data-section="data-flow">
-          <Section id="data-flow" eyebrow="C. Data Flow Architecture" headline={d.tech.data_flow.headline} altBg>
+          <Section id="data-flow" eyebrow="C. Data Flow Architecture" headline={d.tech.data_flow.headline} altBg flip>
             <p className="section-lead">
               A five-stage sequential pipeline guaranteeing sovereign data privacy, measured citation grounding (94.4% on the tracked benchmark), and verifiable statutory grounding before output delivery.
             </p>
@@ -3197,7 +3259,7 @@ export default function DocsSystem() {
                       <td>
                         <span style={{ fontSize: "14px", color: "var(--text-dark)", fontWeight: 600 }}>{f.tier}</span>
                       </td>
-                      <td style={{ color: "var(--text-body)", fontSize: "0.88rem" }}>{f.note}</td>
+                      <td style={{ color: "var(--text-body)", fontSize: "0.88rem" }}><More>{f.note}</More></td>
                     </tr>
                   ))}
                 </tbody>
@@ -3210,13 +3272,13 @@ export default function DocsSystem() {
         {/* E. TECH STACK                                            */}
         {/* ======================================================== */}
         <div data-section="tech-stack">
-          <Section id="tech-stack" eyebrow="E. Technology Stack" headline="Tiered Production Infrastructure Breakdown" altBg>
+          <Section id="tech-stack" eyebrow="E. Technology Stack" headline="Tiered Production Infrastructure Breakdown" altBg flip>
             <div className="stack-grid">
               {d.tech.tech_stack.map((st, i) => (
                 <div key={i} className="stack-card">
                   <span className="stack-layer">{st.layer}</span>
                   <div className="stack-items">{st.items}</div>
-                  <p className="stack-desc">{st.desc}</p>
+                  <More><p className="stack-desc">{st.desc}</p></More>
                 </div>
               ))}
             </div>
@@ -3279,12 +3341,12 @@ export default function DocsSystem() {
                       </button>
                     </div>
                     <p className="api-desc">{api.desc}</p>
-                    {api.payload && (
+                    <More>{api.payload && (
                       <div className="api-payload">
                         <span style={{ opacity: 0.6 }}>Sample Payload / Query: </span>
                         {api.payload}
                       </div>
-                    )}
+                    )}</More>
                   </div>
                 ))}
               </div>
@@ -3296,7 +3358,7 @@ export default function DocsSystem() {
         {/* G. DATA LAYER                                            */}
         {/* ======================================================== */}
         <div data-section="data-layer">
-          <Section id="data-layer" eyebrow="G. Data & Privacy Layer" headline={d.tech.data_layer.headline} altBg>
+          <Section id="data-layer" eyebrow="G. Data & Privacy Layer" headline={d.tech.data_layer.headline} altBg flip>
             {(() => {
               const DATA_ICONS: Record<string, React.ReactNode> = {
                 "book-open":    <BookOpen className="sec-card-icon" />,
@@ -3368,7 +3430,7 @@ export default function DocsSystem() {
         {/* I. PRODUCT ROADMAP                                       */}
         {/* ======================================================== */}
         <div data-section="roadmap">
-          <Section id="roadmap" eyebrow="I. Product Roadmap" headline="Multi-Phase Engineering & Jurisdictional Milestones" altBg>
+          <Section id="roadmap" eyebrow="I. Product Roadmap" headline="Multi-Phase Engineering & Jurisdictional Milestones" altBg flip>
             <div className="roadmap-grid">
               {[
                 { phase: "Short-Term", ...d.tech.roadmap.short },
@@ -3427,7 +3489,7 @@ export default function DocsSystem() {
         {/* K. SECURITY & RBAC                                       */}
         {/* ======================================================== */}
         <div data-section="security">
-          <Section id="security" eyebrow="K. Security & RBAC" headline={d.tech.security.headline} altBg>
+          <Section id="security" eyebrow="K. Security & RBAC" headline={d.tech.security.headline} altBg flip>
             {(() => {
               const SEC_ICONS: Record<string, React.ReactNode> = {
                 "key":          <KeyRound className="sec-card-icon" />,
@@ -3520,7 +3582,7 @@ export default function DocsSystem() {
         {/* O. CHANGELOG                                             */}
         {/* ======================================================== */}
         <div data-section="changelog">
-          <Section id="changelog" eyebrow="O. Version History" headline="Continuous Deployment Changelog">
+          <Section id="changelog" eyebrow="O. Version History" headline="Continuous Deployment Changelog" flip>
             <div className="changelog-table-wrap">
               <table className="changelog-table">
                 <thead>
@@ -3537,7 +3599,7 @@ export default function DocsSystem() {
                         <span className="version-badge">{entry.v}</span>
                       </td>
                       <td style={{ color: "var(--text-body)", fontSize: "14px", fontWeight: 600 }}>{entry.date}</td>
-                      <td style={{ color: "var(--text-body)", fontSize: "15px" }}>{entry.changes}</td>
+                      <td style={{ color: "var(--text-body)", fontSize: "15px" }}><More>{entry.changes}</More></td>
                     </tr>
                   ))}
                 </tbody>
