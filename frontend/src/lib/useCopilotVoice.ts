@@ -10,6 +10,7 @@ const VOICE_LANG_STORAGE_KEY = "copilot_voice_lang";
 const MAX_RECORDING_SECONDS = 90;
 const MAX_FRONTEND_TTS_CHARS = 4000;
 const VAD_SPEECH_RMS_THRESHOLD = 0.024;
+const VAD_MIN_SPEECH_MS = 120;
 const VAD_SILENCE_HOLD_MS = 1550;
 const VAD_MIN_CAPTURE_MS = 900;
 const MAX_CONSECUTIVE_EMPTY_LIVE_TURNS = 2;
@@ -185,7 +186,10 @@ export function useCopilotVoice({
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const vadRafRef = useRef<number | null>(null);
+  const vadMonitorReadyRef = useRef(false);
   const vadSpeechStartedRef = useRef(false);
+  const vadSpeechMsRef = useRef(0);
+  const vadLastTickAtRef = useRef(0);
   const vadLastSpeechAtRef = useRef(0);
   const vadStartedAtRef = useRef(0);
 
@@ -274,6 +278,7 @@ export function useCopilotVoice({
       }
       audioCtxRef.current = null;
     }
+    vadMonitorReadyRef.current = false;
     setVoiceLevel(0);
   }, []);
 
@@ -595,6 +600,9 @@ export function useCopilotVoice({
             (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
           if (AudioCtx) {
             const ctx = new AudioCtx();
+            if (ctx.state === "suspended") {
+              void ctx.resume().catch(() => {});
+            }
             const source = ctx.createMediaStreamSource(stream);
             const analyser = ctx.createAnalyser();
             analyser.fftSize = 1024;
@@ -602,13 +610,20 @@ export function useCopilotVoice({
             audioCtxRef.current = ctx;
 
             const data = new Uint8Array(analyser.fftSize);
+            vadMonitorReadyRef.current = false;
             vadSpeechStartedRef.current = false;
+            vadSpeechMsRef.current = 0;
+            vadLastTickAtRef.current = 0;
             vadStartedAtRef.current = performance.now();
             vadLastSpeechAtRef.current = vadStartedAtRef.current;
 
             const tickVad = () => {
               if (!mediaRecorderRef.current || mediaRecorderRef.current.state !== "recording") {
                 return;
+              }
+              const now = performance.now();
+              if (ctx.state === "running") {
+                vadMonitorReadyRef.current = true;
               }
               analyser.getByteTimeDomainData(data);
               let sumSq = 0;
@@ -619,10 +634,18 @@ export function useCopilotVoice({
               const rms = Math.sqrt(sumSq / data.length);
               setVoiceLevel(Math.min(1, rms * 6));
 
-              const now = performance.now();
+              const dt =
+                vadLastTickAtRef.current > 0
+                  ? Math.min(200, Math.max(0, now - vadLastTickAtRef.current))
+                  : 0;
+              vadLastTickAtRef.current = now;
+
               if (rms > VAD_SPEECH_RMS_THRESHOLD) {
-                vadSpeechStartedRef.current = true;
+                vadSpeechMsRef.current += dt;
                 vadLastSpeechAtRef.current = now;
+                if (vadSpeechMsRef.current >= VAD_MIN_SPEECH_MS) {
+                  vadSpeechStartedRef.current = true;
+                }
               }
 
               if (
@@ -653,6 +676,8 @@ export function useCopilotVoice({
         recorder.onstop = async () => {
           const wasDiscarded = voiceDiscardRef.current;
           const wasLiveCapture = isLiveCaptureRef.current;
+          const hadVadMonitor = vadMonitorReadyRef.current;
+          const hadSpeech = vadSpeechMsRef.current >= VAD_MIN_SPEECH_MS;
           const chunks = audioChunksRef.current;
           const recMime = normalizeUploadMime(
             recorder.mimeType || format.mimeType || "audio/webm"
@@ -679,6 +704,36 @@ export function useCopilotVoice({
                 ? "অডিও রেকর্ড খুব ছোট ছিল, অনুগ্রহ করে আবার বলুন।"
                 : "Recording was too short. Please try speaking again."
             );
+            return;
+          }
+
+          if (hadVadMonitor && !hadSpeech) {
+            setVoiceStatus("idle");
+            setRecordingSeconds(0);
+            if (wasLiveCapture && liveVoiceActiveRef.current) {
+              emptyLiveTurnsRef.current += 1;
+              if (emptyLiveTurnsRef.current <= MAX_CONSECUTIVE_EMPTY_LIVE_TURNS) {
+                callbacksRef.current.onInfo?.(
+                  callbacksRef.current.isBn
+                    ? "শোনা যায়নি, আবার বলুন..."
+                    : "No speech detected — listening again..."
+                );
+                scheduleNextLiveTurn();
+              } else {
+                setLiveVoiceActive(false);
+                callbacksRef.current.onInfo?.(
+                  callbacksRef.current.isBn
+                    ? "কোনো কথা শনাক্ত না হওয়ায় লাইভ ভয়েস বন্ধ করা হয়েছে।"
+                    : "Live voice paused after silence."
+                );
+              }
+            } else {
+              callbacksRef.current.onInfo?.(
+                callbacksRef.current.isBn
+                  ? "কোনো কথা শোনা যায়নি। অনুগ্রহ করে স্পষ্ট করে বলুন।"
+                  : "No speech detected. Please speak clearly and try again."
+              );
+            }
             return;
           }
 
