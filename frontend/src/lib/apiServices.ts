@@ -311,7 +311,10 @@ export interface ContractClause {
   statute_citation?: string;
   statute_text?: string;
   statute_url?: string | null;
-  verification_status?: "VERIFIED" | "UNVERIFIED" | "COMMERCIAL_STANDARD" | "PLAYBOOK_RULE" | string;
+  verification_status?: "VERIFIED" | "UNVERIFIED" | "REPEALED" | "COMMERCIAL_STANDARD" | "PLAYBOOK_RULE" | string;
+  currency_status?: string;
+  replaced_by?: string;
+  repeal_note?: string;
   statutory_status?: string;
   is_statute_verified?: boolean;
   statute_verified_label?: string;

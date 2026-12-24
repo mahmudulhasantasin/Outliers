@@ -210,7 +210,9 @@ export default function ClauseFindingCard({
         <div className="rounded-xl border border-(--text-primary)/10 bg-(--bg-surface)/50 p-3.5 space-y-2 print:bg-white print:border-neutral-200">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-(--text-primary)">
-              {verificationStatus === "VERIFIED" ? (
+              {verificationStatus === "REPEALED" ? (
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+              ) : verificationStatus === "VERIFIED" ? (
                 <Scale className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               ) : verificationStatus === "COMMERCIAL_STANDARD" ? (
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -226,12 +228,30 @@ export default function ClauseFindingCard({
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              {finding.is_statute_verified && (
+            <div className="flex flex-wrap items-center gap-2">
+              {verificationStatus === "REPEALED" ? (
+                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-rose-500/12 text-rose-700 dark:text-rose-300 border border-rose-500/25 print:bg-rose-50 print:text-rose-900 print:border-rose-400">
+                  {finding.replaced_by
+                    ? isBn
+                      ? `রহিত — ব্যবহার করুন: ${finding.replaced_by}`
+                      : `Repealed — Use ${finding.replaced_by}`
+                    : isBn
+                    ? "রহিত আইন"
+                    : "Repealed Law"}
+                </span>
+              ) : verificationStatus === "PLAYBOOK_RULE" ? (
+                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-sky-500/12 text-sky-700 dark:text-sky-300 border border-sky-500/25 print:bg-sky-50 print:text-sky-900 print:border-sky-400">
+                  {isBn ? "কোম্পানি প্লেবুক" : "Playbook Rule"}
+                </span>
+              ) : verificationStatus === "UNVERIFIED" ? (
+                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/25 print:bg-amber-50 print:text-amber-900 print:border-amber-400">
+                  {isBn ? "অযাচাইকৃত রেফারেন্স" : "Unverified Ref"}
+                </span>
+              ) : finding.is_statute_verified ? (
                 <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 print:bg-emerald-50 print:text-emerald-900 print:border-emerald-400">
                   {isBn ? "bdlaws যাচাইকৃত" : "bdlaws verified"}
                 </span>
-              )}
+              ) : null}
               {finding.statute_url && (
                 <a
                   href={finding.statute_url}
@@ -245,6 +265,12 @@ export default function ClauseFindingCard({
               )}
             </div>
           </div>
+
+          {verificationStatus === "REPEALED" && finding.repeal_note && (
+            <p className="text-[11px] text-rose-700 dark:text-rose-300 leading-snug">
+              {finding.repeal_note}
+            </p>
+          )}
 
           {statuteText && (
             <div>

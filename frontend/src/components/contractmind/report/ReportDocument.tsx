@@ -32,6 +32,7 @@ export default function ReportDocument({
 }: ReportDocumentProps) {
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
+  const [verificationFilter, setVerificationFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [reviewMap, setReviewMap] = useState<Record<string, ReviewDecision>>({});
   const [copiedApproved, setCopiedApproved] = useState(false);
@@ -78,6 +79,30 @@ export default function ReportDocument({
     return { actionableFindings: actionable, compliantClauses: compliant };
   }, [result.clauses]);
 
+  const resolveVerificationBucket = (f: ContractClause): string => {
+    const status = String(f.verification_status || "").toUpperCase();
+    if (status === "REPEALED") return "REPEALED";
+    if (status === "PLAYBOOK_RULE") return "PLAYBOOK_RULE";
+    if (status === "UNVERIFIED") return "UNVERIFIED";
+    if (status === "VERIFIED" || f.is_statute_verified) return "VERIFIED";
+    return "COMMERCIAL_STANDARD";
+  };
+
+  const verificationCounts = useMemo(() => {
+    const counts = {
+      VERIFIED: 0,
+      REPEALED: 0,
+      UNVERIFIED: 0,
+      PLAYBOOK_RULE: 0,
+      COMMERCIAL_STANDARD: 0,
+    };
+    for (const f of actionableFindings) {
+      const bucket = resolveVerificationBucket(f) as keyof typeof counts;
+      counts[bucket] += 1;
+    }
+    return counts;
+  }, [actionableFindings]);
+
   const filteredFindings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return actionableFindings.filter((f) => {
@@ -88,6 +113,9 @@ export default function ReportDocument({
       if (categoryFilter !== "ALL") {
         const cat = String(f.finding_category || "COMMERCIAL_EXPOSURE").toUpperCase();
         if (cat !== categoryFilter) return false;
+      }
+      if (verificationFilter !== "ALL") {
+        if (resolveVerificationBucket(f) !== verificationFilter) return false;
       }
       if (q) {
         const blob = [
@@ -107,7 +135,7 @@ export default function ReportDocument({
       }
       return true;
     });
-  }, [actionableFindings, priorityFilter, categoryFilter, searchQuery]);
+  }, [actionableFindings, priorityFilter, categoryFilter, verificationFilter, searchQuery]);
 
   const reviewedCount = actionableFindings.filter((f, idx) => {
     const k = f.finding_id || `F-${idx + 1}`;
@@ -228,6 +256,85 @@ export default function ReportDocument({
       <div id="sec-risk" className="scroll-mt-20">
         <RiskDashboard result={result} isBn={isBn} />
       </div>
+
+      {/* Verification Transparency Summary Strip */}
+      {actionableFindings.length > 0 && (
+        <div
+          aria-label={isBn ? "যাচাইকরণ সারাংশ" : "Citation verification summary"}
+          className="rounded-xl border border-(--text-primary)/10 bg-(--bg-card) px-4 py-3 flex flex-wrap items-center gap-2 text-[11px] font-mono print:border-neutral-300"
+        >
+          <span className="text-(--text-muted) uppercase tracking-wider mr-1">
+            {isBn ? "যাচাইকরণ:" : "Verification:"}
+          </span>
+          {(
+            [
+              {
+                key: "VERIFIED",
+                count: verificationCounts.VERIFIED,
+                label: isBn ? "bdlaws যাচাইকৃত" : "Verified (bdlaws)",
+                cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+                alwaysShow: true,
+              },
+              {
+                key: "REPEALED",
+                count: verificationCounts.REPEALED,
+                label: isBn ? "রহিত আইন" : "Repealed",
+                cls: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+                alwaysShow: false,
+              },
+              {
+                key: "UNVERIFIED",
+                count: verificationCounts.UNVERIFIED,
+                label: isBn ? "অযাচাইকৃত" : "Unverified",
+                cls: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
+                alwaysShow: true,
+              },
+              {
+                key: "PLAYBOOK_RULE",
+                count: verificationCounts.PLAYBOOK_RULE,
+                label: isBn ? "প্লেবুক" : "Playbook",
+                cls: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+                alwaysShow: false,
+              },
+              {
+                key: "COMMERCIAL_STANDARD",
+                count: verificationCounts.COMMERCIAL_STANDARD,
+                label: isBn ? "বাণিজ্যিক" : "Commercial",
+                cls: "border-(--text-primary)/15 bg-(--bg-surface) text-(--text-muted)",
+                alwaysShow: false,
+              },
+            ] as const
+          )
+            .filter((item) => item.alwaysShow || item.count > 0)
+            .map((item) => {
+              const active = verificationFilter === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() =>
+                    setVerificationFilter((prev) => (prev === item.key ? "ALL" : item.key))
+                  }
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${item.cls} ${
+                    active ? "ring-2 ring-offset-1 ring-(--text-primary)/30 font-bold" : "opacity-90 hover:opacity-100"
+                  }`}
+                >
+                  <span className="font-bold">{item.count}</span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          {verificationFilter !== "ALL" && (
+            <button
+              type="button"
+              onClick={() => setVerificationFilter("ALL")}
+              className="ml-auto text-[11px] font-mono text-(--text-muted) hover:text-(--text-primary) underline cursor-pointer print:hidden"
+            >
+              {isBn ? "ফিল্টার মুছুন" : "Clear filter"}
+            </button>
+          )}
+        </div>
+      )}
 
       <div id="sec-register" className="scroll-mt-20">
         <FindingsTable

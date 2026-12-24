@@ -23,13 +23,25 @@ export default function CountUp({
   separator = ',',
   className = '',
 }: CountUpProps) {
-  const [val, setVal] = useState<number>(from);
+  // Initialize to the real target value so SSR, no-JS, and slow-network renders
+  // never display misleading "0" / "0.0%" placeholders.
+  const [val, setVal] = useState<number>(to);
   const ref = useRef<HTMLSpanElement>(null);
   const animatedRef = useRef<boolean>(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setVal(to);
+      return;
+    }
+
+    let rafId = 0;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -50,13 +62,13 @@ export default function CountUp({
             setVal(current);
 
             if (progress < 1) {
-              requestAnimationFrame(tick);
+              rafId = requestAnimationFrame(tick);
             } else {
               setVal(to);
             }
           };
 
-          requestAnimationFrame(tick);
+          rafId = requestAnimationFrame(tick);
         }
       },
       { threshold: 0.2 }
@@ -66,6 +78,7 @@ export default function CountUp({
 
     return () => {
       observer.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [to, from, duration]);
 
