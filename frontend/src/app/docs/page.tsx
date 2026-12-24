@@ -1199,7 +1199,7 @@ const STYLES = `
 
   /* Interactive Demo Simulation */
   .demo-wrap { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 0; padding: 1.75rem; }
-  .demo-top-tabs { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; }
+  .demo-top-tabs { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap; border-bottom: none; padding-bottom: 0.25rem; }
   .demo-tab-btn { background: var(--bg-main); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 0; font-size: 14px; font-weight: 600; color: var(--text-main); cursor: pointer; transition: 0.15s; font-family: inherit; }
   .demo-tab-btn:hover { opacity: 0.85; }
   .demo-tab-btn.active { background: var(--sidebar-bg); color: var(--sidebar-active); border-color: var(--sidebar-bg); }
@@ -1286,7 +1286,7 @@ const STYLES = `
 
   /* Team Cards */
   .team-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 0; overflow: hidden; display: flex; flex-direction: column; }
-  .team-img-wrap { width: 100%; aspect-ratio: 1/1; overflow: hidden; background: var(--bg-main); position: relative; border-bottom: 1px solid var(--border-color); }
+  .team-img-wrap { width: 100%; aspect-ratio: 1/1; overflow: hidden; background: var(--bg-main); position: relative; border-bottom: none; }
   .team-img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .team-avatar-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 600; color: var(--text-main); background: var(--bg-main); letter-spacing: 0.05em; }
   .team-body { padding: 1.25rem 1.5rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 0.35rem; flex-grow: 1; }
@@ -1304,7 +1304,7 @@ const STYLES = `
   .arch-layer-title { font-family: var(--font-heading); font-size: 1.15rem; color: var(--text-main); margin: 0; font-weight: 600; }
   .arch-layer-role { font-size: 14px; color: var(--sidebar-bg); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
   .arch-items { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-  .arch-items li { font-size: 15px; color: var(--text-secondary); padding: 0.35rem 0; border-bottom: 1px solid var(--border-color); display: flex; gap: 0.5rem; }
+  .arch-items li { font-size: 15px; color: var(--text-secondary); padding: 0.3rem 0; border-bottom: none; display: flex; gap: 0.5rem; }
   .arch-items li::before { content: "→"; color: var(--sidebar-bg); flex-shrink: 0; font-weight: 700; }
   .arch-items li:last-child { border-bottom: none; }
 
@@ -1367,7 +1367,7 @@ const STYLES = `
   .roadmap-badge { align-self: flex-start; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--sidebar-bg); background: var(--bg-main); border: 1px solid var(--border-color); padding: 0.2rem 0.6rem; border-radius: 0; }
   .roadmap-title { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 600; color: var(--text-main); margin: 0; }
   .roadmap-items { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-  .roadmap-items li { font-size: 15px; color: var(--text-secondary); padding: 0.35rem 0; border-bottom: 1px solid var(--border-color); display: flex; gap: 0.6rem; line-height: 1.5; }
+  .roadmap-items li { font-size: 15px; color: var(--text-secondary); padding: 0.3rem 0; border-bottom: none; display: flex; gap: 0.6rem; line-height: 1.5; }
   .roadmap-items li::before { content: "→"; color: var(--sidebar-bg); flex-shrink: 0; font-weight: 700; }
   .roadmap-items li:last-child { border-bottom: none; }
 
