@@ -1525,7 +1525,17 @@ const STYLES = `
   .lady-justice-img{position:relative;z-index:1}
 
   /* Keep cards only where elevation adds clarity */
-  .product-card,.biz-card,.team-card,.roadmap-card,.arch-layer-card,.dataflow-pipeline-card,.demo-wrap,.audit-viewer,.api-explorer,.comp-table-wrap,.matrix-table-wrap,.changelog-table-wrap{border:0;border-radius:22px;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.04)}
+  .product-card,.biz-card,.team-card,.roadmap-card,.arch-layer-card,.dataflow-pipeline-card,.demo-wrap,.audit-viewer,.comp-table-wrap,.matrix-table-wrap,.changelog-table-wrap{border:0;border-radius:22px;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.04)}
+  /* Flatten API Reference Explorer — no box-inside-box nesting */
+  .api-explorer{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin-top:1rem}
+  .api-tab-btn{background:rgba(255,255,255,.75);border:0;border-radius:99px;padding:.45rem .95rem;color:#1D1D1B;transition:background .15s,color .15s}
+  .api-tab-btn:hover{background:#fff}
+  .api-tab-btn.active{background:#1D1D1B;color:#fff}
+  .api-list{gap:.9rem}
+  .api-item{background:#fff;border:0;border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.035);padding:1.35rem 1.5rem;gap:.6rem}
+  .api-copy-btn{background:#EFEFE8;border:0;border-radius:99px;padding:.35rem .85rem;font-size:13px}
+  .api-copy-btn:hover{background:#E2E2D8;opacity:1}
+  .api-payload{background:#F4F4EF;border:0;border-radius:12px;padding:.7rem .95rem;font-size:13.5px}
   .btn,.pc-btn,.demo-tab-btn,.api-tab-btn,.matrix-filter-btn,.mobile-toggle,.badge,.badge-ui,.jump-pill,.sec-role-pill{border-radius:99px}
   .demo-sim-box,.api-item,.audit-clause-card,.audit-score-banner,.msg-user,.msg-ai-bubble,.msg-grounding,.search-box{border-radius:18px}
 
@@ -3502,7 +3512,7 @@ export default function DocsSystem() {
           <Section id="api-docs" eyebrow="F. API Reference & Explorer" headline="REST Endpoints & FastMCP Protocol Specification">
             <div className="api-explorer">
               {/* TELEMETRY / COVERAGE BANNER */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.85rem 1.25rem", background: "var(--bg-main)", border: "1px solid var(--border-color)", borderRadius: "0", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.75rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 0 0.75rem 0", background: "transparent", border: "none", marginBottom: "1rem", flexWrap: "wrap", gap: "0.75rem" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
                   <span style={{ display: "inline-block", width: "8px", height: "8px", borderRadius: "50%", background: "var(--success)" }}></span>
                   <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-dark)" }}>
