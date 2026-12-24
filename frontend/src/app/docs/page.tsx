@@ -7,9 +7,7 @@ import ArchitectureExplorer from "./ArchitectureExplorer";
 import DocIllustration, { hasDocIllustration } from "./DocIllustrations";
 import Link from "next/link";
 
-const More = ({ children }: { children: React.ReactNode }) => (
-  <details className="more"><summary>Details</summary>{children}</details>
-);
+const More = ({ children }: { children: React.ReactNode }) => <>{children}</>;
 import { useAuth } from "@/context/AuthContext";
 import { getToken } from "@/lib/auth";
 
@@ -1450,52 +1448,123 @@ const STYLES = `
   .sidebar{display:none}
   .sidebar.mobile-open{display:flex;position:fixed;inset:0 0 0 auto;width:min(360px,100%);height:100dvh;z-index:250;border:0}
   .main-content{width:100%}
-  .doc-section{border:0;padding:clamp(3.5rem,6.5vw,6.5rem) 5vw;scroll-margin-top:90px}
+  .doc-section{border:0;padding:clamp(3.25rem,5.5vw,5.25rem) 5vw;scroll-margin-top:90px;background-color:var(--bg-main)}
+  .doc-section.alt{background-color:var(--bg-main)}
   .doc-inner{max-width:1160px}
-  .sec-head{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(2rem,5vw,5rem);align-items:center;margin-bottom:clamp(2.5rem,5vw,4.5rem)}
-  .sec-head.flip{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+  .sec-head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(2rem,4.5vw,4.25rem);align-items:center;margin-bottom:clamp(2rem,4vw,3.25rem)}
+  .sec-head.flip{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
   .sec-head.flip .sec-head-text{order:2}
   .sec-head.flip .doc-ill-wrap{order:1}
   .sec-head.no-art{grid-template-columns:1fr}
-  .sec-head.no-art .headline{max-width:24ch}
+  .sec-head.no-art .headline{max-width:none}
   .sec-head-text{min-width:0}
-  .doc-ill-wrap{width:100%;max-width:480px;justify-self:center}
+  .doc-ill-wrap{width:100%;max-width:420px;justify-self:center}
   .doc-ill{display:block;width:100%;height:auto;overflow:visible}
-  .eyebrow{display:inline-flex;align-items:center;gap:.5rem;text-transform:uppercase;letter-spacing:.09em;font-size:.8rem;font-weight:700;color:#575752;margin-bottom:1rem}
-  .headline{font-size:clamp(2.2rem,4.3vw,3.8rem);font-weight:800;letter-spacing:-.04em;line-height:1.04;margin:0;max-width:none}
-  .hero-main-headline{font-size:clamp(2.6rem,6vw,5rem);font-weight:800;letter-spacing:-.045em;line-height:1.02}
+  .sec-head.side{display:block;margin-bottom:clamp(1.75rem,3vw,2.5rem)}
+  .sec-head.side .sec-head-text{max-width:none}
+  .sec-head.side .headline{max-width:none}
+  .sec-body-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.95fr);gap:clamp(2rem,4.5vw,4rem);align-items:center}
+  .sec-body-grid.flip{grid-template-columns:minmax(0,.95fr) minmax(0,1.45fr)}
+  .sec-body-grid.flip .sec-body{order:2}
+  .sec-body-grid.flip .doc-ill-wrap{order:1}
+  .sec-body-grid .sec-body{min-width:0}
+  .sec-body-grid .doc-ill-wrap{max-width:340px;margin:0 auto}
+  @media(max-width:960px){.sec-body-grid,.sec-body-grid.flip{grid-template-columns:1fr;gap:1.75rem}.sec-body-grid .sec-body{order:2}.sec-body-grid .doc-ill-wrap{order:1;margin:0 auto;max-width:300px}}
+
+  /* Alternating editorial rows — 1 illustration per item, no sticky scroll, no divider lines */
+  .alt-split-list{display:flex;flex-direction:column;gap:clamp(2.5rem,4.5vw,3.5rem);border-top:0}
+  .alt-split-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(2rem,4vw,4rem);align-items:center;padding:clamp(1.25rem,2.5vw,1.75rem) 0;border-bottom:0}
+  .alt-split-row.reverse{grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr)}
+  .alt-split-row.reverse .alt-split-text{order:2}
+  .alt-split-row.reverse .alt-split-art{order:1}
+  .alt-split-art{width:100%;max-width:250px;margin:0 auto}
+  .alt-split-text{min-width:0}
+  .alt-split-num{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text-dark);margin-bottom:.35rem}
+  @media(max-width:860px){.alt-split-row,.alt-split-row.reverse{grid-template-columns:1fr;gap:1.5rem;padding:1.25rem 0}.alt-split-row.reverse .alt-split-text{order:2}.alt-split-row.reverse .alt-split-art{order:1}.alt-split-art{max-width:220px}}
+  .eyebrow{display:inline-flex;align-items:center;gap:.5rem;text-transform:uppercase;letter-spacing:.09em;font-size:.78rem;font-weight:700;color:#575752;margin-bottom:.85rem}
+  .headline{font-size:clamp(2rem,3.6vw,3.15rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin:0;max-width:none}
+  .hero-main-headline{font-size:clamp(2.5rem,5.4vw,4.5rem);font-weight:800;letter-spacing:-.042em;line-height:1.03}
   .hero-description{border:0;padding:0;font-size:18px;max-width:56ch}
   .lady-justice-frame{position:relative}
   .lady-justice-frame::before{content:"";position:absolute;inset:6% 2% 8%;z-index:0;background:#C3DAF5;border-radius:58% 42% 47% 53%/52% 45% 55% 48%;opacity:.75}
   .lady-justice-img{position:relative;z-index:1}
-  .product-card,.biz-card,.market-card,.benchmark-card,.pillar-card,.team-card,.stack-card,.roadmap-card,.sec-card,.arch-layer-card,.dataflow-pipeline-card,.demo-wrap,.audit-viewer,.api-explorer,.comp-table-wrap,.matrix-table-wrap,.changelog-table-wrap{border:0;border-radius:24px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.04)}
+
+  /* Keep cards only where elevation adds clarity */
+  .product-card,.biz-card,.team-card,.roadmap-card,.arch-layer-card,.dataflow-pipeline-card,.demo-wrap,.audit-viewer,.api-explorer,.comp-table-wrap,.matrix-table-wrap,.changelog-table-wrap{border:0;border-radius:22px;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.04)}
   .btn,.pc-btn,.demo-tab-btn,.api-tab-btn,.matrix-filter-btn,.mobile-toggle,.badge,.badge-ui,.jump-pill,.sec-role-pill{border-radius:99px}
   .demo-sim-box,.api-item,.audit-clause-card,.audit-score-banner,.msg-user,.msg-ai-bubble,.msg-grounding,.search-box{border-radius:18px}
+
+  /* Editorial grids — explicit balanced column counts (fixes 4:2 team, etc.) */
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.75rem}
+  .stack-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem;margin-top:1.5rem}
+  .roadmap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.75rem;margin-top:1.5rem}
+  [data-section="team"] .grid-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.75rem}
+  [data-section="team"] .team-img-wrap{aspect-ratio:4/3.6}
+  @media(max-width:1080px){.stack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:960px){.grid-3,[data-section="team"] .grid-3,.roadmap-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}}
+  @media(max-width:680px){.grid-2,.grid-3,[data-section="team"] .grid-3,.roadmap-grid,.stack-grid{grid-template-columns:1fr;gap:1.1rem}}
+
+  /* Cardless editorial lists where cards aren't needed */
   .telemetry-panel,.telemetry-ledger{border:0}
-  .telemetry-ledger tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
-  .telemetry-ledger tr{display:flex;flex-direction:column-reverse;gap:1rem;background:#fff;border:0;border-radius:24px;padding:1.75rem}
+  .telemetry-ledger tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem 2rem}
+  @media(max-width:900px){.telemetry-ledger tbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.telemetry-ledger tbody{grid-template-columns:1fr}}
+  .telemetry-ledger tr{display:flex;flex-direction:column-reverse;gap:.35rem;background:transparent;border:0;border-radius:0;padding:1.25rem 0}
   .telemetry-ledger td,.telemetry-ledger td.tl-right{padding:0;text-align:left}
-  .tl-num{font-size:2.8rem;font-weight:800}
-  .ruled-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:1.5rem;border:0}
-  .ruled-row{display:flex;flex-direction:column;gap:1.25rem;background:#fff;border:0;border-radius:24px;padding:2.25rem}
-  .ruled-metric,.ruled-num{font-size:2rem;font-weight:800}
-  [data-section="gtm"] .ruled-row{border-top:6px solid var(--sidebar-bg)}
-  .grid-2,.grid-3{gap:2rem}
-  .market-card{text-align:center;background:transparent;box-shadow:none}
-  .market-card .market-val{display:grid;place-items:center;margin:0 auto 1.5rem;border-radius:50%;background:#fff;width:230px;height:230px;font-size:2.8rem}
-  .market-card:nth-child(2) .market-val{width:180px;height:180px;margin-top:25px}
-  .market-card:nth-child(3) .market-val{width:130px;height:130px;margin-top:50px;background:#1D1D1B;color:#fff;font-size:2rem}
-  .ring{width:110px;height:110px;border-radius:50%;order:-1;mask:radial-gradient(circle,transparent 58%,#000 59%);margin-bottom:1rem}
-  .benchmark-card{padding:2rem}.bench-val{font-size:2.8rem;font-weight:800}.bench-label,.pc-tag,.stack-layer,.market-tier,.team-role{text-transform:none;letter-spacing:0}
+  .tl-num{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+
+  .ruled-list{display:flex;flex-direction:column;border-top:0;margin-top:.5rem;gap:1rem}
+  .ruled-row{display:grid;grid-template-columns:minmax(130px,170px) 1fr;gap:1.5rem;background:transparent;border:0;border-radius:0;padding:1.1rem 0;align-items:start}
+  @media(max-width:640px){.ruled-row{grid-template-columns:1fr;gap:.5rem;padding:1rem 0}}
+  .ruled-metric,.ruled-num{font-size:1.55rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  [data-section="problem"] .ruled-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 2.75rem;border-top:0}
+  [data-section="problem"] .ruled-row{display:flex;flex-direction:column;gap:.55rem;border:0;padding:1rem 0 1.25rem}
+  @media(max-width:760px){[data-section="problem"] .ruled-list{grid-template-columns:1fr}}
+  [data-section="gtm"] .ruled-row{border:0;padding:1rem 0}
+
+  /* Clean editorial pillars (Vision, Unique Advantage) — no border lines */
+  .pillar-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:1.15rem 0;gap:.5rem}
+  .sec-body-grid .pillar-list{display:flex;flex-direction:column;gap:1rem}
+  .sec-body-grid .pillar-list .pillar-card{border:0;padding:1rem 0}
+  .sec-body-grid .pillar-list .pillar-card:first-child{border:0}
+
+  /* Clean editorial tech stack items (no border lines) */
+  .stack-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:1rem 0}
+
+  /* Clean editorial security / data / AI rows (no border lines) */
+  .security-layers{gap:1.25rem;border-top:0;margin-top:.5rem}
+  .sec-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:.75rem 0}
+  .sec-card-header{border-bottom:0;padding:0 0 .35rem 0}
+  .sec-card-body{padding:0}
+
+  /* Clean metric strips (Traction, Performance, Analytics) — no border lines */
+  .benchmark-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:1rem 0}
+  .bench-val{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .bench-label,.pc-tag,.stack-layer,.market-tier,.team-role{text-transform:none;letter-spacing:0}
+  .ring{width:92px;height:92px;border-radius:50%;order:-1;mask:radial-gradient(circle,transparent 58%,#000 59%);margin-bottom:.75rem}
+
+  /* Justify all editorial paragraphs */
+  .doc-section p,.section-lead,.hero-description,.paragraph,.ruled-desc,.pillar-desc,.stack-desc,.sec-card-desc,.pc-card-desc,.market-desc,.dataflow-card-desc{text-align:justify;text-justify:inter-word}
+
+  /* Market TAM/SAM/SOM balanced alignment */
+  .market-card{text-align:center;background:transparent;box-shadow:none;border:0;display:flex;flex-direction:column;align-items:center}
+  .market-card .market-val{display:grid;place-items:center;margin:0 auto 1.25rem;border-radius:50%;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.04);width:210px;height:210px;font-size:2.6rem}
+  .market-card:nth-child(2) .market-val{width:170px;height:170px;margin-top:0}
+  .market-card:nth-child(3) .market-val{width:130px;height:130px;margin-top:0;background:#1D1D1B;color:#fff;font-size:1.9rem}
+  [data-section="market"] .grid-3{align-items:center}
+
   .comp-table-wrap,.matrix-table-wrap,.changelog-table-wrap{padding:1rem 1.5rem}
   .comp-table th.highlight,.comp-table td.highlight{background:var(--bg-accent)}
   .dataflow-cards-track{grid-template-columns:1fr;max-width:820px;margin:auto}
   .dataflow-pipeline-card{padding:2rem}.dataflow-card-icon-wrap{width:72px;height:72px;border-radius:50%}.dataflow-card-icon-wrap svg{width:34px;height:34px}
-  .whitepaper-divider{justify-content:center;padding:5rem 5vw 1rem;border:0}.whitepaper-divider::before,.whitepaper-divider::after{display:none}
-  .whitepaper-divider-tag{font-size:clamp(1.3rem,3vw,2rem);text-transform:none;letter-spacing:-.02em;white-space:normal;text-align:center}
+
+  /* Clean editorial divider matching page background */
+  .whitepaper-divider{justify-content:center;padding:4.5rem 5vw 1rem;border:0;background:transparent;color:var(--text-main)}
+  .whitepaper-divider::before,.whitepaper-divider::after{display:none}
+  .whitepaper-divider-tag{font-size:clamp(1.3rem,3vw,2rem);text-transform:none;letter-spacing:-.02em;white-space:normal;text-align:center;color:var(--text-main);background:transparent;padding:0;border:0}
   .arch-master-wrapper{border:0!important;border-radius:24px!important}
-  .more{margin-top:.75rem}.more summary{cursor:pointer;font-weight:700;font-size:14px}.more[open] summary{margin-bottom:.75rem}
-  @media(max-width:760px){.sec-head,.sec-head.flip{grid-template-columns:1fr;gap:1.5rem}.sec-head.flip .sec-head-text{order:1}.sec-head.flip .doc-ill-wrap{order:2}.doc-ill-wrap{max-width:400px}.doc-section{padding:3.5rem 1.1rem}.mobile-header{border-radius:22px}.topbar-right{flex-wrap:wrap}}
+  @media(max-width:760px){.sec-head,.sec-head.flip{grid-template-columns:1fr;gap:1.5rem}.sec-head.flip .sec-head-text{order:1}.sec-head.flip .doc-ill-wrap{order:2}.doc-ill-wrap{max-width:340px}.doc-section{padding:3rem 1.1rem}.mobile-header{border-radius:22px}.topbar-right{flex-wrap:wrap}}
   /* ======================================================== */
   /* A4 PRINT PAGINATION                                      */
   /* ======================================================== */
@@ -1653,6 +1722,9 @@ const STYLES = `
     }
 
     .grid-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0.85rem !important; }
+    .sec-body-grid, .sec-body-grid.flip { display: flex !important; flex-direction: column !important; gap: 0.75rem !important; }
+    .sec-body-grid .doc-ill-wrap { order: -1 !important; max-width: 320px !important; margin: 0 0 0.75rem !important; }
+    .sec-body-grid .sec-body { order: 0 !important; }
     .grid-3 { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 0.75rem !important; }
     .grid-4 { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 0.65rem !important; }
 
@@ -1709,6 +1781,8 @@ const Section = ({
   children,
   altBg,
   flip,
+  side,
+  noArt,
 }: {
   id?: string;
   eyebrow?: string;
@@ -1716,25 +1790,45 @@ const Section = ({
   children: React.ReactNode;
   altBg?: boolean;
   flip?: boolean;
+  side?: boolean;
+  noArt?: boolean;
 }) => {
-  const artId = hasDocIllustration(id) ? id : undefined;
+  const artId = !noArt && hasDocIllustration(id) ? id : undefined;
+  const sideArt = Boolean(side && artId);
+  const headClass = [
+    "sec-head",
+    sideArt ? "side" : "",
+    !sideArt && flip && artId ? "flip" : "",
+    !sideArt && !artId ? "no-art" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <section id={id} data-section={id} className={`doc-section${altBg ? " alt" : ""}`}>
+    <section id={id} data-section={id} className={`doc-section${altBg ? " alt" : ""}${sideArt ? " art-side" : ""}`}>
       <div className="doc-inner">
         {headline && (
-          <div className={`sec-head${flip && artId ? " flip" : ""}${artId ? "" : " no-art"}`}>
+          <div className={headClass}>
             <div className="sec-head-text">
               {eyebrow && <span className="eyebrow">{eyebrow}</span>}
               <h2 className="headline">{headline}</h2>
             </div>
-            {artId && (
+            {!sideArt && artId && (
               <div className="doc-ill-wrap">
                 <DocIllustration id={artId} />
               </div>
             )}
           </div>
         )}
-        {children}
+        {sideArt && artId ? (
+          <div className={`sec-body-grid${flip ? " flip" : ""}`}>
+            <div className="sec-body">{children}</div>
+            <div className="doc-ill-wrap">
+              <DocIllustration id={artId} />
+            </div>
+          </div>
+        ) : (
+          children
+        )}
       </div>
     </section>
   );
@@ -1902,7 +1996,6 @@ export default function DocsSystem() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handleBeforePrint = () => {
-      document.querySelectorAll("details").forEach((el) => (el.open = true));
       document.querySelectorAll("img").forEach((img) => {
         img.loading = "eager";
       });
@@ -2641,20 +2734,24 @@ export default function DocsSystem() {
         {/* 03. WHY NOW                                              */}
         {/* ======================================================== */}
         <div data-section="why-now">
-          <Section id="why-now" eyebrow="03. Why Now" headline={d.pitch.why_now.headline}>
-            <div className="ruled-list">
-              {d.pitch.why_now.curves.map((curve, i) => (
-                <div key={i} className="ruled-row">
-                  <div className="ruled-left">
-                    <div className="ruled-num">{curve.number}</div>
+          <Section id="why-now" eyebrow="03. Why Now" headline={d.pitch.why_now.headline} noArt>
+            <div className="alt-split-list">
+              {d.pitch.why_now.curves.map((curve, i) => {
+                const illIds = ["ai-layer", "why-now", "market"];
+                return (
+                  <div key={i} className={`alt-split-row${i % 2 === 1 ? " reverse" : ""}`}>
+                    <div className="alt-split-text">
+                      <div className="alt-split-num">{curve.number}</div>
+                      <div className="ruled-badge">{curve.subtitle}</div>
+                      <h3 className="ruled-title">{curve.title}</h3>
+                      <More><p className="ruled-desc">{curve.desc}</p></More>
+                    </div>
+                    <div className="alt-split-art">
+                      <DocIllustration id={illIds[i % illIds.length]} />
+                    </div>
                   </div>
-                  <div className="ruled-right">
-                    <div className="ruled-badge">{curve.subtitle}</div>
-                    <h3 className="ruled-title">{curve.title}</h3>
-                    <More><p className="ruled-desc">{curve.desc}</p></More>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </Section>
         </div>
@@ -2663,7 +2760,7 @@ export default function DocsSystem() {
         {/* 04. PRODUCT DEMO (Interactive Copilot + Audit Viewer)     */}
         {/* ======================================================== */}
         <div data-section="demo">
-          <Section id="judge-quickstart" eyebrow="00. Judge Quickstart" headline="Try the Live Product in 2 Minutes" flip>
+          <Section id="judge-quickstart" eyebrow="00. Judge Quickstart" headline="Try the Live Product in 2 Minutes" flip side>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem", fontSize: "0.95rem", lineHeight: 1.7, color: "var(--text-body)" }}>
               <p style={{ margin: 0 }}>
                 <strong>1. Instant profiles.</strong> Open <Link href="/" style={{ fontWeight: 700, color: "var(--green-dark)" }}>sign-in</Link> → <strong>⚡ Instant Access for Judge</strong> → pick Citizen/SME, Advocate, or Enterprise.
@@ -2996,19 +3093,23 @@ export default function DocsSystem() {
         {/* 09. UNIQUE ADVANTAGE                                     */}
         {/* ======================================================== */}
         <div data-section="advantage">
-          <Section id="advantage" eyebrow="09. Unique Advantage" headline={d.pitch.unique_advantage.headline}>
-            <div className="ruled-list">
-              {d.pitch.unique_advantage.pillars.map((pillar, i) => (
-                <div key={i} className="ruled-row">
-                  <div className="ruled-left">
-                    <div className="ruled-icon">{pillar.icon}</div>
+          <Section id="advantage" eyebrow="09. Unique Advantage" headline={d.pitch.unique_advantage.headline} noArt>
+            <div className="alt-split-list">
+              {d.pitch.unique_advantage.pillars.map((pillar, i) => {
+                const illIds = ["data-layer", "advantage", "overview"];
+                return (
+                  <div key={i} className={`alt-split-row${i % 2 === 1 ? " reverse" : ""}`}>
+                    <div className="alt-split-text">
+                      <div className="ruled-icon" style={{ marginBottom: "0.5rem" }}>{pillar.icon}</div>
+                      <h3 className="pillar-title">{pillar.title}</h3>
+                      <p className="pillar-desc">{pillar.desc}</p>
+                    </div>
+                    <div className="alt-split-art">
+                      <DocIllustration id={illIds[i % illIds.length]} />
+                    </div>
                   </div>
-                  <div className="ruled-right">
-                    <h3 className="ruled-title">{pillar.title}</h3>
-                    <More><p className="ruled-desc">{pillar.desc}</p></More>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </Section>
         </div>
@@ -3017,20 +3118,25 @@ export default function DocsSystem() {
         {/* 10. GO-TO-MARKET                                         */}
         {/* ======================================================== */}
         <div data-section="gtm">
-          <Section id="gtm" eyebrow="10. Go-To-Market" headline={d.pitch.go_to_market.headline} altBg flip>
-            <div className="ruled-list">
-              {d.pitch.go_to_market.phases.map((p, i) => (
-                <div key={i} className="ruled-row">
-                  <div className="ruled-left">
-                    <span className="ruled-period">Timeline: {p.period}</span>
-                    <span className="ruled-target">Target: {p.target}</span>
+          <Section id="gtm" eyebrow="10. Go-To-Market" headline={d.pitch.go_to_market.headline} altBg noArt>
+            <div className="alt-split-list">
+              {d.pitch.go_to_market.phases.map((p, i) => {
+                const illIds = ["gtm", "features", "roadmap"];
+                return (
+                  <div key={i} className={`alt-split-row${i % 2 === 1 ? " reverse" : ""}`}>
+                    <div className="alt-split-text">
+                      <div className="ruled-badge" style={{ marginBottom: "0.35rem" }}>
+                        {p.period} • {p.target}
+                      </div>
+                      <h3 className="ruled-title">{p.step}</h3>
+                      <More><p className="ruled-desc">{p.strategy}</p></More>
+                    </div>
+                    <div className="alt-split-art">
+                      <DocIllustration id={illIds[i % illIds.length]} />
+                    </div>
                   </div>
-                  <div className="ruled-right">
-                    <h3 className="ruled-title">{p.step}</h3>
-                    <More><p className="ruled-desc">{p.strategy}</p></More>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </Section>
         </div>
@@ -3039,16 +3145,24 @@ export default function DocsSystem() {
         {/* 11. VISION                                               */}
         {/* ======================================================== */}
         <div data-section="vision">
-          <Section id="vision" eyebrow="11. Long-Term Vision" headline={d.pitch.vision.headline}>
-            <div className="grid-3">
-              {d.pitch.vision.pillars.map((v, i) => (
-                <div key={i} className="pillar-card">
-                  <h3 className="pillar-title">{v.title}</h3>
-                  <p className="pillar-desc" style={{ whiteSpace: "pre-line" }}>
-                    {v.desc}
-                  </p>
-                </div>
-              ))}
+          <Section id="vision" eyebrow="11. Long-Term Vision" headline={d.pitch.vision.headline} noArt>
+            <div className="alt-split-list">
+              {d.pitch.vision.pillars.map((v, i) => {
+                const illIds = ["architecture", "vision", "security"];
+                return (
+                  <div key={i} className={`alt-split-row${i % 2 === 1 ? " reverse" : ""}`}>
+                    <div className="alt-split-text">
+                      <h3 className="pillar-title">{v.title}</h3>
+                      <p className="pillar-desc" style={{ whiteSpace: "pre-line" }}>
+                        {v.desc}
+                      </p>
+                    </div>
+                    <div className="alt-split-art">
+                      <DocIllustration id={illIds[i % illIds.length]} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </Section>
         </div>
@@ -3358,7 +3472,7 @@ export default function DocsSystem() {
         {/* G. DATA LAYER                                            */}
         {/* ======================================================== */}
         <div data-section="data-layer">
-          <Section id="data-layer" eyebrow="G. Data & Privacy Layer" headline={d.tech.data_layer.headline} altBg flip>
+          <Section id="data-layer" eyebrow="G. Data & Privacy Layer" headline={d.tech.data_layer.headline} altBg side>
             {(() => {
               const DATA_ICONS: Record<string, React.ReactNode> = {
                 "book-open":    <BookOpen className="sec-card-icon" />,
@@ -3394,7 +3508,7 @@ export default function DocsSystem() {
         {/* H. AI LAYER                                              */}
         {/* ======================================================== */}
         <div data-section="ai-layer">
-          <Section id="ai-layer" eyebrow="H. AI & RAG Mechanics" headline={d.tech.ai_layer.headline}>
+          <Section id="ai-layer" eyebrow="H. AI & RAG Mechanics" headline={d.tech.ai_layer.headline} side flip>
             {(() => {
               const AI_ICONS: Record<string, React.ReactNode> = {
                 "search":       <Search className="sec-card-icon" />,
@@ -3489,7 +3603,7 @@ export default function DocsSystem() {
         {/* K. SECURITY & RBAC                                       */}
         {/* ======================================================== */}
         <div data-section="security">
-          <Section id="security" eyebrow="K. Security & RBAC" headline={d.tech.security.headline} altBg flip>
+          <Section id="security" eyebrow="K. Security & RBAC" headline={d.tech.security.headline} altBg side>
             {(() => {
               const SEC_ICONS: Record<string, React.ReactNode> = {
                 "key":          <KeyRound className="sec-card-icon" />,
@@ -3557,7 +3671,7 @@ export default function DocsSystem() {
         {/* N. TEAM & CONTRIBUTORS (Linked to Section 12)             */}
         {/* ======================================================== */}
         <div data-section="contributors">
-          <Section id="contributors" eyebrow="N. Team & Contributors" headline={d.tech.contributors.headline} altBg>
+          <Section id="contributors" eyebrow="N. Team & Contributors" headline={d.tech.contributors.headline} altBg side flip>
             <p className="section-lead">{d.tech.contributors.summary}</p>
             <div className="governance-box" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: "0", padding: "1.75rem", marginBottom: "1.5rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", flexWrap: "wrap", gap: "0.5rem" }}>
