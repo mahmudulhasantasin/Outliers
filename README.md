@@ -244,7 +244,7 @@ Production uses cloud APIs exclusively (**Gemini 3-tier → OpenRouter → Groq 
 
 ## 🛡️ Security Architecture & Production Hardening
 
-> **Scope note:** All controls below are implemented directly in source code and verified by regression tests (`legal-copilot-backend/tests/test_security_fixes.py` — part of the **261-test backend suite across 21 modules** — and `frontend/tests/piiMasker.test.mjs`). This is a developer self-review summary; no independent external certification is claimed.
+> **Scope note:** All controls below are implemented directly in source code and verified by regression tests (`legal-copilot-backend/tests/test_security_fixes.py` — part of the **261-test backend suite across 21 modules** — and **`frontend/tests/`**: **20 tests across 4 zero-dep files**). This is a developer self-review summary; no independent external certification is claimed.
 
 | Area | Implemented Controls | Code Reference |
 |---|---|---|
@@ -289,7 +289,7 @@ Outliers/ (Repository Root)
     ├── .env.example                         # Environment variable template (no secrets)
     ├── next.config.ts                       # Security headers, API rewrites, image config
     ├── package.json                         # Dependencies (Next.js 16, React 19, Recharts, Tailwind v4)
-    ├── tests/piiMasker.test.mjs             # Client-side PII masker smoke tests
+    ├── tests/                               # Node built-in unit tests (4 files / 20 tests: piiMasker, saudiRouting, wordDiff, securityAndDrafts)
     └── src/
         ├── app/                             # Next.js App Router (40 routes + /api/gemini-proxy)
         ├── components/                      # AppDock, MarkdownViewer, PromptBar, Admin Recharts, Shaders
@@ -321,7 +321,7 @@ npm run dev
 cd frontend
 npm run lint       # ESLint (0 errors)
 npm run typecheck  # TypeScript strict check (tsc --noEmit)
-npm test           # Node built-in test runner (tests/piiMasker.test.mjs — 6/6)
+npm test           # Node built-in test runner (4 files / 20 tests passing)
 npm run build      # Production Next.js build
 ```
 
