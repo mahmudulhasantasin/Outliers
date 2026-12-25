@@ -37,7 +37,7 @@ const INITIAL_DOCS_DATA = {
     tagline: "Sovereign AI Legal Intelligence for Bangladesh Law",
     one_liner: "Fast contract audits (typically under 3 min; 35.4s p50 on benchmark), bilingual statutory Q&A grounded in 38,378 Bangladesh Code sections (incl. 2026 amendments), and Bar Council HITL verification.",
     version: "v1.4.0",
-    last_updated: "2026-12-16",
+    last_updated: "2026-12-25",
   },
   stats: {
     total_users: 45,
@@ -2318,7 +2318,7 @@ export default function DocsSystem() {
 
   // --- Export Markdown ---
   const handleMarkdownExport = () => {
-    const md = `# ${d.meta.company} — Technical Whitepaper & YC Pitch\n\n**Version:** ${d.meta.version} | **Last Updated:** ${d.meta.last_updated}\n\n## Overview\n${d.meta.one_liner}\n\n## Traction\n- Contract Audit Recall: 100%\n- Accuracy: ${d.stats.accuracy_rate}\n- Statutes Indexed: ${d.stats.statutes_indexed.toLocaleString()}\n- Benchmark Pass Rate: ${d.stats.benchmark_pass} (93/126 gold cases; tracked report: backend scripts/benchmark/reports/latest_summary.md, 2026-12-11)\n\n## Team\n${d.team.map((m) => `- **${m.name}** — ${m.role}`).join("\n")}\n`;
+    const md = `# ${d.meta.company} — Technical Whitepaper & YC Pitch\n\n**Version:** ${d.meta.version} | **Last Updated:** ${d.meta.last_updated}\n\n## Overview\n${d.meta.one_liner}\n\n## Traction (126-Case Gold Benchmark, 2026-12-11)\n- Overall Pass Rate: ${d.stats.benchmark_pass} (93/126)\n- Citation Grounding: ${d.stats.accuracy_rate}\n- Contract Audit: 77.8% pass (28/36), 91.7% risk accuracy (33/36), 100% domain & playbook detection, Clause F1 0.8379, 0.0% contradiction, 35.4s p50\n- Prompt-Injection Defense: 100.0% | OCR Entity Recall: 99.0% (0.9902)\n- Corpus: ${d.stats.statutes_indexed.toLocaleString()} Bangladesh sections (1,384 Acts) + Saudi Arabia Phase 1 JSON-direct pack (963 docs: 781 articles + 182 regulations)\n- Commercial Stage: R2 (pre-revenue, SSLCommerz sandbox) · Evidence Annex: FDE_AND_COMMERCIAL_EVIDENCE.md\n\n## Team\n${d.team.map((m) => `- **${m.name}** — ${m.role}`).join("\n")}\n`;
     const blob = new Blob([md], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
