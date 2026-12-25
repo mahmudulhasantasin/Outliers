@@ -184,12 +184,12 @@ const INITIAL_DOCS_DATA = {
           badge: "B2C Consumer",
           title: "Micro-Payment Top-ups",
           price: "৳28 / Audit",
-          subtext: "Pay-as-you-go via SSLCommerz (bKash/Nagad/cards; sandbox on demo)",
+          subtext: "Stage R2 (pre-revenue, SSLCommerz sandbox) · ~87.5% est. gross margin",
           features: [
-            "Opaque credit packs for ContractMind audits & chat queries",
+            "Opaque credit packs for ContractMind audits & chat queries (app/core/pricing.py)",
             "0-credit direct Qdrant statute lookup (/api/chat/statute-lookup)",
             "Row-locked FOR UPDATE credit deduction with failure auto-refund",
-            "MD5 IPN + server-side SSLCommerz Order Validation API",
+            "MD5 IPN + server-side SSLCommerz Order Validation API (HITL net fee ৳500 / $4.46)",
           ],
         },
         {
@@ -333,7 +333,7 @@ const INITIAL_DOCS_DATA = {
         },
         {
           title: "Multi-Jurisdiction Expansion Pipeline",
-          desc: "• India (Q1 2027): Ingestion of Companies Act 2013, Bharatiya Nyaya Sanhita, Contract Act.\n• Pakistan (Q2 2027): Labour Code & Commercial Arbitration frameworks.\n• UAE / DIFC (Q3 2027): Common-law commercial court standards serving South Asian expatriates.",
+          desc: "• Saudi Arabia (Phase 1 LIVE): JSON-direct pack — 10 laws (781 articles + 182 regulations = 963 docs), safe auto-switch, isolated from BD RAG.\n• India (Q1 2027) · Pakistan (Q2 2027) · UAE / DIFC (Q3 2027): Planned following the same modular ingestion path.",
         },
         {
           title: "The Counter-Signature Standard",

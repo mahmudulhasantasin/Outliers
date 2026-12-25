@@ -18,7 +18,7 @@ In Bangladesh, legal consultation and contract auditing are traditionally slow, 
 Meanwhile, verified advocates face administrative bottlenecks in client acquisition, document dispatching, and secure payment disbursements.
 
 ### Core Solution:
-1. **Zero-Hallucination Legal Research**: Chat copilot grounded in statutory provisions from the official Ministry of Law gazettes ([bdlaws.minlaw.gov.bd](http://bdlaws.minlaw.gov.bd)).
+1. **Citation-Verified Legal Research**: Chat copilot grounded in statutory provisions from the official Ministry of Law gazettes ([bdlaws.minlaw.gov.bd](http://bdlaws.minlaw.gov.bd)), achieving 94.4% citation grounding on the tracked 126-case benchmark with deterministic anti-repeal and foreign-law guards.
 2. **Autonomous Contract Auditing (ContractMind)**: Clause extraction, conflict scoring (0–100 risk grade), and statutory redline diff generation (`+` / `-`).
 3. **Client-Side Sovereign Privacy**: In-browser PII redactor removes sensitive identifiers (emails, BD mobile numbers, corporate entity names) before documents touch cloud inference.
 4. **Human-in-the-Loop (HITL) Dispatch Engine**: Multi-factor matching algorithm assigning contracts to certified Bangladesh Supreme Court and District Bar advocates with strict 3-hour SLA offer windows.
@@ -38,7 +38,7 @@ This project is built and structured directly aligned with the **International A
 - **Domain**: **Domain 10: JusticeSphere AI — Legal, Compliance & Trust Technologies**
 - **Congress Challenge Areas Addressed**:
   1. **ContractMind**: Contract intelligence, multi-agent clause review, RAG, and obligation extraction.
-  2. **Legal Copilot**: Agentic RAG legal advisory with official bdlaws statutory citations and hallucination-free legal memoranda.
+  2. **Legal Copilot**: Agentic RAG legal advisory with official bdlaws statutory citations, deterministic verification, and abstention guards.
   3. **ComplianceOS / GovernanceIQ**: Corporate governance playbooks, team quotas, and audit logs.
   4. **Human+AI HITL Network**: Certified advocate review queue with cryptographically sealable digital certificates.
 

@@ -28,6 +28,7 @@
 - [Benchmark Performance & Evaluation Metrics](#-benchmark-performance--evaluation-metrics)
 - [Security Architecture & Production Hardening](#-security-architecture--production-hardening)
 - [AI Development Lifecycle (AI-DLC) & Governance](#-ai-development-lifecycle-ai-dlc--governance)
+- [AIBC 2026 FDE, Unit Economics & Evidence Annex](FDE_AND_COMMERCIAL_EVIDENCE.md)
 - [Repository Structure](#-repository-structure)
 - [Local Setup, Testing & CI](#-local-setup-testing--ci)
 - [Judge Quickstart (60-Second Tour)](#-judge-quickstart-60-second-tour)
@@ -267,6 +268,7 @@ Both repositories track agentic engineering governance artifacts in Git:
 - **Persistent Context Engine (`.context-engine/`)**: [`frontend/.context-engine/`](frontend/.context-engine/PROJECT_CONTEXT.md) and backend `.context-engine/` maintain architecture graphs, file indexes, and module maps.
 - **Agent Skills & MCP Config (`.agents/`)**: [`.agents/skills/`](.agents/skills/) in both repositories (plus `.agents/mcp_config.json` in backend for Serena semantic navigation & local stdio FastMCP).
 - **Automated CI Gates**: [`.github/workflows/frontend-ci.yml`](.github/workflows/frontend-ci.yml) runs `lint`, `typecheck`, `npm test`, and `next build` on every push/PR.
+- **AIBC 2026 FDE & Commercial Evidence Annex**: [`FDE_AND_COMMERCIAL_EVIDENCE.md`](FDE_AND_COMMERCIAL_EVIDENCE.md) documents our Challenge 10.1 coverage matrix (incl. honest contract-versioning disclosure), 3-bucket AI separation (*built / embedded / operated*), benchmark error rates (`Clause F1: 0.8379`, `Status Acc: 88.6%`, `Contradiction: 0.0%`), **`R2` pre-revenue stage**, unit economics (`app/core/pricing.py`), illustrative **USD $100M** scenario math, and claim-to-evidence index.
 
 ---
 
@@ -278,6 +280,7 @@ Outliers/ (Repository Root)
 ├── .github/workflows/frontend-ci.yml        # GitHub Actions CI (lint, typecheck, unit tests, Next.js build)
 ├── .gitignore                               # Git ignore rules
 ├── FINAL_SUBMISSION_CHECKLIST.md            # Verified submission checklist & code-reference index
+├── FDE_AND_COMMERCIAL_EVIDENCE.md           # AIBC 2026 FDE, R2 unit economics, $100M math & evidence index
 ├── LICENSE                                  # Proprietary software license (judging/evaluation permitted)
 ├── PROJECT_CONTEXT.md                       # Historical architecture snapshot
 ├── README.md                                # Master repository documentation (this file)

@@ -129,7 +129,7 @@ Count (tools): 8
 Transport:   Streamable HTTP (Stateless JSON-RPC POST)
 Stack:       Python 3.11 / FastMCP (MCP SDK 1.30)
 Endpoint:    https://bd-legal-mcp-server-z1ea.onrender.com/mcp
-Description: A production-grade Model Context Protocol server built to provide AI legal agents (Claude, Cursor, LangGraph backends) with verified, hallucination-free access to 38,378 sections of Bangladesh statutory law (1,384 Acts), anti-repeal status verification, and Supreme Court precedent retrieval. The same codebase (app/services/mcp_server.py) also defines 3 internal tools (send_legal_email, query_supabase_readonly, get_supabase_contract_status), disabled on the public HTTP deployment by default.
+Description: A production-grade Model Context Protocol server built to provide AI legal agents (Claude, Cursor, LangGraph backends) with verified, citation-grounded access to 38,378 sections of Bangladesh statutory law (1,384 Acts), anti-repeal status verification, and Supreme Court precedent retrieval. The same codebase (app/services/mcp_server.py) also defines 3 internal tools (send_legal_email, query_supabase_readonly, get_supabase_contract_status), disabled on the public HTTP deployment by default.
 Tools:       search_statutes, get_statute_by_section, verify_legal_citation, check_act_status, list_act_sections, search_live_bd_judgements, search_case_law_by_topic, get_corpus_stats
 Reused:      ☑ checked
 Reuse text:  1. legal-copilot-backend: Programmatically consumed by our FastAPI and LangGraph agent pipeline (qa_graph.py, verifier.py) via streamablehttp_client for statutory verification and anti-repeal checks.
