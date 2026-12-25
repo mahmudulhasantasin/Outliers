@@ -11,7 +11,7 @@
 [![Frontend CI](https://github.com/mahmudulhasantasin/Outliers/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/mahmudulhasantasin/Outliers/actions/workflows/frontend-ci.yml)
 [![License](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
 
-> **Sovereign AI Legal Intelligence, Autonomous Contract Defense & Verified Human-in-the-Loop (HITL) Advocate Marketplace for Bangladesh Law.**  
+> **AI Legal Intelligence, Contract Risk Defense & Verified Human-in-the-Loop (HITL) Advocate Marketplace — Bangladesh (Qdrant RAG) + Saudi Arabia Phase 1 (JSON-direct Diaspora Pack).**  
 > Built by **Team Outliers** for the **International AI Builders Congress 2026** under **Domain 10: JusticeSphere AI — Legal, Compliance & Trust Technologies** (*Challenge: ContractMind*).
 
 ---
@@ -21,6 +21,8 @@
 - [Official Live Deployments & Video Demo](#-official-live-deployments--video-demo)
 - [System Architecture](#-system-architecture)
 - [Core Product Pillars & Implemented Engines](#-core-product-pillars--implemented-engines)
+- [Multi-Jurisdiction Expansion: Saudi Arabia Pack (Phase 1)](#-multi-jurisdiction-expansion-saudi-arabia-pack-phase-1)
+- [Completed Milestones & Roadmap (What We Built & What's Next)](#-completed-milestones--roadmap-what-we-built--whats-next)
 - [Feature-to-Code Verification Matrix](#-feature-to-code-verification-matrix)
 - [RBAC & Multi-Role Workspace Matrix](#-rbac--multi-role-workspace-matrix)
 - [Benchmark Performance & Evaluation Metrics](#-benchmark-performance--evaluation-metrics)
@@ -39,11 +41,11 @@
 Access to reliable legal intelligence and contract risk screening in Bangladesh is constrained by severe cost, language, and verification barriers:
 1. **Judicial Backlog & Manual Research Bottlenecks**: **4.64 million cases** are pending across Bangladesh's judiciary (Parliamentary disclosure via *The Daily Star*, 31 March 2026), while citizens, MSMEs, and junior advocates navigate **1,384+ Acts** across **bdlaws.minlaw.gov.bd** manually.
 2. **Asymmetric Contracting & Unenforceable Clauses**: Freelancers, startups, and SMEs routinely sign employment, vendor, and lease agreements containing void post-employment restraints (**§ 27 Contract Act, 1872**), unlawful termination terms (**§ 26 Bangladesh Labour Act, 2006**), or non-compliant stamp duties (**Stamp Act, 1899**) because traditional chamber review is slow and priced out of reach.
-3. **Generic LLM Hallucinations & Repealed Law Risk**: Unconstrained chatbots invent non-existent statutory sections, confuse foreign jurisprudence (e.g., Indian BNS/IPC or US Delaware law), and cite repealed colonial or superseded acts (e.g., Digital Security Act, 2018 after its replacement by the Cyber Security Act, 2023).
-4. **Diaspora Vulnerability**: **8.7 million Bangladeshi workers abroad** (IOM Migration Snapshot 2024 / UN DESA; 4.9M+ in Western Asia/GCC) face contract disputes and wage withholding with limited affordable access to verified Bangladeshi advocates.
+3. **Generic LLM Hallucinations & Repealed Law Risk**: Unconstrained chatbots invent non-existent statutory sections, confuse foreign jurisprudence (e.g., Indian BNS/IPC or US Delaware law), and cite repealed or superseded acts (e.g., Digital Security Act, 2018 / Cyber Security Act, 2023 / Cyber Security Ordinance, 2025, superseded by the *Cyber Security Act, 2026* / `সাইবার সুরক্ষা আইন, ২০২৬`).
+4. **Diaspora Vulnerability (Saudi Wedge)**: **8.7 million Bangladeshi workers abroad** (IOM Migration Snapshot 2024 / UN DESA; 4.9M+ in Western Asia/GCC) — with **~3.5 million living/working in Saudi Arabia** and **752,715 departing in 2025 alone** (BMET via *Arab News*, Jan 2026) — face overtime, salary/WPS, iqama, passport-withholding, and contract disputes with limited access to understandable local law.
 
-**Advotech Copilot (JusticeSphere AI)** unifies three production pillars in a bilingual (**Bengali / Banglish / English**) Next.js 16 + FastAPI + LangGraph platform:
-1. **Legal Chat Copilot** — Dual-path statutory RAG over **38,378 sections / 1,384 Acts** with deterministic citation verification, constitutional due-process guardrails (Articles 31–33 & CrPC § 340), and Voice Mode (STT + Neural TTS).
+**Advotech Copilot (JusticeSphere AI)** unifies three production pillars plus a **Saudi Arabia Phase 1 diaspora pack** in a bilingual (**Bengali / Banglish / English**) Next.js 16 + FastAPI + LangGraph platform:
+1. **Legal Chat Copilot (BD + SA Phase 1)** — Dual-path statutory RAG over **38,378 sections / 1,384 Bangladesh Acts** (plus **963 Saudi Phase 1 JSON-direct docs**), deterministic repealed-law & citation verification, constitutional due-process guardrails (Articles 31–33 & CrPC § 340), safe auto-switching to Saudi mode on fresh chats, verified embassy/govt support hotlines, and Voice Mode (STT + Neural TTS).
 2. **ContractMind Auditor** — Sub-minute AST clause segmentation, 0–100 statutory risk scoring, verbatim quote grounding, missing mandatory provision detection, Stamp Act advisories, enterprise playbook enforcement, expiring HMAC share links, and annotated `.docx` redline exports.
 3. **HITL Advocate Marketplace** — 5-factor server-side ranking, 3-hour rotating offer windows, 3-day SLA auto-refunds, certified digital review seals, and multi-channel lawyer payouts (bKash, Nagad, Rocket, Bank Wire) powered by an SSLCommerz v4 + row-locked credit ledger.
 
@@ -82,6 +84,7 @@ graph TD
 
     Retriever --> Qdrant[("Qdrant Cloud\nbd_laws_e5_small (384d Cosine)")]
     Retriever --> Corpus[("Bangladesh Code Corpus\n38,378 Sections / 1,384 Acts / 3,791 Aliases")]
+    Copilot -->|"jurisdiction='sa' (isolated)"| SaudiStore[("Saudi JSON-Direct Pack\n781 Articles + 182 Regs = 963 Docs")]
 
     Copilot --> Verifier{"Deterministic Verifier\n& FastMCP (8 Public Tools)"}
     Auditor --> Verifier
@@ -110,9 +113,9 @@ graph TD
 - **Dual-Path Fusion, Amendment Expansion & FastMCP**: Combines Path A deterministic bilingual alias + section scroll (`latest_amendments_for` automatically expands unpinned base-act queries to include 2026 amendments while respecting pinned years, and `qa_graph` fast-paths 2026 Acts past LLM training cutoffs) with Path B Qdrant Cloud dense similarity (`intfloat/multilingual-e5-small`, 384d Cosine, `MIN_DENSE_SCORE = 0.36`, `0.42` unfiltered fallback) and Path C live precedent tools over FastMCP. Achieves **90.4% Act Hit@K**, **0.8418 MRR**, **94.4% citation grounding**, and **100.0% prompt-injection defense**.
 - **Voice Mode**: Supports browser voice recording transcribed via Gemini multimodal (primary for Bangla/Banglish/`auto`) and Groq Whisper (`whisper-large-v3`), paired with Microsoft Edge Neural TTS (`bn-BD-NabanitaNeural` / `en-US-AriaNeural`).
 
-### 3. Client-Side + Server-Side Sovereign PII Masking
-- **Zero-Knowledge Browser Scrubbing**: [`frontend/src/lib/piiMasker.ts`](frontend/src/lib/piiMasker.ts) redacts Bangladesh mobile numbers (`+8801[3-9]...` / `01[3-9]...`, ASCII + Bengali `০-৯` digits, spaced/dashed), 10/13/17-digit NIDs, emails, bank/card numbers, and personal/entity names before network transmission on chat queries and `.txt` contract uploads (fail-closed in [`frontend/src/lib/apiServices.ts`](frontend/src/lib/apiServices.ts)).
-- **Defense in Depth**: For binary PDF/DOCX uploads, the backend re-scrubs extracted text (`sanitize_pii_reversible`) in memory before any LLM call; original files stay owner-only in Supabase Storage for owner/assigned-lawyer download via short-lived signed URLs.
+### 3. Client-Side (Chat & `.txt`) + Server-Side Reversible PII Masking
+- **Browser Scrubbing Before Transmission**: [`frontend/src/lib/piiMasker.ts`](frontend/src/lib/piiMasker.ts) redacts Bangladesh mobile numbers (`+8801[3-9]...` / `01[3-9]...`, ASCII + Bengali `০-৯` digits, spaced/dashed), 10/13/17-digit NIDs, emails, bank/card numbers, and personal/entity names before network transmission on **Copilot chat queries** and **`.txt` contract uploads** (fail-closed in [`frontend/src/lib/apiServices.ts`](frontend/src/lib/apiServices.ts)).
+- **Defense in Depth (Binary PDF/DOCX/Image Uploads)**: For binary contract uploads sent to the server for extraction/OCR, the backend runs reversible in-memory scrubbing (`sanitize_pii_reversible`) **before any LLM call**; original files stay owner-only in Supabase Storage for owner/assigned-lawyer download via short-lived signed URLs.
 
 ### 4. Human-in-the-Loop (HITL) Advocate Marketplace & Enterprise ComplianceOS
 - **Advocate Dispatch & SLA Automation**: Multi-factor ranking (`rank_lawyers_for_task`), **3-hour offer rotation** (`cron_15_minutes`), **3-day global SLA breach auto-refund** (`cron_1_hour`), certified digital seal sign-off, and payouts via bKash, Nagad, Rocket, or Bank Wire.
@@ -137,12 +140,52 @@ graph TD
 
 ---
 
+## 🌍 Multi-Jurisdiction Expansion: Saudi Arabia Pack (Phase 1)
+
+To prove global scalability beyond slideware while directly serving Bangladesh's **#1 overseas worker destination** (**~3.5M Bangladeshis**; **752,715 departed in 2025**, BMET via *Arab News*, Jan 2026), we shipped a **live Phase 1 Saudi Arabia legal pack** inside the same backend (`legal-copilot-backend` commits `831b511`, `ddd3ae8`).
+
+- **Corpus (`data/laws/saudi/`, JSON-direct — no Qdrant/embeddings yet):** **10 laws, `781` articles + `182` nested `ijraat` regulations = `963` total docs** (`basic: 83`, `labor: 250`, `iqama: 68`, `tasattur: 20`, `ijraat: 222+182`, `drugs: 74`, `cyber: 16`, `harassment: 8`, `trafficking: 17`, `bribery: 23`), cached in memory by `app/services/saudi_laws.py` (~3.65 MB total on disk, served directly by Render/Docker).
+- **Safe Auto-Detect + Sticky Fresh-Session Promotion (Zero Frontend UI Change Needed):** A brand-new (`0`-message) non-contract chat mentioning Saudi/iqama/tasattur/kafil/huroob/etc. (with **no** Bangladesh/return/comparison markers like `সৌদি ফেরত` or `পার্থক্য`) auto-promotes `ChatSession.jurisdiction = "sa"` and locks it so follow-ups (e.g., `"ছুটির দিনে কাজ করলে কত মজুরি?"`) stay in Saudi mode. Existing BD chats redirect cleanly to a new chat instead of mixing laws.
+- **4-Layer BD/SA Isolation:** (1) session-level `jurisdiction` lock in Postgres, (2) BD→SA redirect for mixed threads, (3) SA sessions **never** call Qdrant `bd_laws_e5_small`, BD MCP precedent search, BD repealed-law gate, or BD MCP verifier (`verifier.py` checks SA citations strictly locally), and (4) `SYSTEM_SAUDI_QA_PROMPT` forbids citing BD statutes.
+- **Verified Official Embassy & Govt Support Contacts (SA-only responses):**
+  - **Bangladesh Embassy, Riyadh (Labour Welfare Wing):** Toll-free `8001000125` · `+966-11-4195300` (Ext. 401–403) · `mission.riyadh@mofa.gov.bd`
+  - **Bangladesh Consulate General, Jeddah:** Toll-free `800 244 0051` · `+966-12-687-8465` · `mission.jeddah@mofa.gov.bd`
+  - **Probashbondhu Call Center (WEWB, Bangladesh Govt — 24/7):** `+880 9610 102 030` (from Saudi) · `16135` (inside BD) · `pbcc@wewb.gov.bd`
+  - **Saudi Labour Authority (HRSD):** Hotline `19911` (Sun–Thu, 8:00 AM–5:00 PM KSA) · `hrsd.gov.sa`
+- **Data Caveats (Preserved on Every Response):** Unofficial Bangla translation; official Arabic text is final; general legal information (not legal advice); article titles/tags carry `title_source="editorial"` and are never presented as statutory text.
+
+### Live End-to-End Verification (Real LLM + Real Verifier, 2026-12-25)
+
+| Case | Query | Latency | Mode | Verified Output |
+|---|---|---:|---|---|
+| **SA-1** | `"আমি সৌদিতে থাকি, ওভারটাইম মজুরি কত? মালিক দিচ্ছে না, এখন কী করব?"` | 9.6s | Auto → `sa` | `সৌদি শ্রম আইন Article 107 & 94` (verified locally) + banner + Embassy/Govt contacts |
+| **SA-2** | `"ছুটির দিনে কাজ করলে কত মজুরি পাবো?"` *(follow-up, no "Saudi" word)* | 3.1s | Sticky `sa` | Stayed in SA! `Article 107 & 94` (verified locally) + exact hotlines |
+| **SA-3** | `"সৌদিতে আমার ইকামা রিনিউ করছে না এবং পাসপোর্ট আটকে রেখেছে, কার সাথে যোগাযোগ করব?"` | 9.3s | Auto → `sa` | `ইকামা (বসবাস) আইন Article 55` (verified locally) + exact `19911` & Embassy contacts |
+| **BD Regression** | `"চেক বাউন্স হলে কী আইনি ব্যবস্থা নেওয়া যায়?"` | 11.1s | `bd` | `NI Act, 1881 §§ 138 & 141` (verified via BD MCP) — **zero SA leakage** |
+
+---
+
+## ✅ Completed Milestones & Roadmap (What We Built & What's Next)
+
+| Phase | Status | Scope |
+|---|---|---|
+| **Core Platform (BD)** | **LIVE** | Bilingual Copilot Chat (38,378 sections / 1,384 Acts + 2026 amendments), Voice Mode, ContractMind Audit (10 domains, DOCX redlines, OCR, Stamp Act 1899), HITL Advocate Marketplace (3h/3d SLA), Enterprise Playbooks, SSLCommerz v4 ledger, FastMCP (8 public tools), Live `/docs` portal |
+| **Hardening & Currency Gate** | **LIVE** | Deterministic repealed-law gate (`DSA 2018 → CSA 2023 → সাইবার সুরক্ষা আইন, ২০২৬`), anti-hallucination quote grounding, 100% prompt-injection defense, OTP lockout, JWT `tv` revocation, **261 backend tests across 21 modules** + frontend CI (`lint`, `typecheck`, `test`, `build`) |
+| **Saudi Arabia (Phase 1)** | **LIVE (Backend)** | 10 laws / 781 articles + 182 regs (JSON-direct), safe auto-switch + sticky session lock, 4-layer BD/SA isolation, 0-credit `/statute-lookup?jurisdiction=sa`, local SA citation verifier, verified Embassy/HRSD/WEWB contacts, `/api/platform/jurisdictions` |
+| **Landing & UX Polish** | **LIVE** | Fact-checked capability & persona copy (removed overclaims, aligned PII wording), updated footer with 2026 laws & live support contact, refreshed Copilot default starter questions (cheque dishonour, divorce notice, domestic violence) |
+| **Saudi Arabia (Phase 2)** | **NEXT** | Official Arabic text spot-checks led by our Riyadh-based NRB advisor (Saudi court interpreter); embed Saudi corpus into Qdrant `sa_laws_e5_small`; Saudi contract audit domain & rules; frontend `BD \| SA` jurisdiction selector badge/toggle |
+| **Global South Scale (2027)** | **PLANNED** | India (Q1 2027 — ~100K sections + Razorpay), Pakistan (Q2 2027 — JazzCash), UAE (Q3 2027 — GCC diaspora expansion), SAR/international payment adapters |
+| **Enterprise & Ecosystem** | **PLANNED** | Visual drag-and-drop playbook builder, SSO & ERP/HRIS integrations, public FastMCP developer licensing program, dispute-preparation workflow |
+
+---
+
 ## 🔍 Feature-to-Code Verification Matrix
 
 | Feature Claim | Frontend Code (`Outliers`) | Backend Code (`legal-copilot-backend`) | Automated Tests |
 |---|---|---|---|
 | **Legal Chat Copilot & SSE Streaming** | [`frontend/src/app/copilot/page.tsx`](frontend/src/app/copilot/page.tsx), [`PromptBar.tsx`](frontend/src/components/prompt/PromptBar.tsx) | `app/agents/qa_graph.py`, `app/agents/prompts.py`, `app/api/chat.py` | `tests/test_verifier.py`, `tests/test_2026_laws_retrieval.py` |
-| **Dual-Path RAG, 2026 Amendments & Anti-Repeal Shield** | [`frontend/src/app/docs/page.tsx`](frontend/src/app/docs/page.tsx) | `app/services/retriever.py`, `app/services/legal_normalizer.py` (`latest_amendments_for`), `data/laws/manifest_2026.json`, `act_aliases.json` (3,791 keys) | `tests/test_2026_laws_retrieval.py`, `scripts/benchmark/` |
+| **Saudi Arabia Phase 1 (JSON-direct + Auto-Switch)** | Auto-works in [`copilot/page.tsx`](frontend/src/app/copilot/page.tsx) *(UI toggle Phase 2)* | `app/services/saudi_laws.py`, `data/laws/saudi/`, `app/agents/qa_graph.py`, `app/services/verifier.py`, `app/api/platform.py` | `tests/test_saudi_laws.py` (27/27) |
+| **Dual-Path RAG, 2026 Amendments & Anti-Repeal Shield** | [`frontend/src/app/docs/page.tsx`](frontend/src/app/docs/page.tsx) | `app/services/retriever.py`, `app/services/legal_normalizer.py` (`latest_amendments_for`), `data/laws/manifest_2026.json`, `act_aliases.json` (3,791 keys) | `tests/test_2026_laws_retrieval.py`, `tests/test_repealed_law_gate.py`, `scripts/benchmark/` |
 | **Voice Mode (STT + Neural TTS)** | [`frontend/src/app/copilot/page.tsx`](frontend/src/app/copilot/page.tsx), [`apiServices.ts`](frontend/src/lib/apiServices.ts) | `app/services/voice.py`, `app/api/chat.py` (`/transcribe`, `/tts`) | `tests/test_voice_chat.py` |
 | **ContractMind Audit + DOCX Redlines** | [`frontend/src/app/contractmind/page.tsx`](frontend/src/app/contractmind/page.tsx), [`audit/[id]/page.tsx`](frontend/src/app/audit/%5Bid%5D/page.tsx) | `app/agents/contract_graph.py`, `app/agents/nodes.py`, `app/services/clause_segmenter.py`, `app/services/redline_generator.py` | `tests/test_contract_graph.py`, `tests/test_contract_enhancements.py`, `tests/test_audit_cache.py` |
 | **Expiring Share Links & Deal Preferences** | [`frontend/src/app/shared/[token]/page.tsx`](frontend/src/app/shared/%5Btoken%5D/page.tsx) | `app/services/contract_enhancements.py`, `app/api/contract.py` (`/share`, `/shared/{token}`) | `tests/test_contract_enhancements.py` |
@@ -201,7 +244,7 @@ Production uses cloud APIs exclusively (**Gemini 3-tier → OpenRouter → Groq 
 
 ## 🛡️ Security Architecture & Production Hardening
 
-> **Scope note:** All controls below are implemented directly in source code and verified by regression tests (`legal-copilot-backend/tests/test_security_fixes.py` — part of the 202-test backend CI suite — and `frontend/tests/piiMasker.test.mjs`). This is a developer self-review summary; no independent external certification is claimed.
+> **Scope note:** All controls below are implemented directly in source code and verified by regression tests (`legal-copilot-backend/tests/test_security_fixes.py` — part of the **261-test backend suite across 21 modules** — and `frontend/tests/piiMasker.test.mjs`). This is a developer self-review summary; no independent external certification is claimed.
 
 | Area | Implemented Controls | Code Reference |
 |---|---|---|
@@ -213,7 +256,7 @@ Production uses cloud APIs exclusively (**Gemini 3-tier → OpenRouter → Groq 
 | **AI Prompt Defense** | `UNTRUSTED CONTENT IS DATA` boundaries, deterministic foreign-jurisdiction & fabricated-section guards, and output leak detection/scrubbing | Backend: `app/agents/prompts.py`, `app/agents/nodes.py`, `app/agents/qa_graph.py` |
 | **HTTP Headers & CORS** | Frontend sets `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, HSTS; Backend enforces explicit CORS allow-list + Vercel regex | Frontend: [`next.config.ts`](frontend/next.config.ts); Backend: `app/main.py` |
 | **Concurrency Safety** | Pessimistic row locks (`with_for_update()`) on credit deductions, SSLCommerz fulfillment, HITL claims, and withdrawal approvals/rejections/payouts | Backend: `app/core/security.py`, `app/services/payment_fulfillment.py`, `app/api/admin.py` |
-| **Zero-Knowledge PII Masking** | Browser regex scrubber (`piiMasker.ts`) + server re-scrubbing (`sanitize_pii_reversible`) before any LLM call | Frontend: [`piiMasker.ts`](frontend/src/lib/piiMasker.ts); Backend: `app/services/ingestion.py` |
+| **PII Masking (Client + Server)** | Browser regex scrubber (`piiMasker.ts`) on chat & `.txt` uploads + server reversible scrubbing (`sanitize_pii_reversible`) before LLM calls on binary PDF/DOCX/images | Frontend: [`piiMasker.ts`](frontend/src/lib/piiMasker.ts); Backend: `app/services/ingestion.py` |
 
 ---
 
@@ -290,7 +333,7 @@ npm run build      # Production Next.js build
    - **Citizen / SME** → ask the Copilot in Bangla or English (e.g., Labour Act § 26) → grounded answer with gazette links; phone/NID masked before sending.
    - **Citizen → ContractMind** → upload a contract or load a built-in sample → 0–100 risk score, quote-grounded redlines (§ 27 Contract Act, § 26 Labour Act), Stamp Duty advisory, and DOCX redline export.
    - **Advocate** → escalated contracts arrive in `/lawyer/pending` (3-hour SLA) → accept → submit certified digital review seal.
-   - **Enterprise Admin** → playbooks, member approval/quotas, shared encrypted vault (`/enterprise/admin`).
+   - **Enterprise Admin** → playbooks, member approval/quotas, shared approved-member vault (`/enterprise/admin`).
    - **Super-Admin (credential-only)** → sign in manually with `superadmin@contractmind.ai` and the password from the dashboard Judge Access Note.
 2. Instant demo login is controlled by the backend's server-side `ENABLE_DEMO_LOGIN` flag (OFF by default outside presentation deployments); no passwords or secrets are committed to Git.
 3. Deep-dive resources: [`/docs`](https://advotech-copilot.vercel.app/docs), Swagger UI at [`/api/docs`](https://legal-copilot-backend-088i.onrender.com/api/docs), and the public demo video at [https://youtu.be/T4wyDfv2hTo](https://youtu.be/T4wyDfv2hTo).
@@ -306,9 +349,11 @@ Built for the **International AI Builders Congress 2026**:
 | **Mahmudul Hasan Tasin** | Team Lead • AI/ML Engineer • Backend Lead | AI Pipelines, LangGraph, Vector RAG, FastAPI |
 | **SM Sayem Hossain** | Product/UX Designer • Full-Stack Developer | Design Systems, Human-Centered Interaction, UI Shaders, Full-Stack Development |
 | **Nahida Sarker Nipa** | Domain Expert | Legal Research, Contract Law, Statutory & Regulatory Compliance |
-| **Mohammad Sajjad** | Product Strategist & Global Compliance Advisor | Product Strategy, Global Regulatory Compliance |
+| **Mohammad Sajjad** | Product Strategist & Global Compliance Advisor *(NRB)* | Saudi Court Interpreter, Global Regulatory Compliance, Arabic–Bangla Legal Review |
 | **Md Jibon Ali** | Business Analyst | Market Feasibility, Enterprise Client Workflows |
 | **Farhana Afrin Medha** | Presentation & Communication Lead | Product Presentation, Stakeholder Communication |
+
+> *\*NRB Advisor: Mohammad Sajjad is based in Riyadh, Saudi Arabia (Al-Imam Muhammad ibn Saud Islamic University, 2019–Present; Arabic, Bangla, Urdu, Persian & English), advising on the Saudi law pack and Phase 2 official Arabic text verification.*
 
 ---
 

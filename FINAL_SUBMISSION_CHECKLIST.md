@@ -37,7 +37,7 @@
 **Still open:**
 - [ ] **Judge Access Note pasted in dashboard** (§4 draft) with the private values
       (demo password; admin password or its private companion delivery) — judge+admin visible only.
-- [ ] **NRB / mentor involvement** disclosed truthfully in §5 (if none, state none — do not invent).
+- [x] **NRB / mentor involvement** disclosed truthfully in §5 (Mohammad Sajjad — Riyadh, Saudi Arabia; Saudi Court Interpreter & Al-Imam Muhammad ibn Saud Islamic University, 2019–Present).
 - [ ] **Prompt Library (§8)**: leader to paste/confirm the actual system-prompt texts or summaries
       (proprietary toggle = judge-only) — empty prompt library blocks Final validation.
 - [ ] Check Render logs once: expect `Presentation demo accounts seeded/verified` with **no** WARNING.
@@ -69,12 +69,11 @@
   multi-channel payouts. For enterprises, uploaded company playbooks are extracted into compliance
   rules and enforced as a second pass on every team audit, with shared credit pools, member quotas,
   shared vault, and role-based access. PII is scrubbed in the browser and again server-side before
-  any LLM call, payments run through the SSLCommerz gateway (bKash, Nagad, cards), and the backend
-  suite passes 198 tests in CI.
+  any LLM call, payments run through the SSLCommerz gateway (bKash, Nagad, cards), and a **Saudi Arabia Phase 1 JSON-direct pack** (`781` articles + `182` regulations = `963` docs, safe fresh-session auto-switch, verified Embassy/HRSD/WEWB hotlines) is live alongside Bangladesh law. The backend suite collects **261 tests across 21 modules**.
 - **Primary team language:** English + Bangla (bilingual UI; Bangla-first legal retrieval)
 
 **Team (Team Outliers):** Mahmudul Hasan Tasin (Lead, AI/ML & Backend) · SM Sayem Hossain (UX + Full-Stack)
-· Nahida Sarker Nipa (Domain Expert) · Mohammad Sajjad (Product/Compliance) · Md Jibon Ali (Business Analyst)
+· Nahida Sarker Nipa (Domain Expert) · Mohammad Sajjad (Product/Compliance, NRB — Riyadh, Saudi Court Interpreter) · Md Jibon Ali (Business Analyst)
 · Farhana Afrin Medha (Presentation/Communication) — 6 members (minimum 3 ✓)
 
 ## 2) Problem Statement
@@ -86,9 +85,9 @@
   (void non-competes §27 Contract Act 1872, unlawful termination §26 Labour Act 2006, uncapped
   indemnities, one-sided IP terms) signed unchecked because chamber review is slow and priced
   beyond most freelancers/MSMEs; (3) generic LLMs invent statutory sections and cite repealed law
-  (e.g. Digital Security Act 2018 after its replacement by Cyber Security Act 2023) with no gazette
+  (e.g. Digital Security Act 2018 / Cyber Security Act 2023 / Ordinance 2025, superseded by সাইবার সুরক্ষা আইন, ২০২৬) with no gazette
   verification; (4) 8.7M Bangladeshi workers abroad (IOM Migration Snapshot 2024, UN DESA data;
-  4.9M+ in Western Asia/GCC) face wage theft with little affordable access to verified advocates.
+  4.9M+ in Western Asia/GCC — **~3.5M in Saudi Arabia, 752,715 departed in 2025**, BMET via *Arab News*, Jan 2026) face wage theft and iqama/contract disputes with little affordable access to local law or verified advocates.
 - **Why existing solutions fail:** Generic chatbots invent sections and cite repealed/foreign law;
   traditional chambers are slow, opaque and priced for enterprises only.
 - **Measurable outcome changed:** Contract audits at a median 35.4s on the tracked benchmark
@@ -154,7 +153,7 @@ Backend repo: https://github.com/mahmudulhasantasin/legal-copilot-backend."
   (Supabase Storage) solely so the owner/assigned advocate can re-download it — LLM analysis only
   ever sees the scrubbed text.
 - **Payments:** SSLCommerz v4 integration complete; demo deployment uses **sandbox** keys (disclosed).
-- **NRB / mentor involvement:** *Leader to state truthfully (collaborator name/role or "none").*
+- **NRB / mentor involvement:** **Mohammad Sajjad** (Team Outliers — Product Strategist & Global Compliance Advisor, NRB based in **Riyadh, Saudi Arabia**). Works at **Al-Imam Muhammad ibn Saud Islamic University** (2019–Present) and serves as a **Saudi Court Interpreter** (languages: Arabic, Bangla, Urdu, Persian, and English). Advised on the Saudi Arabia Phase 1 diaspora legal pack (10 laws / 781 articles + 182 regulations, unofficial Bangla translation) and leads Phase 2 spot-check verification against official Arabic statutory text.
 
 ## 6) Tooling + IDE + Memory/Context Disclosure
 
@@ -190,7 +189,9 @@ Backend repo: https://github.com/mahmudulhasantasin/legal-copilot-backend."
 |---|---|---|
 | Corpus 38,378 sections / 1,384 Acts / 3,791 aliases | backend `README.md` §1; `act_aliases.json` (3,791 keys); `data/laws/`; `scripts/reingest_small.py`; Qdrant `bd_laws_e5_small` | backend `c592351` |
 | Benchmark 93/126 = 73.8%, 94.4% grounding, 90.4% Hit@K, contract p50 35.4s | `scripts/benchmark/reports/latest_summary.md` (full run 2026-12-11) | backend `c592351` |
-| Backend tests 198 passed | `tests/` (181 functions + 19 parametrized), `.github/workflows/ci.yml` | backend `c592351` |
+| Backend tests **261 collected (21 modules)** | `tests/` (incl. `test_saudi_laws.py` 27/27, `test_repealed_law_gate.py`, `test_security_fixes.py`), `.github/workflows/ci.yml` | backend `ddd3ae8` |
+| Saudi Arabia Phase 1 pack (JSON-direct, 963 docs) + safe auto-switch + verified Embassy/HRSD/WEWB contacts | `app/services/saudi_laws.py`, `data/laws/saudi/`, `scripts/extract_saudi_laws.py`, `app/agents/qa_graph.py`, `app/agents/prompts.py`, `app/services/verifier.py`, `app/api/platform.py` | backend `831b511`, `ddd3ae8` (live-tested 2026-12-25) |
+| Repealed-law currency gate (`DSA 2018 → CSA 2023 → সাইবার সুরক্ষা আইন, ২০২৬`) | `app/services/legal_normalizer.py`, `app/services/verifier.py`, `app/services/mcp_server.py`, `tests/test_repealed_law_gate.py` | backend `4899c04` |
 | LLM waterfall Gemini 3-tier → OpenRouter → Groq → ZAI | `app/services/llm_provider.py` (`CustomFallbackLLM`), `app/config.py` (model envs) | backend `c592351` |
 | Embeddings e5-small via Qdrant inference | `app/config.py` (`EMBED_MODEL`), `app/services/vector_store.py` | backend `c592351` |
 | Voice STT/TTS | `app/services/voice.py` (Gemini STT primary, Groq Whisper fallback, Edge TTS) | backend `c592351` |
@@ -207,4 +208,4 @@ Backend repo: https://github.com/mahmudulhasantasin/legal-copilot-backend."
 | Frontend /docs whitepaper + landing stats 94.4% / 38,378 / 35.4s | `frontend/src/app/docs/`, `frontend/src/app/page.tsx` | frontend `2e86a8d` |
 | Live links verified 2026-12-14 | `advotech-copilot.vercel.app` (+`/docs`), `legal-copilot-backend-088i.onrender.com` (`/health`, `/api/docs`, `/docs`) — all HTTP 200 without login; video `youtu.be/T4wyDfv2hTo` Public (oEmbed verified) | live 2026-12-14 |
 
-*Last updated: 2026-12-14 — video published (Public), demo credentials live-verified (values in Render env + dashboard only), problem context figures replaced with sourced figures (Daily Star/Parliament 4.64M pending cases as of 31 Mar 2026; IOM Migration Snapshot 2024 / UN DESA 8.7M abroad).*
+*Last updated: 2026-12-25 — added NRB advisor disclosure (Mohammad Sajjad, Riyadh, Saudi Court Interpreter), Saudi Arabia Phase 1 pack (781 articles + 182 regs = 963 docs, live-tested 2026-12-25), repealed-law currency gate, updated backend test count (261 collected / 21 modules), and 2026 laws wording.*
