@@ -846,7 +846,7 @@ export default function ProfilePage() {
 
               <span className="text-(--text-muted) text-[13px]">{isBn ? "বার সমিতি" : "Bar Association"}</span>
               <div className="sm:col-span-2 text-(--text-primary)">
-                {lawyerProfile.barAssociation || "Supreme Court Bar Association"}
+                {lawyerProfile.barAssociation || "Bangladesh Bar Council"}
               </div>
 
               {verificationStatus === "verified" ? (

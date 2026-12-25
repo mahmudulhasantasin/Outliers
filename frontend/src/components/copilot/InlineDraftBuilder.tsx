@@ -71,6 +71,7 @@ export default function InlineDraftBuilder({
       .replace(/\n/g, "<br/>");
     const win = window.open("", "_blank", "width=820,height=700");
     if (!win) return;
+    win.opener = null;
     win.document.write(
       `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Print Legal Draft</title><style>body{font-family:'Times New Roman','Noto Sans Bengali',serif;font-size:12pt;line-height:1.65;margin:48px;color:#111;}@media print{body{margin:20mm;}}</style></head><body>${escaped}</body></html>`
     );

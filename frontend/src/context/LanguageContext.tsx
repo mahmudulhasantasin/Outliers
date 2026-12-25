@@ -29,7 +29,7 @@ const translations: Record<Language, Record<string, string>> = {
     
     // Landing Page
     heroTitle: "Precision Legal Intelligence Grounded in Bangladesh Law",
-    heroSubtitle: "Analyze complex contracts, pinpoint liabilities against statutory provisions, and generate verified legal memoranda with zero hallucination.",
+    heroSubtitle: "Analyze complex contracts, pinpoint liabilities against statutory provisions, and generate citation-verified legal memoranda.",
     statAccuracy: "94.4% Verified Citations",
     statAccuracySub: "Cross-referenced against bdlaws official statutes",
     statSpeed: "5x Faster Review",

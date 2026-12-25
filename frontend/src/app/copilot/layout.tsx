@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Legal Copilot — Bangladesh Law Statutory Advisory | Advotech Copilot",
     description:
-      "Hallucination-free legal advisory and citation mapping to Bangladesh statutory gazettes.",
+      "Citation-verified legal advisory and mapping to official Bangladesh statutory gazettes.",
     url: "https://advotech-copilot.vercel.app/copilot",
   },
 };

@@ -51,11 +51,14 @@ GitHub Actions workflow: [`.github/workflows/frontend-ci.yml`](../.github/workfl
 ## 🧭 Key Routes Overview
 
 - `/` — Landing page with hero 3D visuals, feature highlights, and authentication modal
-- `/copilot` — Zero-hallucination statutory research copilot with Bangladesh Code citations
+- `/copilot` — Citation-verified statutory research copilot with Bangladesh Code citations
 - `/contractmind` — Contract PDF upload, client-side PII scrubbing, and statutory risk audit
 - `/archive` — Historical contract audits, compliance scores, and redlined DOCX exports
 - `/pricing` — Platform credit packages and SSLCommerz checkout (sandbox keys on the demo deployment)
 - `/admin` — System administrator control center (KYC verification, payout reconciliation)
-- `/enterprise/admin` — Enterprise workspace (compliance playbooks, member quotas, encrypted vault)
+- `/admin/health`, `/admin/operations`, `/admin/hitl`, `/admin/payouts`, `/admin/docs` — Dedicated system health, operations, HITL dispute, payout ops, and docs management consoles
+- `/shared/[token]` — Public expiring HMAC read-only shared audit view
+- `/wallet`, `/credits` — Credit ledger and wallet transaction views
+- `/enterprise/admin` — Enterprise workspace (compliance playbooks, member quotas, shared approved-member vault)
 - `/lawyer/pending` — Certified advocate HITL queue and digital review sign-off portal
 - `/docs` — Live interactive whitepaper and system architecture explorer

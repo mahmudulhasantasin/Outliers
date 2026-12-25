@@ -367,7 +367,7 @@ export default function LawyerArchivePage() {
         {selectedPreview ? (
           <div className="space-y-6">
             <div className="pb-4 border-b-2 border-neutral-900 flex justify-between items-baseline text-xs font-mono uppercase tracking-widest text-neutral-800">
-              <span className="font-bold">BANGLADESH SUPREME COURT BAR · STATUTORY AUDIT MEMORANDUM</span>
+              <span className="font-bold">BANGLADESH BAR COUNCIL VERIFIED · STATUTORY AUDIT MEMORANDUM</span>
               <span>REF: {selectedPreview.sealReference || selectedPreview.id}</span>
             </div>
 
@@ -377,7 +377,7 @@ export default function LawyerArchivePage() {
                   {isBn ? "বাংলাদেশ বার কাউন্সিল সংবিধিবদ্ধ অডিট ও অ্যাডভোকেট ডিজিটাল সিলমোহর" : "BANGLADESH BAR COUNCIL STATUTORY AUDIT & ADVOCATE DIGITAL SEAL"}
                 </p>
                 <p className="text-xs text-neutral-800 mt-1">
-                  Audited & Certified by {selectedPreview.advocateName || "Adv. Tanvir Ahmed"}, Supreme Court of Bangladesh
+                  Audited & Certified by {selectedPreview.advocateName || "Adv. Tanvir Ahmed"}, Bar Council Verified Advocate
                 </p>
                 <p className="text-[11px] font-mono text-neutral-600 mt-0.5">
                   Enrollment: {selectedPreview.barCouncilNo || "SC-DH-48912/2016"} · High Court Division

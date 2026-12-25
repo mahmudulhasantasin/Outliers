@@ -726,7 +726,7 @@ const DEMO_LAWYER: UserProfile = {
 
     fieldOfLaw: "Corporate & Labour Law",
 
-    barAssociation: "Supreme Court Bar Association",
+    barAssociation: "Bangladesh Bar Council",
 
     chamberName: "Akhter & Associates, Dhaka",
 

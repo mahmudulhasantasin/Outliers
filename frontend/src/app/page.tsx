@@ -1907,10 +1907,10 @@ export default function LandingAndAuthPage() {
                   {isBn ? "আইনি নিশ্চয়তা ও প্রফেশনাল বুদ্ধিমত্তা" : "Bangladesh Contract Intelligence"}
                 </span>
                 <h2 className="text-xl sm:text-2xl font-serif font-normal leading-[1.25] tracking-tight mb-2 text-[var(--text-primary)]">
-                  {isBn ? "চুক্তির প্রতিটি ধারা বিশ্লেষণ করুন শতভাগ নিশ্চয়তায়" : "Analyze every clause with zero statutory hallucination."}
+                  {isBn ? "চুক্তির প্রতিটি ধারা বিশ্লেষণ করুন আইনভিত্তিক যাচাইয়ে" : "Analyze every clause with citation-verified statutory checks."}
                 </h2>
                 <p className="text-xs leading-relaxed text-[var(--text-muted)] mb-6">
-                  {isBn ? "বাংলাদেশের সংবিধিবদ্ধ আইন, শ্রম আইন ও চুক্তি আইনের নির্ভরযোগ্য যাচাইকরণ।" : "Verify legal risks against Bangladesh statutes. Zero hallucination guaranteed."}
+                  {isBn ? "বাংলাদেশের সংবিধিবদ্ধ আইন, শ্রম আইন ও চুক্তি আইনের নির্ভরযোগ্য যাচাইকরণ।" : "Verify legal risks against Bangladesh statutes with 94.4% benchmark citation grounding."}
                 </p>
 
               </div>

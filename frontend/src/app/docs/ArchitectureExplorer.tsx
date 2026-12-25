@@ -1237,15 +1237,15 @@ function renderTopology(
 function getNodeBullets(node: ArchitectureNode): string[] {
   const map: Record<string, string[]> = {
     // Chat Flow
-    chat_ui: ["Client Sovereign PII", "Live SSE Token Stream", "Zero Raw Transit"],
+    chat_ui: ["Client PII Mask (Chat/.txt)", "Live SSE Token Stream", "Server Scrub (PDF/DOCX)"],
     chat_gateway: ["Token Version Auth Guard", "Atomic Credit Ledger", "BOLA Security Layer"],
     chat_router: ["Intent Classification", "StateGraph Machine", "Art. 33 Safeguards"],
     chat_retriever: ["3,791 Act Aliases", "Qdrant Hybrid Vectors", "Cosine Filter >= 0.36"],
     chat_generator: ["Gemini 3-tier waterfall", "Grounded Reasoning", "Context-Only Synthesis"],
-    chat_verifier: ["Official Gazette Check", "BDlaws Authentic URLs", "Zero Hallucination"],
+    chat_verifier: ["Official Gazette Check", "BDlaws Authentic URLs", "94.4% Citation Grounded"],
 
     // Contract Audit
-    contract_upload: ["Client Sovereignty", "Zero Raw Ingestion", "SHA-256 Checksum"],
+    contract_upload: ["Client Scrub (.txt)", "Sandboxed OCR Parsing", "SHA-256 Checksum"],
     contract_extract: ["PDF/DOCX AST Parsing", "Structural Hierarchy", "Table Matrix Parser"],
     contract_classify: ["Clause Classification", "Missing Terms Alert", "Standard Playbook"],
     contract_risk: ["LLM Risk Scorer", "Severity Ranking", "Exposure Analysis"],

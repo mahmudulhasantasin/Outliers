@@ -799,9 +799,9 @@ export default function LawyerPendingPage() {
       <div className="legal-print-only w-full bg-white text-black p-8 print-clean-paper">
         {selectedContract ? (
           <div className="space-y-6">
-            {/* Supreme Court Bar Letterhead */}
+            {/* Bar Council Letterhead */}
             <div className="pb-4 border-b-2 border-neutral-900 flex justify-between items-baseline text-xs font-mono uppercase tracking-widest text-neutral-800">
-              <span className="font-bold">BANGLADESH SUPREME COURT BAR · STATUTORY AUDIT REPORT</span>
+              <span className="font-bold">BANGLADESH BAR COUNCIL VERIFIED · STATUTORY AUDIT REPORT</span>
               <span>REF: {sealedCertInfo?.sealRef || `BD-SEAL-${selectedContract.id}`}</span>
             </div>
 
