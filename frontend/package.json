@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/piiMasker.test.mjs"
+    "test": "node --experimental-strip-types --test tests/piiMasker.test.mjs tests/wordDiff.test.mjs tests/saudiRouting.test.mjs tests/securityAndDrafts.test.mjs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.3.5",

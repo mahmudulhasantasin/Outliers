@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Calculator, Calendar, ChevronDown, ChevronRight } from "lucide-react";
+import { isSaudiPackText } from "@/lib/jurisdiction";
 
 const CHEQUE_RE = /\b(cheque\s*(?:bounce|dishonou?r)|138|negotiable\s*instrument)\b|চেক\s*ডিজঅনার|১৩৮/i;
 const LABOUR_RE =
@@ -26,7 +27,7 @@ export default function InlineLegalCalculators({
   isBn: boolean;
 }) {
   const combined = `${userQuery}\n${assistantText}`;
-  const isSaudiPack = /সৌদি\s*আরবের\s*আইন\s*প্যাক|Saudi\s+Arabia\s+Law\s+Pack/i.test(assistantText);
+  const isSaudiPack = isSaudiPackText(assistantText);
   const isCheque = CHEQUE_RE.test(combined);
   const isLabour = LABOUR_RE.test(combined);
   const isStamp = STAMP_RE.test(combined);

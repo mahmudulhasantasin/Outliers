@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { isSafeMarkdownHref } from "@/lib/textGuards";
 import {
   Check,
   AlertTriangle,
@@ -329,7 +330,7 @@ export default function MarkdownViewer({
         const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
         if (match) {
           const rawHref = match[2].trim();
-          const isSafeHref = /^(https?:\/\/|mailto:|\/|#)/i.test(rawHref);
+          const isSafeHref = isSafeMarkdownHref(rawHref);
           if (!isSafeHref) {
             return <span key={idx}>{match[1]}</span>;
           }

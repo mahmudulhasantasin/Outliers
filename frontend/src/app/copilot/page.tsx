@@ -35,6 +35,7 @@ import {
   EvidenceReadinessChecklist,
 } from "@/components/copilot/InteractiveChecklists";
 import InlineDraftBuilder from "@/components/copilot/InlineDraftBuilder";
+import { isSaudiCitation, isSaudiPackText, resolveStatuteJurisdiction } from "@/lib/jurisdiction";
 import InlineLegalCalculators from "@/components/copilot/InlineLegalCalculators";
 import ClarificationChips from "@/components/copilot/ClarificationChips";
 import { maskPii } from "@/lib/piiMasker";
@@ -835,13 +836,10 @@ export default function CopilotPage() {
   const handleOpenStatuteModal = useCallback(
     async (citation: NormalizedCitedSection, fromSaudiMessage = false) => {
       statuteLookupAbortRef.current?.abort();
-      const isSaudiCitation =
-        fromSaudiMessage ||
-        /সৌদি|ইকামা|তাসাত্তুর|saudi|iqama|tasattur|نظام/i.test(citation.act || "") ||
-        /সৌদি|ইকামা|তাসাত্তুর|saudi|iqama|tasattur/i.test(citation.title || "");
-      const jur: "bd" | "sa" = isSaudiCitation ? "sa" : "bd";
+      const isSaudi = isSaudiCitation(citation.act, citation.title, fromSaudiMessage);
+      const jur: "bd" | "sa" = resolveStatuteJurisdiction(citation.act, citation.title, fromSaudiMessage);
       const cacheKey = `${jur}::${citation.act.toLowerCase()}::${citation.sectionNumber.toLowerCase()}`;
-      const fallbackProv = isSaudiCitation ? null : matchStaticProvision(citation);
+      const fallbackProv = isSaudi ? null : matchStaticProvision(citation);
       const cached = statuteCacheRef.current.get(cacheKey);
 
       setCopiedStatute(false);
@@ -851,7 +849,7 @@ export default function CopilotPage() {
           loading: false,
           data: cached,
           fallbackProvision: fallbackProv,
-          isSaudi: isSaudiCitation,
+          isSaudi,
         });
         return;
       }
@@ -861,7 +859,7 @@ export default function CopilotPage() {
         loading: true,
         data: null,
         fallbackProvision: fallbackProv,
-        isSaudi: isSaudiCitation,
+        isSaudi,
       });
 
       const controller = new AbortController();
@@ -1733,12 +1731,7 @@ export default function CopilotPage() {
                                     key={`${cit.act}-${cit.sectionNumber}-${cIdx}`}
                                     type="button"
                                     onClick={() =>
-                                      handleOpenStatuteModal(
-                                        cit,
-                                        /সৌদি\s*আরবের\s*আইন\s*প্যাক|Saudi\s+Arabia\s+Law\s+Pack/i.test(
-                                          msg.content || ""
-                                        )
-                                      )
+                                      handleOpenStatuteModal(cit, isSaudiPackText(msg.content))
                                     }
                                     className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-(--text-primary)/[0.04] hover:bg-(--text-primary)/[0.08] transition-all duration-150 text-left cursor-pointer max-w-full"
                                   >

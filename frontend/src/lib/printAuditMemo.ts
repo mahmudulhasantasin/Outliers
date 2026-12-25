@@ -1,14 +1,5 @@
 import type { ContractAuditResult, ContractClause } from "./apiServices";
-
-function escapeHtml(text: unknown): string {
-  if (text === null || text === undefined) return "";
-  return String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+import { escapeHtml } from "./textGuards";
 
 function formatRiskLabel(level: string | undefined, isBn: boolean): string {
   const upper = String(level || "").toUpperCase();

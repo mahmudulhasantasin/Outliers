@@ -2,24 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Copy, Download, FileEdit, Printer, X } from "lucide-react";
-
-const DRAFT_HEADER_RE =
-  /(\[Your Name\]|\[নাম\]|Officer-in-Charge|অফিসার ইনচার্জ|ভারপ্রাপ্ত কর্মকর্তা|Subject:\s*(General Diary|First Information|Legal Notice)|বিষয়:\s*(সাধারণ ডায়েরি|এজাহার|আইনি নোটিশ))/i;
-
-function extractPlaceholders(text: string): string[] {
-  const matches = text.match(/\[([^\]\n]{2,60})\]/g) || [];
-  const seen = new Set<string>();
-  const unique: string[] = [];
-  for (const raw of matches) {
-    const inner = raw.slice(1, -1).trim();
-    if (!inner || /^https?:/i.test(inner)) continue;
-    if (!seen.has(inner)) {
-      seen.add(inner);
-      unique.push(inner);
-    }
-  }
-  return unique.slice(0, 18);
-}
+import { extractDraftPlaceholders, isLegalDraftText } from "@/lib/textGuards";
 
 export default function InlineDraftBuilder({
   assistantText,
@@ -34,8 +17,8 @@ export default function InlineDraftBuilder({
   const [values, setValues] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
 
-  const placeholders = useMemo(() => extractPlaceholders(assistantText), [assistantText]);
-  const isDraft = DRAFT_HEADER_RE.test(assistantText) && placeholders.length >= 2;
+  const placeholders = useMemo(() => extractDraftPlaceholders(assistantText), [assistantText]);
+  const isDraft = isLegalDraftText(assistantText);
 
   const filledText = useMemo(() => {
     let result = assistantText;
