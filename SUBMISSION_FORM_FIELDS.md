@@ -9,7 +9,8 @@
 > **Canonical numbers (use everywhere, nowhere else):**
 > 38,378 sections · 1,384 Acts · 3,791 aliases · benchmark 126 cases / 73.8% pass /
 > Act Hit@K 90.4% / MRR 0.8418 / citation grounding 94.4% / prompt-injection defense 100% /
-> contract p50 35.4s (overall p50 10.4s, p95 75.1s) · backend tests 202 ·
+> contract p50 35.4s (overall p50 10.4s, p95 75.1s) · backend tests 261 (21 modules) ·
+> Saudi Arabia Phase 1 pack: 10 laws / 781 articles + 182 regulations = 963 docs (JSON-direct, isolated) ·
 > LLM chain: Gemini 3-tier → OpenRouter (Muse Spark) → Groq Qwen 3.8 → ZAI GLM-4.5 (last resort) ·
 > MCP: 8 public tools, MCP SDK 1.30, Streamable HTTP.
 
@@ -24,7 +25,7 @@ Our prompt engineering architecture integrates three interconnected layers—Bil
 Our legal assistant uses a dynamic few-shot Query Router that classifies incoming queries into four distinct operational states:
 • "ANSWERABLE": Detailed factual or statutory queries grounded in retrieved Bangladesh Code context.
 • "NEEDS_CLARIFICATION": Only for extremely vague one-liners with zero context — the model gives a brief baseline and asks 2–3 targeted clarifying questions (e.g., employment tenure, appointment terms) before giving definitive advice.
-• "INSUFFICIENT_EVIDENCE": Intercepts foreign legal inquiries (e.g., Indian BNS, UK/US Delaware law), politely clarifying that jurisdiction is strictly confined to Bangladesh law.
+• "INSUFFICIENT_EVIDENCE": Intercepts unsupported foreign legal inquiries (e.g., Indian BNS, UK/US Delaware law) and politely clarifies jurisdictional scope. Inside a BD session, pure Saudi questions redirect cleanly to a new chat; fresh (0-message) non-contract chats mentioning Saudi/iqama/tasattur/kafil/etc. safely auto-promote to the isolated Saudi Arabia Phase 1 pack (JSON-direct, 963 docs, 4-layer BD/SA isolation, unofficial Bangla translation disclaimer, verified Embassy/HRSD/WEWB contacts).
 • "OUT_OF_SCOPE": Filters non-legal queries (coding, weather, greetings), maintaining professional legal integrity.
 Deterministic guards run before the LLM router: foreign-statute signals are intercepted without an LLM call, and explicit section/Act queries fast-path past the router so newer enactments are never misclassified.
 Additionally, our chat prompt incorporates constitutional due process guidance (Articles 31–33 of the Constitution & CrPC § 340), ensuring accused individuals receive lawful procedural advice (consulting an advocate first, anticipatory bail or structured surrender as facts allow) while explicitly warning against evidence tampering under Section 201 of The Penal Code, 1860.
@@ -218,15 +219,15 @@ We engineered an automated legal evaluation benchmark suite (implemented in scri
 4. Hallucination, Boundary & Security Suite:
 • Prompt-injection defense 100% · Citation grounded 94.4% · Abstention rate 66.7% · Overall safety 88.9%
 
-Methodology: deterministic evaluators (Hit@K/MRR, keyword/act matching, OCR character-error-rate, statutory-status accuracy) with per-case thresholds — no LLM-as-judge or RAGAS claims. Every failure is retained in the tracked report with diagnostic reasons (missed keywords, threshold failures, risk-band mismatches) and used as regression cases for prompt/retriever iteration. The backend unit/integration suite (202 tests, incl. security regressions) runs separately in CI.
+Methodology: deterministic evaluators (Hit@K/MRR, keyword/act matching, OCR character-error-rate, statutory-status accuracy) with per-case thresholds — no LLM-as-judge or RAGAS claims. Every failure is retained in the tracked report with diagnostic reasons (missed keywords, threshold failures, risk-band mismatches) and used as regression cases for prompt/retriever iteration. The backend unit/integration suite (261 tests collected across 21 modules, incl. Saudi Phase 1 isolation, repealed-law gate, and security regressions) runs separately in CI.
 ```
 
 ## 10. Guardrails, Safety & Privacy [+6/6]
 
 ```
-• Client-Side & Backend PII Scrubbing: Regex-based redaction of Bangladesh National ID (NID) numbers (10/13/17 digits), phone numbers (+8801[3-9] and 01[3-9] formats, including Bengali digits and spaced/dashed forms), bank account numbers, and personal names — applied in the browser before transmission and re-applied server-side before any LLM call, so raw identifiers never reach LLM inference. The original uploaded file is stored owner-only (Supabase Storage) solely for owner/advocate re-download.
+• Client-Side & Backend PII Scrubbing: Regex-based redaction of Bangladesh National ID (NID) numbers (10/13/17 digits), phone numbers (+8801[3-9] and 01[3-9] formats, including Bengali digits and spaced/dashed forms), bank account numbers, and personal names — applied in the browser before transmission on chat queries & .txt uploads and scrubbed reversibly server-side (sanitize_pii_reversible) before any LLM call on binary PDF/DOCX/image uploads, so raw identifiers never reach LLM inference. The original uploaded file is stored owner-only (Supabase Storage) solely for owner/advocate re-download.
 • Deterministic Anti-Repeal Checks: Verifies that cited laws belong to active, non-repealed statutes in the Bangladesh Code (check_act_status over the gazette index); repealed or unverified citations are stripped/flagged before display (94.4% citation grounding on the tracked benchmark).
-• Strict Jurisdictional Boundary: Queries regarding foreign laws (e.g. Indian BNS, UK/US law) are intercepted by a deterministic guard plus the few-shot router (INSUFFICIENT_EVIDENCE) and politely redirected to Bangladesh law only.
+• Strict Jurisdictional Boundary: Queries regarding unsupported foreign laws (e.g. Indian BNS, UK/US law) are intercepted by a deterministic guard plus the few-shot router (INSUFFICIENT_EVIDENCE). Our live Saudi Arabia Phase 1 pack (10 laws, 781 articles + 182 regs) is strictly isolated via session-level DB jurisdiction lock, skipping BD Qdrant/MCP/repealed-law checks and verifying citations locally (advised by Riyadh-based NRB member & Saudi Court Interpreter Mohammad Sajjad).
 • Jailbreak & Prompt-Injection Resistance: System prompts forbid disclosing instructions/configuration and mandate refusal-and-redirect for extraction or roleplay-to-disclose attempts; retrieved documents and user input are treated as untrusted data. Measured prompt-injection defense: 100% on the benchmark security suite.
 • Output Validation & Hallucination Mitigation: All agent outputs are structured JSON contracts validated before delivery; contract quotes must verify verbatim against the source text or the AI redline is withheld. High-risk matters escalate to verified human advocates (HITL seal) instead of relying on AI output alone.
 • Platform Abuse Controls: JWT with token_version instant revocation and account lockout after repeated OTP failures; per-IP sliding-window rate limits on login/OTP endpoints; strict upload size/type caps with sandboxed document parsing.

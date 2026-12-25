@@ -570,7 +570,7 @@ const INITIAL_DOCS_DATA = {
       {
         layer: "Infrastructure & CI/CD",
         items: "Render (FastAPI Backend + FastMCP Server Docker), Vercel (Next.js Frontend), GitHub Actions CI",
-        desc: "Automated pytest (202 cases) + ESLint/TypeScript/PII-masker CI checks on every push.",
+        desc: "Automated pytest (261 collected across 21 modules) + ESLint/TypeScript/PII-masker CI checks on every push.",
       },
       {
         layer: "Observability & Evaluation",
@@ -983,12 +983,13 @@ const INITIAL_DOCS_DATA = {
 
     contributors: {
       headline: "Engineering Leadership, Governance & CI/CD",
-      summary: "Advotech Copilot is built with spec-driven AI-DLC governance (AGENTS.md, .context-engine/, .agents/skills/), automated GitHub Actions CI (202 backend pytest cases + frontend ESLint/TypeScript/PII-masker tests), and deterministic 126-case benchmark gating.",
+      summary: "Advotech Copilot is built with spec-driven AI-DLC governance (AGENTS.md, .context-engine/, .agents/skills/), automated GitHub Actions CI (261 backend pytest tests collected across 21 modules + frontend ESLint/TypeScript/PII-masker tests), and deterministic 126-case benchmark gating.",
       lead: "Team Outliers Engineering",
       branches: "Active Branch: main • Backend & FastMCP: Render Docker • Frontend: Vercel",
     },
 
     changelog: [
+      { v: "v1.5.0", date: "2026-12-25", changes: "Launched Saudi Arabia Phase 1 Diaspora Pack (JSON-direct: 10 laws, 781 articles + 182 regulations = 963 docs) with safe fresh-session auto-switch, 4-layer BD/SA isolation, verified Embassy/HRSD/WEWB hotlines, citation popup routing (?jurisdiction=sa), repealed-law currency gate, and 261 backend tests collected across 21 modules." },
       { v: "v1.4.0", date: "2026-12-16", changes: "Security & BOLA hardening across docs RBAC, enterprise member approval, MCP read-only SQL, SSLCommerz IPN, Google OAuth merge, and Markdown link sanitization; 202/202 backend pytest cases passing + full docs parity." },
       { v: "v1.3.0", date: "2026-12-12", changes: "Ingested 2026 enactments & amendment laws (Labour, Cyber Protection, PDP, Commercial Court), added OpenRouter tier + Recharts admin cashflow chart, completed 126-case benchmark (73.8% pass, 94.4% grounding, 35.4s contract p50) and dev-time local Ollama quick benchmarks." },
       { v: "v1.2.0", date: "2026-11-27", changes: "Added Voice Mode (Gemini multimodal Bangla/Banglish STT + Groq Whisper + Edge Neural TTS), Hybrid Chrome Lens PDF OCR (16/17 cases), Quick Deal Preferences, Deadlines Timeline, SHA-256 memo cache, and HMAC share links." },
