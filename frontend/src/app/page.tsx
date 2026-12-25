@@ -1184,22 +1184,22 @@ export default function LandingAndAuthPage() {
                       </h3>
                       <p className="text-xs text-[var(--text-muted)] mb-6 leading-relaxed">
                         {isBn
-                          ? "জটিল আইনি মারপ্যাঁচ না বুঝেই যেকোনো চুক্তি সই করার ঝুঁকি এড়ান। নিজের অধিকার রক্ষা করুন চোখের পলকে।"
+                          ? "জটিল আইনি মারপ্যাঁচ না বুঝেই যেকোনো চুক্তি সই করার ঝুঁকি এড়ান। সহজ বাংলা ও ইংরেজিতে নিজের অধিকার জানুন।"
                           : "Demystify confusing contract jargon before signing. Protect your livelihood, salary terms, and IP rights effortlessly."}
                       </p>
 
                       <ul className="space-y-3 text-xs text-[var(--text-muted)] mb-6">
-                        <li className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
+                        <li className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] mt-1.5 shrink-0" />
                           <span>{isBn ? "নিয়োগ চুক্তি ও অফার লেটার সহজ বাংলায় রিভিউ" : "Plain-English / Bengali employment contract audit"}</span>
                         </li>
-                        <li className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
+                        <li className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] mt-1.5 shrink-0" />
                           <span>{isBn ? "বাড়ি ভাড়া ও সার্ভিস এগ্রিমেন্টের ঝুঁকি শনাক্ত" : "Tenancy & freelancer service clause validation"}</span>
                         </li>
-                        <li className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          <span>{isBn ? "তাৎক্ষণিক আইনি অধিকার ও প্রতিকার জানার সুবিধা" : "Instant clarity on your statutory statutory rights"}</span>
+                        <li className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] mt-1.5 shrink-0" />
+                          <span>{isBn ? "আইনি অধিকার, প্রতিকার ও লিগ্যাল নোটিশ সহায়তা" : "Clear guidance on your statutory rights & notices"}</span>
                         </li>
                       </ul>
                     </div>
@@ -1234,22 +1234,22 @@ export default function LandingAndAuthPage() {
                       </h3>
                       <p className="text-xs text-[var(--text-muted)] mb-6 leading-relaxed">
                         {isBn
-                          ? "ঘণ্টার পর ঘণ্টা ম্যানুয়াল কেস রিসার্চ এবং ক্লজ ড্রাফটিং এর সময় বাঁচান। শতভাগ সংবিধিবদ্ধ নির্ভরযোগ্যতায় পরামর্শ দিন।"
-                          : "Accelerate case research, citation discovery, and contract review with verified Supreme Court precedents and statute references."}
+                          ? "ঘণ্টার পর ঘণ্টা ম্যানুয়াল কেস রিসার্চ এবং ক্লজ ড্রাফটিং-এর সময় বাঁচান। সংবিধিবদ্ধ ধারা ও নজিরভিত্তিক গবেষণায় কাজ করুন দ্রুত।"
+                          : "Accelerate case research, citation discovery, and contract review with live Supreme Court precedent search and statute references."}
                       </p>
 
                       <ul className="space-y-3 text-xs text-[var(--text-muted)] mb-6">
-                        <li className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          <span>{isBn ? "বার কাউন্সিল তালিকাভুক্ত অ্যাডভোকেট স্পেস" : "Bar Council verified credential management"}</span>
+                        <li className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] mt-1.5 shrink-0" />
+                          <span>{isBn ? "বার কাউন্সিল যাচাইকৃত প্রোফাইল ও রিভিউ থেকে আয়" : "Bar Council verified profile & HITL review payouts"}</span>
                         </li>
-                        <li className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          <span>{isBn ? "৫০ পাতার চুক্তি চোখের পলকে অডিট ও রেডলাইন" : "Audit 50+ page commercial contracts in seconds"}</span>
+                        <li className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] mt-1.5 shrink-0" />
+                          <span>{isBn ? "মাল্টি-পেজ চুক্তি অডিট ও রেডলাইন (২০ এমবি পর্যন্ত)" : "Multi-page contract audits & redlines (up to 20 MB)"}</span>
                         </li>
-                        <li className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          <span>{isBn ? "সুপ্রিম কোর্ট ও bdlaws ক্রস-রেফারেন্সিং" : "Automated statutory cross-referencing"}</span>
+                        <li className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] mt-1.5 shrink-0" />
+                          <span>{isBn ? "সুপ্রিম কোর্ট নজির ও bdlaws ক্রস-রেফারেন্সিং" : "Live precedent search & automated cross-referencing"}</span>
                         </li>
                       </ul>
                     </div>
@@ -1274,22 +1274,22 @@ export default function LandingAndAuthPage() {
                       </h3>
                       <p className="text-xs text-[var(--text-muted)] mb-6 leading-relaxed">
                         {isBn
-                          ? "মাল্টি-মেম্বার টিম কোলাবরেশন, ভেন্ডর চুক্তি যাচাই এবং সার্বভৌম গোপনীয়তার সাথে কর্পোরেট কমপ্লায়েন্স নিয়ন্ত্রণ করুন।"
+                          ? "মাল্টি-মেম্বার টিম কোলাবরেশন, ভেন্ডর চুক্তি যাচাই এবং নির্ভরযোগ্য তথ্য সুরক্ষায় কর্পোরেট কমপ্লায়েন্স নিয়ন্ত্রণ করুন।"
                           : "Centralize corporate contract risk, manage internal legal counsel access, and enforce institutional compliance standards."}
                       </p>
 
                       <ul className="space-y-3 text-xs text-[var(--text-muted)] mb-6">
-                        <li className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          <span>{isBn ? "অ্যাডমিন প্যানেল ও টিম মেম্বার রেফারেল কোড" : "Central admin dashboard with referral code onboarding"}</span>
+                        <li className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] mt-1.5 shrink-0" />
+                          <span>{isBn ? "অ্যাডমিন প্যানেল, রেফারেল কোড ও মেম্বার কোটা" : "Admin dashboard, referral codes & member quotas"}</span>
                         </li>
-                        <li className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          <span>{isBn ? "ভেন্ডর ও পার্টনারশিপ চুক্তির কমপ্লায়েন্স অডিট" : "Vendor, NDA, and partnership risk scoring"}</span>
+                        <li className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] mt-1.5 shrink-0" />
+                          <span>{isBn ? "কাস্টম কমপ্লায়েন্স প্লেবুক ও ভেন্ডর/NDA অডিট" : "Custom compliance playbooks & vendor/NDA scoring"}</span>
                         </li>
-                        <li className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          <span>{isBn ? "ক্লায়েন্ট-সাইড PII সুরক্ষা ও এনক্রিপশন" : "Client-side PII masking & encryption"}</span>
+                        <li className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] mt-1.5 shrink-0" />
+                          <span>{isBn ? "শেয়ার্ড ভল্ট, অডিট লগ ও এআই-এর আগে PII মাস্কিং" : "Shared contract vault, audit logs & PII masking"}</span>
                         </li>
                       </ul>
                     </div>
