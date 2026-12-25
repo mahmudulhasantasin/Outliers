@@ -139,3 +139,22 @@ Source: `legal-copilot-backend/scripts/benchmark/reports/latest_summary.md` (`de
 | Saudi routing & XSS/draft tests | `frontend/src/lib/jurisdiction.ts` · `frontend/tests/saudiRouting.test.mjs` · `frontend/tests/securityAndDrafts.test.mjs` |
 | ContractMind pipeline & word diff | `legal-copilot-backend/app/agents/contract_graph.py` · `frontend/src/components/contractmind/report/wordDiff.ts` |
 | CI pipelines | `.github/workflows/frontend-ci.yml` · `legal-copilot-backend/.github/workflows/ci.yml` |
+
+---
+
+## 7. Public Demo Video Timestamp Map (`youtu.be/T4wyDfv2hTo`)
+
+- **Duration:** `160 seconds` (`2:40` ≤ `180s` limit — **`COMPLIANT`**) · **Visibility:** `Public` · **Uploaded:** `2026-12-14`
+- **Challenge 10.1 required flow:** `contract (01:04) → risk score & issues (01:12) → redlined Word export (01:18) → verified advocate approval (01:28–01:42)`
+
+| Timestamp | Video Segment | Linked Repo / Benchmark Evidence |
+|---|---|---|
+| `00:00–00:20` | Problem, 4.64M pending cases & generic AI hallucination example | `README.md` (WJP 2019; *The Daily Star*, 31 Mar 2026; Magesh et al. 2025) |
+| `00:20–01:04` | Legal Copilot (text + Bengali voice, 38,378 sections, helplines, GD/notice drafts) | `app/agents/qa_graph.py`, `app/services/retriever.py`, `bd_laws_e5_small` |
+| `01:04–01:28` | ContractMind upload, hybrid OCR, risk score, statutory violations, BDT 300 Stamp Duty & DOCX redline export | `app/agents/contract_graph.py`, `app/services/redline_generator.py`, `wordDiff.ts` |
+| `01:28–01:42` | Escalation to verified advocates (3-hr offer window, 3-day SLA) & SSLCommerz/bKash/Nagad/bank payouts | `app/core/pricing.py`, APScheduler SLA crons |
+| `01:42–02:00` | Dual LangGraph workflows, hybrid RAG, Qdrant + FastMCP precedents, 4-tier LLM failover & PII masking | `app/services/mcp_server.py`, `frontend/src/lib/piiMasker.ts` |
+| `02:00–02:18` | 126-case benchmark (`91.7%` risk acc, `100%` prompt-injection defense, `99.0%` OCR entity recall `0.9902`, `35.4s p50`) | `scripts/benchmark/reports/latest_summary.md` & `benchmark_20261211T123023Z.json` |
+| `02:18–02:40` | Planned roadmap (blockchain audit notarization, regional expansion) & outro | *Post-upload update (2026-12-25):* Saudi Arabia Phase 1 (`963` docs) now live |
+
+*Note on updates since video upload (`2026-12-14`):* Saudi Arabia Phase 1 JSON-direct pack (`781` articles + `182` regulations = `963` docs), Stage `R2` unit economics & USD $100M math, and the honest multi-version contract tree roadmap were added to the repository after recording and are documented in Sections 1–5 above.
