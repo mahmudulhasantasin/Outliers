@@ -50,35 +50,35 @@ const INITIAL_DOCS_DATA = {
 
   pitch: {
     problem: {
-      headline: "Structural cost, language, and hallucination barriers in legal access",
+      headline: "Addressing the barriers to accessible and reliable legal assistance.",
       cards: [
         {
           num: "01",
-          title: "Judicial Backlog & Manual Statute Discovery",
-          metric: "4.64M Pending Cases",
-          badge: "Systemic Bottleneck",
-          desc: "4.64 million cases are pending across Bangladesh's judiciary (Parliamentary disclosure via The Daily Star, 31 March 2026), while practitioners manually cross-reference 1,384+ Acts across bdlaws.minlaw.gov.bd.",
+          title: "Unmet Legal Needs Worldwide",
+          metric: "1.5B People",
+          badge: "Global Estimate · WJP 2019",
+          desc: "An estimated 1.5 billion people cannot obtain justice for civil, administrative, or criminal problems. Bangladesh also faces significant judicial backlogs, with 4.64M pending cases (World Justice Project, 2019; The Daily Star, 31 March 2026).",
         },
         {
           num: "02",
-          title: "Prohibitive Review Cost & Language Divide",
-          metric: "৳25k–৳100k+ / Days",
-          badge: "Economic & Language Barrier",
-          desc: "Traditional chamber contract review is slow and priced beyond most freelancers and MSMEs, while statutes are predominantly English/formal legalese whereas citizens transact in Bengali or Banglish.",
+          title: "The Cost of Accessing Legal Help",
+          metric: "16% Financial Barrier",
+          badge: "101 Countries · WJP 2019",
+          desc: "A global survey found 16% of people experiencing legal problems struggled to afford resolution. Complex legal terminology and English/Bangla language barriers create further obstacles (World Justice Project, 2019).",
         },
         {
           num: "03",
-          title: "Generic LLM Hallucinations & Repealed Law Risk",
-          metric: "Unverified Citations",
-          badge: "AI Safety Risk",
-          desc: "Generic chatbots fabricate non-existent sections, confuse foreign Indian/US law, and cite repealed statutes (e.g. Digital Security Act 2018 after its replacement by Cyber Security / Protection Acts).",
+          title: "The Risk of Unverified Legal AI",
+          metric: "17%+ Hallucination",
+          badge: "Academic Research · 2025",
+          desc: "Stanford research found hallucinations in 17%–33% of evaluated queries across commercial AI legal research tools, highlighting fabricated citation risk (Magesh et al., Journal of Empirical Legal Studies, 2025).",
         },
         {
           num: "04",
-          title: "Diaspora Legal Inaccessibility",
-          metric: "8.7M Workers Abroad",
-          badge: "Jurisdiction Gap",
-          desc: "8.7 million Bangladeshi workers abroad (IOM Migration Snapshot 2024 / UN DESA; 4.9M+ in Western Asia/GCC) face wage and contract disputes with limited affordable access to verified local advocates.",
+          title: "Legal Challenges Beyond Borders",
+          metric: "8.7M Abroad",
+          badge: "Migration Data · 2024",
+          desc: "Approximately 8.7M Bangladeshi nationals lived abroad in 2024 (incl. ~3.5M in Saudi Arabia; 752,715 departed in 2025 — BMET via Arab News), navigating unfamiliar employment and residency laws (IOM / UN DESA, 2024).",
         },
       ],
     },
@@ -150,28 +150,30 @@ const INITIAL_DOCS_DATA = {
     },
 
     market: {
-      headline: "South Asian legal-tech opportunity starting from Bangladesh freelancers, MSMEs & enterprises",
+      headline: "A scalable legal-tech opportunity, starting from Bangladesh.",
       segments: [
         {
-          tier: "TAM (Global Legal-Tech Estimate)",
-          value: "$70B+",
-          desc: "Estimated global legal technology & AI-assisted compliance market across common-law jurisdictions by 2030.",
+          tier: "Global Legal-Tech · 2033",
+          value: "$69.7B",
+          desc: "Projected global legal technology market (12.2% CAGR, 2026–2033). Source: Grand View Research.",
         },
         {
-          tier: "SAM (Regional Services Estimate)",
-          value: "$1.8B",
-          desc: "Estimated annual legal services, corporate drafting, and dispute advisory spend across Bangladesh.",
+          tier: "Diaspora · 2024",
+          value: "8.7M",
+          desc: "Bangladeshi nationals abroad navigating overseas employment and residency laws. Source: IOM / UN DESA.",
         },
         {
-          tier: "SOM (Initial Beachhead Focus)",
-          value: "$28M",
-          desc: "Initial target cohort across Bangladesh tech freelancers, registered SMEs, and corporate HR/legal teams.",
+          tier: "Freelancers · BD",
+          value: "650K+",
+          desc: "Registered freelancers, alongside 4,500+ IT & software companies. Source: Invest Bangladesh (BIDA).",
         },
       ],
       growthDrivers: [
-        "Cross-border IT exporters, SaaS vendors, and corporate HR teams needing rapid Labour Act & Contract Act compliance.",
-        "Freelancers and SMEs entering commercial leases, NDAs, and service contracts without retained counsel.",
-        "8.7M Bangladeshi workers abroad (IOM–UN DESA 2024) needing accessible statutory guidance and verified advocates.",
+        "Freelancers & IT Exporters — Contract review, NDAs, service agreements, and client-related legal documents (650K+ freelancers, 4,500+ IT companies · BIDA).",
+        "SMEs & Startups — Business contracts, compliance awareness, and legal documentation without retained counsel.",
+        "Corporate Legal & HR Teams — Contract auditing, employment-related research, and compliance workflows.",
+        "Overseas Bangladeshis — Bangladesh- and Saudi-specific legal information and access to verified legal professionals (8.7M abroad · IOM 2024).",
+        "Expansion Vision: Bangladesh (Live) → Middle East & South Asia (Saudi Phase 1 Live) → Global (Long-term Vision).",
       ],
     },
 
@@ -230,49 +232,49 @@ const INITIAL_DOCS_DATA = {
     },
 
     competition: {
-      headline: "Why global legal AI fails in Bangladesh and why traditional firms cannot scale",
+      headline: "Comparing sovereign legal AI against global tools, firms, and directories.",
       matrix: [
         {
           feature: "Bangladesh Code Ingestion",
-          advotech: "1,384 Acts (38,378 Sections)",
-          harvey: "None (US/UK Focus)",
-          traditional: "Manual Paper Volumes",
-          directories: "None (Phonebook Only)",
+          advotech: "1,384 Acts · 38,378 Sections",
+          harvey: "Not disclosed",
+          traditional: "Manual research",
+          directories: "Listings focus",
         },
         {
           feature: "Bengali & Banglish NLP",
-          advotech: "Native Dialect Support",
-          harvey: "English Only / Poor Translation",
-          traditional: "Bilingual (Manual)",
-          directories: "Static Bengali Listings",
+          advotech: "Bangla + Banglish",
+          harvey: "Multilingual",
+          traditional: "Bangla + English",
+          directories: "Varies",
         },
         {
           feature: "Audit Turnaround Time",
-          advotech: "Under 3 Minutes (Live)",
-          harvey: "2-5 Minutes (General)",
-          traditional: "5 to 10 Business Days",
-          directories: "N/A (No Audits)",
+          advotech: "Under 3 min",
+          harvey: "AI-speed",
+          traditional: "1+ days",
+          directories: "No audit",
         },
         {
           feature: "Cost per Contract Review",
           advotech: "৳28 ($0.25)",
-          harvey: "$10,000+ / Year Enterprise",
-          traditional: "৳25,000 – ৳75,000",
-          directories: "Free Search / ৳৳ Consultation",
+          harvey: "Custom quote",
+          traditional: "৳3.3K+",
+          directories: "Free search",
         },
         {
           feature: "Hallucination Defense",
-          advotech: "Deterministic Guard Layer",
-          harvey: "Probabilistic LLM Only",
-          traditional: "Human Vulnerability",
-          directories: "None",
+          advotech: "Deterministic guard",
+          harvey: "Cited sources",
+          traditional: "Lawyer check",
+          directories: "No AI audit",
         },
         {
           feature: "Human-in-the-Loop Verifiers",
-          advotech: "Supreme Court Bar Advocates (3-hr SLA)",
-          harvey: "None (Software Only)",
-          traditional: "Direct Lawyer",
-          directories: "Unverified Referral",
+          advotech: "Bar Council advocates · 3-hr SLA",
+          harvey: "User's own lawyers",
+          traditional: "Direct lawyer",
+          directories: "Referral",
         },
       ],
     },
@@ -2818,7 +2820,7 @@ export default function DocsSystem() {
         <div data-section="problem">
           <Section id="problem" eyebrow="01. The Problem" headline={d.pitch.problem.headline}>
             <p className="section-lead">
-              In Bangladesh and across the Global South, legal consultation is slow, cost-prohibitive, and linguistically opaque. Citizens and businesses routinely forfeit basic rights due to unmitigated contractual liability.
+              Across Bangladesh and globally, individuals and businesses face financial barriers, judicial backlogs, unverified AI, and cross-border legal complexity that limit access to justice.
             </p>
             <div className="problem-grid">
               {d.pitch.problem.cards.map((card, i) => (
@@ -3131,7 +3133,7 @@ export default function DocsSystem() {
 
             <div style={{ marginTop: "2rem", background: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: "0", padding: "1.75rem" }}>
               <h4 style={{ fontFamily: "var(--font-heading)", fontSize: "1.15rem", margin: "0 0 1rem 0", color: "var(--text-dark)" }}>
-                Key Structural Market Catalysts in Bangladesh
+                Who We Aim to Serve &amp; Expansion Vision
               </h4>
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                 {d.pitch.market.growthDrivers.map((driver, idx) => (
