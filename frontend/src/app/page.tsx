@@ -1613,7 +1613,7 @@ export default function LandingAndAuthPage() {
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-[var(--text-primary)]">{isBn ? "জরুরি আইনি সহায়তা ডেস্ক" : "Urgent Legal Helpline"}</div>
-                        <div className="text-[11px] text-[var(--text-muted)]">+880 1700-000000 • support@legalcopilot.bd</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">+880 1823-229732 • apokarim975@gmail.com</div>
                       </div>
                     </div>
                   </div>
@@ -1649,14 +1649,14 @@ export default function LandingAndAuthPage() {
                 {/* Col 2: Statutory Acts */}
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider mb-4 text-[var(--text-primary)]">
-                    {isBn ? "আইনগত ক্ষেত্র" : "Statutory Acts"}
+                    {isBn ? "আইন ও ২০২৬ সংশোধনী" : "Key 2026 Laws & Acts"}
                   </div>
                   <ul className="space-y-2.5 text-xs text-[var(--text-muted)]">
-                    <li>The Contract Act, 1872</li>
-                    <li>Bangladesh Labour Act, 2006</li>
-                    <li>Arbitration Act, 2001</li>
-                    <li>Transfer of Property Act, 1882</li>
-                    <li>Companies Act, 1994</li>
+                    <li>{isBn ? "বাংলাদেশ শ্রম (সংশোধন) আইন, ২০২৬" : "Labour (Amendment) Act, 2026"}</li>
+                    <li>{isBn ? "সাইবার সুরক্ষা আইন, ২০২৬" : "Cyber Security Act, 2026"}</li>
+                    <li>{isBn ? "ব্যক্তিগত উপাত্ত সুরক্ষা আইন, ২০২৬" : "Personal Data Protection Act, 2026"}</li>
+                    <li>{isBn ? "বাণিজ্যিক আদালত আইন, ২০২৬" : "Commercial Court Act, 2026"}</li>
+                    <li>{isBn ? "কন্ট্রাক্ট অ্যাক্ট ১৮৭২ ও এনআই অ্যাক্ট (২০২৬)" : "Contract Act 1872 & NI Act (2026)"}</li>
                   </ul>
                 </div>
               </div>
@@ -1792,7 +1792,7 @@ export default function LandingAndAuthPage() {
                   <div className="space-y-2.5 text-xs text-[var(--text-muted)]">
                     {/* WhatsApp */}
                     <a
-                      href="https://wa.me/8801700000000"
+                      href="https://wa.me/8801823229732"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-2 hover:text-emerald-500 transition-colors group"
@@ -1805,20 +1805,20 @@ export default function LandingAndAuthPage() {
 
                     {/* Helpline / Phone */}
                     <a
-                      href="tel:+8801700000000"
+                      href="tel:+8801823229732"
                       className="flex items-center gap-2 hover:text-[var(--text-primary)] transition-colors group"
                     >
                       <Phone className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] shrink-0 group-hover:scale-110 transition-transform" />
-                      <span>+880 1700-000000</span>
+                      <span>+880 1823-229732</span>
                     </a>
 
                     {/* Email */}
                     <a
-                      href="mailto:support@advotech.ai"
+                      href="mailto:apokarim975@gmail.com"
                       className="flex items-center gap-2 hover:text-[var(--text-primary)] transition-colors group"
                     >
                       <Mail className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] shrink-0 group-hover:scale-110 transition-transform" />
-                      <span>support@advotech.ai</span>
+                      <span>apokarim975@gmail.com</span>
                     </a>
                   </div>
 
