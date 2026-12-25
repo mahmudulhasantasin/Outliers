@@ -2535,12 +2535,12 @@ export default function DocsSystem() {
           {mobileMenuOpen ? <X size={16} strokeWidth={2.4} /> : <Menu size={16} strokeWidth={2.4} />}
           <span>{mobileMenuOpen ? "Close" : "Sections"}</span>
         </button>
-        <a href="#top" className="brand" style={{ margin: 0, fontSize: "1.15rem" }}>
+        <Link href="/" className="brand" style={{ margin: 0, fontSize: "1.15rem" }} title="Go to Home">
           <img src="/logo.svg" alt="AdvoTech Copilot" className="brand-logo" style={{ width: "26px", height: "26px" }} />
           <span className="brand-name">
             AdvoTech <span className="brand-accent">Copilot</span>
           </span>
-        </a>
+        </Link>
         <div className="topbar-right">
             <button className="btn" onClick={handleCopyLink}>
               {copied ? "✓ Copied!" : "🔗 Share"}
@@ -2565,12 +2565,12 @@ export default function DocsSystem() {
       )}
       <aside className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
         <div className="sidebar-drawer-head">
-          <a href="#top" className="brand" onClick={() => setMobileMenuOpen(false)}>
+          <Link href="/" className="brand" onClick={() => setMobileMenuOpen(false)} title="Go to Home">
             <img src="/logo.svg" alt="AdvoTech Copilot" className="brand-logo" />
             <span className="brand-name">
               AdvoTech <span className="brand-accent">Copilot</span>
             </span>
-          </a>
+          </Link>
           <button
             type="button"
             className="sidebar-close-btn"
