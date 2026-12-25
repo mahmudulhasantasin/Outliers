@@ -1267,14 +1267,14 @@ export default function CopilotPage() {
     }
     return isBn
       ? [
-          { label: "চাকরির আইন", prompt: "চাকরির চুক্তিতে নন-কম্পিট ধারা কি বৈধ?" },
-          { label: "শ্রম আইন", prompt: "বিনা নোটিশে বরখাস্তের আইনি প্রতিকার কী?" },
-          { label: "ভাড়া চুক্তি", prompt: "ভাড়া চুক্তির প্রধান আইনি সতর্কতা" },
+          { label: "চেক ডিজঅনার", prompt: "চেক বাউন্স হলে কী আইনি ব্যবস্থা নেওয়া যায়?" },
+          { label: "তালাকের প্রক্রিয়া", prompt: "তালাক ও তালাকের নোটিশ পাঠানোর আইনি প্রক্রিয়া কী?" },
+          { label: "পারিবারিক সহিংসতা", prompt: "পারিবারিক সহিংসতার কারণে তালাকের নোটিশ দেওয়ার আইনি প্রক্রিয়া কী?" },
         ]
       : [
-          { label: "Employment", prompt: "Are non-compete clauses valid in Bangladesh?" },
-          { label: "Labour Rights", prompt: "Remedies for termination without notice under Labour Act" },
-          { label: "Tenancy", prompt: "Key legal checks before signing a rental agreement" },
+          { label: "Cheque Dishonour", prompt: "What legal action can be taken against a bounced cheque?" },
+          { label: "Divorce Notice", prompt: "What is the legal procedure for divorce and sending a divorce notice?" },
+          { label: "Domestic Violence", prompt: "What is the legal procedure for giving notice of divorce for domestic violence?" },
         ];
   }, [activeContractContext, isLawyer, isBn]);
 
