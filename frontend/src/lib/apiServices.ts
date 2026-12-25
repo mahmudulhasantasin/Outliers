@@ -999,10 +999,12 @@ export async function renameChatSession(
 export async function lookupStatuteSection(
   section: string,
   act?: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  jurisdiction?: "bd" | "sa"
 ): Promise<StatuteLookupResult> {
   const params = new URLSearchParams({ section });
   if (act) params.set("act", act);
+  if (jurisdiction && jurisdiction !== "bd") params.set("jurisdiction", jurisdiction);
   return api.get<StatuteLookupResult>(
     `/api/chat/statute-lookup?${params.toString()}`,
     undefined,

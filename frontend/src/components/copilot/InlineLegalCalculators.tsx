@@ -26,6 +26,7 @@ export default function InlineLegalCalculators({
   isBn: boolean;
 }) {
   const combined = `${userQuery}\n${assistantText}`;
+  const isSaudiPack = /সৌদি\s*আরবের\s*আইন\s*প্যাক|Saudi\s+Arabia\s+Law\s+Pack/i.test(assistantText);
   const isCheque = CHEQUE_RE.test(combined);
   const isLabour = LABOUR_RE.test(combined);
   const isStamp = STAMP_RE.test(combined);
@@ -51,7 +52,7 @@ export default function InlineLegalCalculators({
     return { val, estCourtFee };
   }, [claimAmount]);
 
-  if (!isCheque && !isLabour && !isStamp) return null;
+  if (isSaudiPack || (!isCheque && !isLabour && !isStamp)) return null;
 
   const hasBn = /[\u0980-\u09FF]/.test(assistantText) || isBn;
 

@@ -117,6 +117,7 @@ interface StatuteModalState {
   loading: boolean;
   data: StatuteLookupResult | null;
   fallbackProvision?: StatutoryProvision | null;
+  isSaudi?: boolean;
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -832,10 +833,15 @@ export default function CopilotPage() {
 
   // Open Live RAG Statute Modal/Drawer (0 credits + memory cache)
   const handleOpenStatuteModal = useCallback(
-    async (citation: NormalizedCitedSection) => {
+    async (citation: NormalizedCitedSection, fromSaudiMessage = false) => {
       statuteLookupAbortRef.current?.abort();
-      const cacheKey = `${citation.act.toLowerCase()}::${citation.sectionNumber.toLowerCase()}`;
-      const fallbackProv = matchStaticProvision(citation);
+      const isSaudiCitation =
+        fromSaudiMessage ||
+        /সৌদি|ইকামা|তাসাত্তুর|saudi|iqama|tasattur|نظام/i.test(citation.act || "") ||
+        /সৌদি|ইকামা|তাসাত্তুর|saudi|iqama|tasattur/i.test(citation.title || "");
+      const jur: "bd" | "sa" = isSaudiCitation ? "sa" : "bd";
+      const cacheKey = `${jur}::${citation.act.toLowerCase()}::${citation.sectionNumber.toLowerCase()}`;
+      const fallbackProv = isSaudiCitation ? null : matchStaticProvision(citation);
       const cached = statuteCacheRef.current.get(cacheKey);
 
       setCopiedStatute(false);
@@ -845,6 +851,7 @@ export default function CopilotPage() {
           loading: false,
           data: cached,
           fallbackProvision: fallbackProv,
+          isSaudi: isSaudiCitation,
         });
         return;
       }
@@ -854,6 +861,7 @@ export default function CopilotPage() {
         loading: true,
         data: null,
         fallbackProvision: fallbackProv,
+        isSaudi: isSaudiCitation,
       });
 
       const controller = new AbortController();
@@ -862,7 +870,8 @@ export default function CopilotPage() {
         const res = await lookupStatuteSection(
           citation.sectionNumber,
           citation.act,
-          controller.signal
+          controller.signal,
+          jur
         );
         if (res.found && res.verbatim_text) {
           statuteCacheRef.current.set(cacheKey, res);
@@ -1723,7 +1732,14 @@ export default function CopilotPage() {
                                   <button
                                     key={`${cit.act}-${cit.sectionNumber}-${cIdx}`}
                                     type="button"
-                                    onClick={() => handleOpenStatuteModal(cit)}
+                                    onClick={() =>
+                                      handleOpenStatuteModal(
+                                        cit,
+                                        /সৌদি\s*আরবের\s*আইন\s*প্যাক|Saudi\s+Arabia\s+Law\s+Pack/i.test(
+                                          msg.content || ""
+                                        )
+                                      )
+                                    }
                                     className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-(--text-primary)/[0.04] hover:bg-(--text-primary)/[0.08] transition-all duration-150 text-left cursor-pointer max-w-full"
                                   >
                                     <span className="text-xs font-semibold text-(--text-primary) whitespace-nowrap">
@@ -1983,7 +1999,11 @@ export default function CopilotPage() {
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>
-                    {statuteModal.data?.found
+                    {statuteModal.isSaudi
+                      ? isBn
+                        ? "সৌদি আইন প্যাক (অনানুষ্ঠানিক অনুবাদ)"
+                        : "Saudi Pack (Unofficial Translation)"
+                      : statuteModal.data?.found
                       ? isBn
                         ? "যাচাইকৃত মূল আইন"
                         : "Verified Gazette Text"
@@ -2117,19 +2137,27 @@ export default function CopilotPage() {
 
             {/* Panel Footer */}
             <div className="shrink-0 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-              <a
-                href={
-                  statuteModal.data?.bdlaws_url ||
-                  statuteModal.citation.url ||
-                  "http://bdlaws.minlaw.gov.bd/laws-of-bangladesh.html"
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--text-primary)/80 hover:text-(--text-primary) transition-colors"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>{isBn ? "অফিসিয়াল bdlaws দেখুন" : "Official bdlaws"}</span>
-              </a>
+              {statuteModal.isSaudi ? (
+                <span className="text-xs text-(--text-muted)">
+                  {isBn
+                    ? "চূড়ান্ত পাঠ আরবি · আইনি পরামর্শ নয়"
+                    : "Official Arabic text is final · Not legal advice"}
+                </span>
+              ) : (
+                <a
+                  href={
+                    statuteModal.data?.bdlaws_url ||
+                    statuteModal.citation.url ||
+                    "http://bdlaws.minlaw.gov.bd/laws-of-bangladesh.html"
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--text-primary)/80 hover:text-(--text-primary) transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>{isBn ? "অফিসিয়াল bdlaws দেখুন" : "Official bdlaws"}</span>
+                </a>
+              )}
 
               <button
                 type="button"
