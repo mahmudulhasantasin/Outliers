@@ -1063,16 +1063,16 @@ export default function LandingAndAuthPage() {
                       </h3>
                       <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed mb-6">
                         {isBn
-                          ? "বাংলাদেশের সংবিধিবদ্ধ আইন সংহিতা (bdlaws), সুপ্রিম কোর্টের নজির ও ধারাভিত্তিক রেফারেন্সসহ সার্বক্ষণিক এআই আইনি পরামর্শক।"
-                          : "Intelligent legal advisory grounded in verified Bangladesh statutes and High Court Division precedents with zero hallucination guarantee."}
+                          ? "বাংলাদেশের ১,৩৮৪+ আইন (২০২৬ সংশোধনীসহ) ও সুপ্রিম কোর্টের লাইভ নজিরভিত্তিক দ্বিভাষিক এআই আইনি পরামর্শক।"
+                          : "Bilingual legal advisory grounded in 1,384+ Bangladesh statutes (incl. 2026 amendments) and live Supreme Court precedent search."}
                       </p>
 
                       <div className="space-y-3.5 mb-8">
                         {[
-                          isBn ? "সরাসরি bdlaws থেকে অনুচ্ছেদ ও ধারা ভেরিফিকেশন" : "Direct bdlaws statutory clause & section mapping",
-                          isBn ? "বাংলা ও ইংরেজি উভয় ভাষায় সাবলীল আইনি ব্যাখ্যা" : "Bilingual fluent legal reasoning (Bengali & English)",
-                          isBn ? "সুপ্রিম কোর্টের ল্যান্ডমার্ক রায় ও নজিরের সংযোগ" : "Citations to Supreme Court rulings and precedents",
-                          isBn ? "কেস স্টাডি বিশ্লেষণ ও লিগ্যাল নোটিউট ড্রাফটিং" : "Case study synthesis and instant legal notice drafting",
+                          isBn ? "bdlaws-এর ৩৮,৩৭৮+ ধারার সাথে সরাসরি অনুচ্ছেদ ও ধারা যাচাই" : "Direct bdlaws mapping across 38,378+ law sections",
+                          isBn ? "বাংলা, ইংরেজি ও বাংলিশে সাবলীল আইনি ব্যাখ্যা ও ভয়েস মোড" : "Bengali, English & Banglish reasoning + Voice Mode",
+                          isBn ? "সুপ্রিম কোর্টের লাইভ রায় ও নজির অনুসন্ধানসহ রেফারেন্স" : "Live Supreme Court precedent search with citations",
+                          isBn ? "লিগ্যাল নোটিশ/জিডি ড্রাফটিং ও ক্লায়েন্ট-সাইড PII মাস্কিং" : "Legal notice, GD & FIR drafting + client-side PII mask",
                         ].map((item, idx) => (
                           <div key={idx} className="flex items-start gap-3">
                             <Check className="w-4 h-4 text-[var(--text-muted)] shrink-0 mt-0.5" />
@@ -1112,16 +1112,16 @@ export default function LandingAndAuthPage() {
                       </h3>
                       <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed mb-6">
                         {isBn
-                          ? "স্বয়ংক্রিয় চুক্তি অডিট, ক্ষতিকর ধারা শনাক্তকরণ, রিস্ক স্কোরিং এবং এক ক্লিকে বিকল্প ধারা সংশোধনের ড্রাফট প্রস্তুতকারী সিস্টেম।"
-                          : "Autonomous contract risk auditing, unfair clause detection, statutory compliance scoring, and automated redline revisions."}
+                          ? "এআই চুক্তি অডিট, ক্রস-ক্লজ অসামঞ্জস্য ও রিস্ক স্কোরিং, রেডলাইন DOCX এক্সপোর্ট এবং যাচাইকৃত আইনজীবীর রিভিউ।"
+                          : "AI contract risk auditing, cross-clause conflict checks, compliance scoring, redlined DOCX exports, and verified lawyer review."}
                       </p>
 
                       <div className="space-y-3.5 mb-8">
                         {[
-                          isBn ? "কন্ট্রাক্ট অ্যাক্ট ১৮৭২ ও শ্রম আইন ২০০৬ এর অসামঞ্জস্যতা শনাক্তকরণ" : "Detection of conflicts with Contract Act 1872 & Labour Law 2006",
-                          isBn ? "০-১০০ স্কেলে তাৎক্ষণিক সামগ্রিক রিস্ক স্কোর ও রেড-ফ্ল্যাগ অ্যালার্ট" : "Instant 0-100 overall risk score with color-coded red flags",
-                          isBn ? "এক ক্লিকে বিকল্প ও ভারসাম্যপূর্ণ ক্লজ জেনারেশন (Redline Draft)" : "One-click balanced alternative clause recommendations",
-                          isBn ? "ক্লায়েন্ট সাইড PII অটো-রেডাকশন (ব্যক্তিগত তথ্য সম্পূর্ণ নিরাপদ)" : "Client-side PII auto-redaction before cloud transmission",
+                          isBn ? "কন্ট্রাক্ট অ্যাক্ট ১৮৭২, শ্রম আইন ২০০৬ (২০২৬ সংশোধনী) ও ১০+ আইন যাচাই" : "Checks Contract Act 1872, Labour Act 2006 (2026) & 10+ BD laws",
+                          isBn ? "০–১০০ স্কেলে রিস্ক স্কোর, রেড-ফ্ল্যাগ ও স্ট্যাম্প ডিউটি পরামর্শ" : "Sub-minute 0–100 risk score, red flags & Stamp Duty advisory",
+                          isBn ? "ট্র্যাক চেঞ্জেস রেডলাইন, বিকল্প ধারা ও DOCX এক্সপোর্ট" : "Track Changes redlines, fallbacks & redlined DOCX export",
+                          isBn ? "এআই বিশ্লেষণের আগে PII মাস্কিং ও আইনজীবী রিভিউ (HITL)" : "Reversible PII masking before AI + optional HITL lawyer review",
                         ].map((item, idx) => (
                           <div key={idx} className="flex items-start gap-3">
                             <Check className="w-4 h-4 text-[var(--text-muted)] shrink-0 mt-0.5" />
