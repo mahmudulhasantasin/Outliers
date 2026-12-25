@@ -46,7 +46,7 @@ Access to reliable legal intelligence and contract risk screening in Bangladesh 
 
 **Advotech Copilot (JusticeSphere AI)** unifies three production pillars plus a **Saudi Arabia Phase 1 diaspora pack** in a bilingual (**Bengali / Banglish / English**) Next.js 16 + FastAPI + LangGraph platform:
 1. **Legal Chat Copilot (BD + SA Phase 1)** — Dual-path statutory RAG over **38,378 sections / 1,384 Bangladesh Acts** (plus **963 Saudi Phase 1 JSON-direct docs**), deterministic repealed-law & citation verification, constitutional due-process guardrails (Articles 31–33 & CrPC § 340), safe auto-switching to Saudi mode on fresh chats, verified embassy/govt support hotlines, and Voice Mode (STT + Neural TTS).
-2. **ContractMind Auditor** — Sub-minute AST clause segmentation, 0–100 statutory risk scoring, verbatim quote grounding, missing mandatory provision detection, Stamp Act advisories, enterprise playbook enforcement, expiring HMAC share links, and annotated `.docx` redline exports.
+2. **ContractMind Auditor** — Automated AST clause segmentation (typically under 3 min; **35.4s p50** on benchmark), 0–100 statutory risk scoring, verbatim quote grounding, missing mandatory provision detection, Stamp Act advisories, enterprise playbook enforcement, expiring HMAC share links, and annotated `.docx` redline exports.
 3. **HITL Advocate Marketplace** — 5-factor server-side ranking, 3-hour rotating offer windows, 3-day SLA auto-refunds, certified digital review seals, and multi-channel lawyer payouts (bKash, Nagad, Rocket, Bank Wire) powered by an SSLCommerz v4 + row-locked credit ledger.
 
 ---

@@ -1119,7 +1119,7 @@ export default function LandingAndAuthPage() {
                       <div className="space-y-3.5 mb-8">
                         {[
                           isBn ? "কন্ট্রাক্ট অ্যাক্ট ১৮৭২, শ্রম আইন ২০০৬ (২০২৬ সংশোধনী) ও ১০+ আইন যাচাই" : "Checks Contract Act 1872, Labour Act 2006 (2026) & 10+ BD laws",
-                          isBn ? "০–১০০ স্কেলে রিস্ক স্কোর, রেড-ফ্ল্যাগ ও স্ট্যাম্প ডিউটি পরামর্শ" : "Sub-minute 0–100 risk score, red flags & Stamp Duty advisory",
+                          isBn ? "৩ মিনিটের মধ্যে ০–১০০ রিস্ক স্কোর ও স্ট্যাম্প ডিউটি পরামর্শ" : "0–100 risk score in under 3 min & Stamp Duty advisory",
                           isBn ? "ট্র্যাক চেঞ্জেস রেডলাইন, বিকল্প ধারা ও DOCX এক্সপোর্ট" : "Track Changes redlines, fallbacks & redlined DOCX export",
                           isBn ? "এআই বিশ্লেষণের আগে PII মাস্কিং ও আইনজীবী রিভিউ (HITL)" : "Reversible PII masking before AI + optional HITL lawyer review",
                         ].map((item, idx) => (

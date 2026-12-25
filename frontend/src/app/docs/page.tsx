@@ -35,7 +35,7 @@ const INITIAL_DOCS_DATA = {
   meta: {
     company: "Advotech Copilot",
     tagline: "Sovereign AI Legal Intelligence for Bangladesh Law",
-    one_liner: "Sub-minute contract audits (35.4s p50), bilingual statutory Q&A grounded in 38,378 Bangladesh Code sections (incl. 2026 amendments), and Bar Council HITL verification.",
+    one_liner: "Fast contract audits (typically under 3 min; 35.4s p50 on benchmark), bilingual statutory Q&A grounded in 38,378 Bangladesh Code sections (incl. 2026 amendments), and Bar Council HITL verification.",
     version: "v1.4.0",
     last_updated: "2026-12-16",
   },
@@ -108,7 +108,7 @@ const INITIAL_DOCS_DATA = {
           id: "contractmind",
           tag: "ENGINE 2: AUTONOMOUS AUDIT & REDLINE",
           tagColor: "orange",
-          title: "ContractMind (Sub-Minute Contract Risk Audit)",
+          title: "ContractMind (Automated Contract Risk Audit)",
           desc: "Upload PDF, DOCX, or scanned image contracts (Chrome Lens hybrid OCR). Obtain a 0–100 risk score (35.4s p50 on benchmark), missing mandatory gaps, Stamp Act 1899 advisory, and annotated DOCX redlines.",
           highlights: [
             "Void non-compete (§ 27), Labour Act (§ 26/§§ 100-108) & verbatim quote-grounded redlines",
@@ -248,7 +248,7 @@ const INITIAL_DOCS_DATA = {
         },
         {
           feature: "Audit Turnaround Time",
-          advotech: "< 1 Minute (Live)",
+          advotech: "Under 3 Minutes (Live)",
           harvey: "2-5 Minutes (General)",
           traditional: "5 to 10 Business Days",
           directories: "N/A (No Audits)",
@@ -293,7 +293,7 @@ const INITIAL_DOCS_DATA = {
         {
           icon: "⚖",
           title: "Human-in-the-Loop (HITL) Advocate Marketplace",
-          desc: "AI produces the sub-minute first-pass audit (35.4s p50 on benchmark); verified Bangladesh Bar Council advocates review and apply a digital verification seal under a 3-hour offer rotation and 3-day SLA refund guarantee.",
+          desc: "AI produces the first-pass audit (typically under 3 min; 35.4s p50 on benchmark); verified Bangladesh Bar Council advocates review and apply a digital verification seal under a 3-hour offer rotation and 3-day SLA refund guarantee.",
         },
       ],
     },
@@ -424,7 +424,7 @@ const INITIAL_DOCS_DATA = {
         },
         {
           persona: "SME Owners & Startup Founders",
-          scenario: "Reviewing commercial lease and service agreements in under a minute (35.4s p50) to spot deposit ceilings under the Premises Rent Control Act 1991 and Stamp Act 1899 duties.",
+          scenario: "Reviewing commercial lease and service agreements in under 3 minutes (35.4s p50 on benchmark) to spot deposit ceilings under the Premises Rent Control Act 1991 and Stamp Act 1899 duties.",
         },
         {
           persona: "Corporate HR & Compliance Officers",
@@ -515,7 +515,7 @@ const INITIAL_DOCS_DATA = {
 
     feature_matrix: [
       // --- LIVE PRODUCTION CORE ---
-      { name: "Sub-Minute AI Contract Audit (PDF/DOCX/IMG)", status: "LIVE", tier: "Core", note: "35.4s p50 on benchmark, 77.8% pass (28/36), 91.7% risk accuracy (33/36), 100% domain accuracy, verbatim quote grounding & Stamp Act 1899 advisory" },
+      { name: "AI Contract Audit (PDF/DOCX/IMG — Under 3 Min)", status: "LIVE", tier: "Core", note: "35.4s p50 on benchmark, 77.8% pass (28/36), 91.7% risk accuracy (33/36), 100% domain accuracy, verbatim quote grounding & Stamp Act 1899 advisory" },
       { name: "Bilingual Grounded Legal Chat & RAG", status: "LIVE", tier: "Core", note: "1,384 Acts (38,378 sections, 3,791 aliases), 90.4% Act Hit@K, 0.8418 MRR, 94.4% grounded citations in Bengali, Banglish & English" },
       { name: "2026 Enactments & Amendment Expansion", status: "LIVE", tier: "Corpus & RAG", note: "Ingested 2026 Labour (Amendment), Cyber Protection, Personal Data Protection, Commercial Court & NI/CrPC/CPC amendments (latest_amendments_for + post-cutoff fast-path)" },
       { name: "Voice Mode (Bangla/Banglish STT + Edge TTS)", status: "LIVE", tier: "Core", note: "Gemini multimodal STT (primary for bn/banglish/auto) + Groq Whisper (whisper-large-v3) + Microsoft Edge Neural TTS (/api/chat/transcribe, /tts)" },
@@ -3004,7 +3004,7 @@ export default function DocsSystem() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "0.5rem" }}>
                 <div>
                   <h3 style={{ fontFamily: "var(--font-heading)", fontSize: "1.25rem", margin: 0, color: "var(--text-dark)" }}>
-                    2. ContractMind — Autonomous Sub-Minute Audit Report Sample
+                    2. ContractMind — Automated Contract Audit Report Sample
                   </h3>
                   <span style={{ fontSize: "14px", color: "var(--text-body)" }}>
                     Document: <code>Software_Engineer_Consultancy_Agreement.pdf</code> (12 pages)
